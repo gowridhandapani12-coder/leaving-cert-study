@@ -27,7 +27,7 @@
   of a point; multinomial pyramid in 2D/3D/4D with mod-p colouring; Formula forge with 7 sequences), 20 drill generators
   + penalty shoot-out, 17 IrMO problems 2020–2026 (10 answer-checked, 7 proofs with hints), XP ladder and 11 flag badges.
 - Number theory: 9 topic cards (sport/gym/geography analogies, "why it's true" proofs), 5 labs (times-table circle;
-  plate loader / Frobenius; Ulam prime spiral; CRT fixture clash; power cycles and orders), 23 drill generators with an
+  plate loader / Frobenius; Ulam prime spiral; CRT fixture clash; power cycles and orders), 27 drill generators with an
   unbeaten-run bonus, 21 IrMO problems 2012–2026 (14 answer-checked by computer, 7 proofs), toolkit + power tables mod n.
 
 ## Run log
