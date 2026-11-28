@@ -6,7 +6,7 @@
 | 2 | The Maths Olympiad: pathway, four areas, past problems | `olympiad.html` | Done (2026-11-20) |
 | ★ | Olympiad Training Camp: 8-week gamified plan to the IrMO final (23 Jan 2027) | `olympiad-camp.html` | Done (2026-11-28) |
 | 3 | Inequalities (AM–GM, Cauchy–Schwarz, rearrangement, SOS) | | To do |
-| 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | | To do |
+| 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | `olympiad-number-theory.html` | Done (2026-11-28) |
 | 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | | To do |
 | 6 | Olympiad geometry (angle chasing, cyclic quads, power of a point, inversion) | | To do |
 | 7 | More past IrMO papers with worked solutions (one page per few years) | | To do |
@@ -26,6 +26,9 @@
   16 learn cards (sport analogies), 5 labs (passing circle gcd/star polygons; barbell AM–GM; goal-mouth angle with power
   of a point; multinomial pyramid in 2D/3D/4D with mod-p colouring; Formula forge with 7 sequences), 20 drill generators
   + penalty shoot-out, 17 IrMO problems 2020–2026 (10 answer-checked, 7 proofs with hints), XP ladder and 11 flag badges.
+- Number theory: 9 topic cards (sport/gym/geography analogies, "why it's true" proofs), 5 labs (times-table circle;
+  plate loader / Frobenius; Ulam prime spiral; CRT fixture clash; power cycles and orders), 23 drill generators with an
+  unbeaten-run bonus, 21 IrMO problems 2012–2026 (14 answer-checked by computer, 7 proofs), toolkit + power tables mod n.
 
 ## Run log
 
@@ -33,3 +36,4 @@
 |------|-------|-----------------------------|
 | 2026-11-20 | Barycentric coordinates + Olympiad (asked for by the user) | 16% → 20% (5-hour window 43% → 70%) |
 | 2026-11-28 | Olympiad Training Camp (asked for by the user) | not checked |
+| 2026-11-28 | Number theory deep-dive (asked for by the user) | not checked |

@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Olympiad Number Theory</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+/* ---------- Training camp extras ---------- */
+.hud{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.hud .lvl{font-family:var(--f-display);font-size:1.05rem}
+.xpbar{height:10px;border-radius:999px;background:var(--grid);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--terra),var(--apricot));border-radius:999px;transition:width .5s}
+.hud small{color:var(--muted);font-size:.78rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.count div{background:var(--surface-2);border-radius:14px;padding:10px 14px;min-width:78px;text-align:center}
+.count b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1}
+.count span{font-size:.75rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:.9rem}
+.bar .tr{height:16px;border-radius:999px;background:var(--grid);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:999px}
+.bar .v{font-family:var(--f-mono);font-size:.85rem;text-align:right}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.week{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.week summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.week summary::-webkit-details-marker{display:none}
+.week summary .wk{font-family:var(--f-mono);font-size:.75rem;background:var(--sage);color:#3b2b21;border-radius:999px;padding:3px 10px;font-weight:700}
+.week.now{border-color:var(--terra);box-shadow:0 0 0 2px color-mix(in srgb,var(--terra) 25%,transparent)}
+.week summary h3{flex:1;min-width:180px}
+.week .wprog{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.days{display:grid;gap:4px;padding:0 12px 14px}
+.day{display:grid;grid-template-columns:auto 92px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;font-size:.92rem}
+.day:hover{background:var(--surface-2)}
+.day.today{background:color-mix(in srgb,var(--apricot) 30%,transparent)}
+.day.done .txt{color:var(--muted);text-decoration:line-through}
+.day input{width:20px;height:20px;accent-color:var(--terra);margin-top:2px}
+.day .dt{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding-top:3px}
+.day.match{background:color-mix(in srgb,var(--terra) 18%,transparent);font-weight:800}
+.pitch{display:grid;gap:14px}
+.pcard{padding:16px;display:grid;gap:8px;align-content:start}
+.pcard .an{font-size:.9rem;background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.pcard ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:3px}
+.pcard .mis{font-size:.85rem;color:var(--bad)}
+.pcard .ex{font-size:.86rem;border-left:3px solid var(--sage);padding-left:10px;color:var(--muted)}
+.labhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.labgrid .ctl{padding:16px;display:grid;gap:12px;align-content:start;border-left:1px solid var(--line)}
+.ctl label{font-size:.85rem;font-weight:700;display:grid;gap:4px}
+.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ro div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.ro b{display:block;font-family:var(--f-mono);font-size:1.05rem}
+.ro span{font-size:.74rem;color:var(--muted)}
+.try{font-size:.86rem;background:color-mix(in srgb,var(--sage) 45%,transparent);border-radius:12px;padding:10px 12px}
+.try b{display:block;margin-bottom:2px}
+.chal{display:grid;gap:6px;font-size:.88rem}
+.chal .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chal input,.ans input,.forge input{font:inherit;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;width:110px}
+.forge input.wide{width:100%;font-family:var(--f-mono)}
+.tick{color:var(--good);font-weight:800}
+.qbox{padding:20px;display:grid;gap:12px}
+.qbox .q{font-family:var(--f-display);font-size:1.15rem;line-height:1.4}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fb{font-size:.92rem;border-radius:12px;padding:10px 12px;background:var(--surface-2);white-space:pre-line}
+.fb.ok{border-left:4px solid var(--good)} .fb.no{border-left:4px solid var(--bad)}
+.net{display:flex;gap:8px;font-size:1.6rem}
+.net span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-size:1.2rem}
+.prob{padding:16px;display:grid;gap:8px}
+.prob .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.prob .st{font-size:.98rem}
+.prob details summary{cursor:pointer;font-weight:700;color:var(--terra-ink);font-size:.9rem}
+.prob details p{font-size:.9rem;margin-top:6px}
+.prob.solved{border-color:var(--good)}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-size:1.6rem;font-weight:700}
+.badge{padding:14px;display:grid;gap:6px;justify-items:center;text-align:center}
+.badge svg.fl{width:84px;height:56px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.badge.locked svg.fl{filter:grayscale(1);opacity:.35}
+.badge b{font-family:var(--f-display)}
+.badge span{font-size:.8rem;color:var(--muted)}
+.ladder{display:grid;gap:6px}
+.ladder div{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ladder div.got{background:color-mix(in srgb,var(--sage) 60%,transparent);font-weight:800}
+.ladder div.cur{outline:2px solid var(--terra)}
+.log{font-size:.85rem;display:grid;gap:4px;max-height:260px;overflow:auto}
+.log div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:60;transition:transform .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.ftable{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:.85rem}
+.ftable td,.ftable th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.ftable td.ok{background:color-mix(in srgb,var(--good) 25%,transparent)} .ftable td.no{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+@media (max-width:1080px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.labgrid{grid-template-columns:minmax(0,1fr)}.labgrid .ctl{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:680px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:96px minmax(0,1fr) 44px}.day{grid-template-columns:auto minmax(0,1fr)}.day .dt{grid-column:2}.day .txt{grid-column:2}}
+</style>
+<style>
+.tcard{padding:18px;display:grid;gap:10px;align-content:start}
+.tcard details summary{cursor:pointer;font-weight:800;color:var(--terra-ink);font-size:.9rem}
+.tcard details div{font-size:.9rem;margin-top:6px;display:grid;gap:6px}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tk .panel{padding:14px;display:grid;gap:6px;align-content:start}
+.tk .formula{font-size:.88rem;display:block}
+.mt{border-collapse:collapse;font-family:var(--f-mono);font-size:.82rem}
+.mt td,.mt th{border:1px solid var(--line);padding:3px 7px;text-align:center}
+.mt th{background:var(--surface-2)}
+.hero2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.road{display:grid;gap:6px;counter-reset:r}
+.road button{justify-content:flex-start;text-align:left;border-radius:14px;display:flex;gap:10px;align-items:center;padding:10px 14px}
+.road button .mono{background:var(--sage);color:#3b2b21;border-radius:999px;padding:1px 9px;font-size:.75rem}
+@media (max-width:980px){.hero2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3L7 21M17 3l-2 18M4 9h17M3 15h17"/></svg></div>
+        <div style="min-width:0"><b>Olympiad Number Theory</b><span>Maths Enrichment · primes, mods, Fermat, CRT, Diophantine equations</span></div>
+      </div>
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html" class="on" aria-current="page">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#drills" data-v="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Drills</a>
+      <a href="#problems" data-v="problems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>IrMO problems</a>
+      <a href="#toolkit" data-v="toolkit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Toolkit</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <aside class="side" id="side" aria-label="Page navigation">
+    <div class="hud" id="hud"></div>
+    <div><h4>This page</h4><div class="topiclist" id="sideViews"></div></div>
+    <div class="course"><h4>Maths Enrichment</h4>
+      <ol>
+        <li class="link"><a href="olympiad-camp.html"><span class="mono">★</span><span>Olympiad Training Camp</span></a></li>
+        <li class="here"><span class="mono">NT</span><span>Number theory</span></li>
+        <li><span class="mono">AL</span><span>Algebra &amp; inequalities <span class="soon">coming soon</span></span></li>
+        <li><span class="mono">CO</span><span>Combinatorics <span class="soon">coming soon</span></span></li>
+        <li><span class="mono">GE</span><span>Geometry <span class="soon">coming soon</span></span></li>
+        <li class="link"><a href="olympiad.html"><span class="mono">2</span><span>The Maths Olympiad</span></a></li>
+        <li class="link"><a href="olympiad-quick-review.html"><span class="mono">QR</span><span>Olympiad quick review</span></a></li>
+        <li class="link"><a href="barycentric-coordinates.html"><span class="mono">1</span><span>Barycentric coordinates</span></a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <main id="main" style="min-width:0">
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview">
+    <div class="hero2">
+      <div>
+        <p class="eyebrow">Number theory · about 27% of recent IrMO problems</p>
+        <h1 style="margin-top:10px">Whole numbers, <em>whole game</em>.</h1>
+        <p class="lede" style="margin-top:12px;color:var(--muted);font-size:1.08rem">Number theory came up in 19 of the 70 problems on the IrMO finals from 2020 to 2026, more than any other area. Most of it rests on a short list of tools: parity, factorising, mods, Fermat, the Chinese remainder theorem and bounding. This page trains each one with sport, gym and geography pictures, five labs to play with, endless drills and 20 real IrMO problems.</p>
+        <p style="margin-top:12px;font-size:.92rem">XP you earn here counts towards your <a href="olympiad-camp.html">Training Camp</a> ladder.</p>
+        <div class="cta"><button class="primary" onclick="location.hash='learn'">Start learning</button><button onclick="location.hash='labs'">Play the labs</button><button onclick="location.hash='problems'">IrMO problems</button></div>
+      </div>
+      <div class="panel pad" style="display:grid;gap:10px">
+        <p class="eyebrow">Numbers to know for 2027</p>
+        <ul class="facts">
+          <li><b>2027 is prime.</b> So a^2026 ≡ 1 (mod 2027) whenever 2027 ∤ a.</li>
+          <li><b>2026 = 2 × 1013</b> (1013 is prime). <b>2025 = 3⁴ × 5² = 45²</b>. <b>2028 = 2² × 3 × 13²</b>.</li>
+          <li><b>2027! ends in 505 zeros</b> (Legendre: 405 + 81 + 16 + 3).</li>
+          <li><b>2027 ≡ 3 (mod 4)</b>, so 2027 is not a sum of two squares.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel pad" style="display:grid;gap:12px">
+      <div class="head"><h2>The nine topics</h2><p>Work through them in order. Each has a card on the Learn tab, a lab or a drill type, and real problems.</p></div>
+      <div class="road" id="road"></div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="view" id="v-learn" hidden>
+    <div class="head"><h2>Learn</h2><p>A picture to make it click, three key ideas, why it's true (you need proofs in the olympiad), an example and the mistake that costs marks.</p></div>
+    <div class="filt" id="learnTabs"></div>
+    <div id="learnBody" class="grid2"></div>
+  </section>
+
+  <!-- LABS -->
+  <section class="view" id="v-labs" hidden>
+    <div class="head"><h2>Labs</h2><p>Doodle first, prove later. Each lab has challenges worth +20 XP.</p></div>
+
+    <div class="panel" id="lab-tt">
+      <div class="pad labhead"><h3>🎨 Lab 1 · Times-table circle (modular arithmetic)</h3><span class="pill">doodle</span></div>
+      <div class="labgrid">
+        <canvas id="cvTT" height="460"></canvas>
+        <div class="ctl">
+          <label>Points on the circle m: <span class="mono" id="ttMv"></span><input type="range" id="ttM" min="6" max="300" value="120"></label>
+          <label>Multiplier k: <span class="mono" id="ttKv"></span><input type="range" id="ttK" min="2" max="60" value="2"></label>
+          <div class="ro"><div><b id="ttG"></b><span>gcd(k, m)</span></div><div><b id="ttI"></b><span>inverse of k mod m</span></div><div><b id="ttF"></b><span>fixed points (k·i ≡ i)</span></div><div><b id="ttB"></b><span>every point hit?</span></div></div>
+          <div class="try"><b>Try this</b>Each point i is joined to k·i mod m. k = 2 draws a cardioid, k = 3 a nephroid. When gcd(k, m) = 1 every point is hit exactly once: that is exactly when k has an inverse mod m. Fixed points: k·i ≡ i means m | (k − 1)i, and there are gcd(k − 1, m) of them.</div>
+          <div class="chal" id="chal-tt"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-plates">
+      <div class="pad labhead"><h3>🏋️ Lab 2 · Plate loader (gcd, Bézout, Frobenius)</h3><span class="pill">linear combinations</span></div>
+      <div class="labgrid">
+        <canvas id="cvPl" height="380"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">The gym only has plates of <b>a kg</b> and <b>b kg</b> (as many as you like). Which totals can you load? (Same as a country whose only coins are a and b units.)</p>
+          <label>a = <span class="mono" id="plAv"></span><input type="range" id="plA" min="2" max="15" value="3"></label>
+          <label>b = <span class="mono" id="plBv"></span><input type="range" id="plB" min="2" max="15" value="5"></label>
+          <div class="ro"><div><b id="plG"></b><span>gcd(a, b)</span></div><div><b id="plL"></b><span>largest impossible total</span></div><div><b id="plN"></b><span>impossible totals</span></div><div><b id="plE"></b><span>formula ab − a − b</span></div></div>
+          <div class="try"><b>The theorem</b>If gcd(a, b) = 1, every total from (a − 1)(b − 1) upwards can be loaded, the largest impossible one is ab − a − b, and exactly half of 0 … ab − a − b are impossible. If gcd(a, b) = d &gt; 1, only multiples of d are ever possible (Bézout).</div>
+          <div class="chal" id="chal-pl"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-ulam">
+      <div class="pad labhead"><h3>🌀 Lab 3 · Prime spiral (primes and residues)</h3><span class="pill">patterns</span></div>
+      <div class="labgrid">
+        <canvas id="cvUl" height="460"></canvas>
+        <div class="ctl">
+          <label>Numbers up to <span class="mono" id="ulNv"></span><input type="range" id="ulN" min="100" max="6400" step="100" value="2500"></label>
+          <label>Highlight <select id="ulMode"><option value="p">primes</option><option value="m">multiples of k</option><option value="r">numbers ≡ r (mod k)</option><option value="sq">perfect squares</option></select></label>
+          <label>k = <span class="mono" id="ulKv"></span>, r = <span class="mono" id="ulRv"></span><input type="range" id="ulK" min="2" max="12" value="6"><input type="range" id="ulR" min="0" max="11" value="1"></label>
+          <div class="ro"><div><b id="ulC"></b><span>highlighted</span></div><div><b id="ulP"></b><span>primes up to N</span></div></div>
+          <div class="fb" id="ulInfo">Tap a square to see its number and factorisation. 1 is in the centre; the spiral winds outwards.</div>
+          <div class="try"><b>Try this</b>Primes line up on diagonals (Ulam, 1963). Highlight numbers ≡ 1 and ≡ 5 (mod 6): every prime above 3 is one of them. Why? 6n, 6n + 2, 6n + 3, 6n + 4 all have a factor 2 or 3.</div>
+          <div class="chal" id="chal-ul"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-crt">
+      <div class="pad labhead"><h3>📅 Lab 4 · Fixture clash (Chinese remainder theorem)</h3><span class="pill">CRT</span></div>
+      <div class="labgrid">
+        <canvas id="cvCrt" height="300"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">Three cycles: gym, frisbee and matches. Each repeats every m days, first on day r. When do all three land on the same day?</p>
+          <label>🏋️ Gym: every <span class="mono" id="c1mv"></span> days from day <span class="mono" id="c1rv"></span><input type="range" id="c1m" min="2" max="9" value="3"><input type="range" id="c1r" min="0" max="8" value="2"></label>
+          <label>🥏 Frisbee: every <span class="mono" id="c2mv"></span> days from day <span class="mono" id="c2rv"></span><input type="range" id="c2m" min="2" max="9" value="5"><input type="range" id="c2r" min="0" max="8" value="3"></label>
+          <label>⚽ Match: every <span class="mono" id="c3mv"></span> days from day <span class="mono" id="c3rv"></span><input type="range" id="c3m" min="2" max="9" value="7"><input type="range" id="c3r" min="0" max="8" value="2"></label>
+          <div class="ro"><div><b id="crtX"></b><span>first triple day</span></div><div><b id="crtL"></b><span>then every lcm days</span></div></div>
+          <div class="try"><b>The theorem</b>If the periods are pairwise coprime, there is always exactly one solution in every block of m₁m₂m₃ days. If they share factors, the starts must agree modulo the gcds, otherwise the clash never happens. The default settings are the oldest CRT puzzle, from the Chinese text <i>Sunzi Suanjing</i> (around the 4th century).</div>
+          <div class="chal" id="chal-crt"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-pow">
+      <div class="pad labhead"><h3>🔁 Lab 5 · Power cycles (Fermat, Euler, orders)</h3><span class="pill">the season repeats</span></div>
+      <div class="labgrid">
+        <canvas id="cvPow" height="320"></canvas>
+        <div class="ctl">
+          <label>Base a = <span class="mono" id="pwAv"></span><input type="range" id="pwA" min="2" max="30" value="3"></label>
+          <label>Modulus m = <span class="mono" id="pwMv"></span><input type="range" id="pwM" min="2" max="60" value="7"></label>
+          <div class="ro"><div><b id="pwO"></b><span>cycle length (order)</span></div><div><b id="pwPhi"></b><span>φ(m)</span></div><div><b id="pwD"></b><span>order divides φ(m)?</span></div><div><b id="pwPr"></b><span>m prime?</span></div></div>
+          <div class="try"><b>Try this</b>With m prime, the cycle length always divides m − 1 (Fermat). For any m and gcd(a, m) = 1 it divides φ(m) (Euler). If the cycle has length m − 1, a is a primitive root: try a = 3, m = 7. Set a = 10 to see where the repeating decimals of 1/m come from.</div>
+          <div class="chal" id="chal-pw"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRILLS -->
+  <section class="view" id="v-drills" hidden>
+    <div class="head"><h2>Drills</h2><p>Whole-number answers, +10 XP each, worked answer every time. Pick a topic or mix them.</p></div>
+    <div class="filt" id="drillTopic"></div>
+    <div class="grid2"><div class="panel qbox" id="drillBox"></div><div class="panel qbox" id="streakBox"></div></div>
+  </section>
+
+  <!-- PROBLEMS -->
+  <section class="view" id="v-problems" hidden>
+    <div class="head"><h2>IrMO number theory problems</h2><p>Real IrMO problems from 2012–2026, summarised in our own words (full wording: <a href="https://maths.ucd.ie/~dukes/Irish_Maths_Olympiad_Compendium.pdf" target="_blank" rel="noopener">Mark Dukes' compendium</a>). Hints are ours. Answers checked by computer search. Answer problems +40 XP, proofs +60 XP. Progress is shared with Match day in the Training Camp.</p></div>
+    <div class="filt" id="prFilt"></div>
+    <div id="prList" class="grid2"></div>
+  </section>
+
+  <!-- TOOLKIT -->
+  <section class="view" id="v-toolkit" hidden>
+    <div class="head"><h2>Toolkit</h2><p>Everything to know cold on 23 January, on one screen.</p></div>
+    <div class="tk" id="tkCards"></div>
+    <div class="panel pad" style="display:grid;gap:10px;overflow-x:auto"><h3>Powers modulo small numbers</h3><div id="modTables" style="display:flex;flex-wrap:wrap;gap:16px"></div>
+      <p style="font-size:.85rem;color:var(--muted)">How to use them: to show x² + y² = 4k + 3 has no solutions, look at the mod 4 row: squares are 0 or 1, so a sum of two squares is 0, 1 or 2 mod 4.</p></div>
+  </section>
+  </main>
+</div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+const root = document.documentElement;
+const C = {};
+function readColors(){ const cs=getComputedStyle(root); ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--good","--bad","--warn","--ray2","--img"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim()); C.fb=cs.getPropertyValue("--f-body").trim(); C.fm=cs.getPropertyValue("--f-mono").trim(); }
+let theme = store.get("me-theme","auto"), font = store.get("me-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("me-theme",theme); applyTheme(); readColors(); redrawLabs(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("me-font",font); applyFont(); readColors(); redrawLabs(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ readColors(); redrawLabs(); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ---------- helpers ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const modpow=(b,e,m)=>{let r=1%m;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1;}return r;};
+const isPrime=n=>{ if(n<2) return false; for(let d=2;d*d<=n;d++) if(n%d===0) return false; return true; };
+const factor=n=>{ const f=[]; for(let d=2;d*d<=n;d++){ let e=0; while(n%d===0){n/=d;e++;} if(e) f.push([d,e]); } if(n>1) f.push([n,1]); return f; };
+const fstr=n=>n<2?String(n):factor(n).map(([p,e])=>e>1?`${p}${String(e).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("")}`:p).join(" × ");
+const phi=n=>factor(n).reduce((r,[p,e])=>r*(p-1)*p**(e-1),1);
+const inv=(a,m)=>{ for(let x=1;x<m;x++) if(a*x%m===1) return x; return null; };
+const legendre=(n,p)=>{ let s=0; for(let q=p;q<=n;q*=p) s+=Math.floor(n/q); return s; };
+const fmt=n=>Number(n).toLocaleString("en-IE");
+const pad2=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function num(v){ v=String(v).trim().toLowerCase().replace(/[, ]/g,""); if(v==="yes"||v==="y")return "yes"; if(v==="no"||v==="n")return "no"; const x=Number(v); return v===""||isNaN(x)?null:x; }
+function fitCanvas(cv){ const dpr=window.devicePixelRatio||1; const w=cv.clientWidth||600; const h=+cv.getAttribute("height"); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px"; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h}; }
+
+/* ---------- shared XP with the Training Camp (meoc-state) ---------- */
+function loadS(){ return Object.assign({xp:0,days:{},plan:{},solved:{},labs:{},forge:{},drill:{ok:0,n:0},shoot:0,badges:{},log:[]}, store.get("meoc-state",{})); }
+let S=loadS();
+const save=()=>store.set("meoc-state",S);
+addEventListener("storage",e=>{ if(e.key==="meoc-state"){ S=loadS(); renderHUD(); } });
+const LEVELS=[[0,"Sunday League"],[150,"Schools Cup"],[400,"League of Ireland"],[800,"Premier League"],[1400,"Champions League"],[2200,"Ireland Squad"],[3200,"IMO Team"]];
+function level(){ let i=0; while(i+1<LEVELS.length && S.xp>=LEVELS[i+1][0]) i++; return i; }
+let toastT; function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); }
+function addXP(n,why){ S=Object.assign(loadS(),{}); const before=level(); S.xp+=n; const k=dkey(new Date()); S.days[k]=(S.days[k]||0)+n; S.log.unshift({t:Date.now(),n,why}); S.log=S.log.slice(0,40); save(); const after=level();
+  toast(after>before?`⬆️ Promoted to ${LEVELS[after][1]}! (+${n} XP)`:`+${n} XP · ${why}`); renderHUD(); }
+function once(bucket,id,n,why){ S=loadS(); if(S[bucket][id]) return false; S[bucket][id]=true; save(); addXP(n,why); return true; }
+function streak(){ let d=new Date(); if(!S.days[dkey(d)]) d.setDate(d.getDate()-1); let s=0; while(S.days[dkey(d)]){ s++; d.setDate(d.getDate()-1); } return s; }
+function renderHUD(){ const i=level(), lo=LEVELS[i][0], hi=LEVELS[i+1]?LEVELS[i+1][0]:lo; const pct=hi>lo?Math.min(100,(S.xp-lo)/(hi-lo)*100):100;
+  $("hud").innerHTML=`<div class="eyebrow">Ram · level ${i+1}</div><div class="lvl">${LEVELS[i][1]}</div><div class="xpbar"><i style="width:${pct}%"></i></div><small>${fmt(S.xp)} XP${LEVELS[i+1]?` · ${fmt(hi-S.xp)} to ${LEVELS[i+1][1]}`:""} · 🔥 ${streak()}-day streak · <a href="olympiad-camp.html#trophies">trophies</a></small>`; }
+
+/* ---------- learn ---------- */
+const TOP=[
+ {id:"par",n:"Parity and divisibility",an:"⚽ Line up for a 2-v-2 drill: with an odd squad, someone always sits out. Odd/even is the cheapest mod there is (mod 2), so try it first.",ideas:["odd ± odd = even, odd × odd = odd. A sum of n odd numbers has the parity of n.","a | b and a | c ⇒ a | (bx + cy) for any integers x, y.","Among k consecutive integers, one is divisible by k. So n(n + 1)(n + 2) is divisible by 6."],why:"If b = ak and c = al, then bx + cy = a(kx + ly). Consecutive integers run through every remainder mod k, so one of them has remainder 0.",ex:"n⁵ − n = (n − 1)n(n + 1)(n² + 1) is divisible by 2 and 3 (consecutive numbers) and by 5 (check n ≡ 0, ±1, ±2), so by 30.",mis:"Writing 'a | b' upside down: 3 | 12 means 3 divides 12.",go:"Drills: parity"},
+ {id:"gcd",n:"gcd, Euclid and Bézout",an:"🏋️ With only 3 kg and 5 kg plates you can load any total from 8 kg up, but never 7 kg. With 4 kg and 6 kg plates, odd totals are impossible forever. (Lab 2)",ideas:["gcd(a, b) = gcd(a − b, b) = gcd(a mod b, b): Euclid's algorithm.","Bézout: there are integers x, y with ax + by = gcd(a, b). The multiples of gcd(a, b) are exactly the numbers ax + by.","gcd(a, b) · lcm(a, b) = ab. Consecutive integers are coprime; gcd(n, n + k) divides k."],why:"Any common divisor of a and b divides a − b, and back again, so the two pairs have the same common divisors. Bézout: the smallest positive number of the form ax + by divides a (else a remainder would be smaller), and b, so it is the gcd.",ex:"gcd(2n + 3, n + 1) = gcd((2n + 3) − 2(n + 1), n + 1) = gcd(1, n + 1) = 1. So the fraction (2n + 3)/(n + 1) never simplifies.",mis:"Thinking gcd(a, b) = 1 means a or b is prime.",go:"Lab 2 · Plate loader"},
+ {id:"pri",n:"Primes and factorisation",an:"🗺️ Every country has one capital; every whole number has one prime factorisation. Primes are the atoms: they can't be split into a smaller squad.",ideas:["Every n > 1 is a product of primes in exactly one way (the fundamental theorem).","If p is prime and p | ab, then p | a or p | b.","n = p₁^a₁ … p_k^a_k has (a₁ + 1)…(a_k + 1) divisors; that count is odd only for squares."],why:"Infinitely many primes (Euclid): if p₁, …, p_k were all of them, p₁p₂…p_k + 1 has a prime factor that is none of them. A divisor of p^a q^b is p^i q^j with 0 ≤ i ≤ a, 0 ≤ j ≤ b: (a + 1)(b + 1) choices.",ex:"72 = 2³ × 3² has 4 × 3 = 12 divisors. 2025 = 3⁴ × 5² has 5 × 3 = 15 divisors (odd, because 2025 = 45²).",mis:"Calling 1 a prime. It isn't: then factorisation would not be unique.",go:"Lab 3 · Prime spiral"},
+ {id:"mod",n:"Modular arithmetic",an:"🥏 Seven players in a passing circle: after 100 passes only 100 mod 7 = 2 matters. Caesar's cipher (and the simplest code-breaking at Bletchley) is just addition mod 26.",ideas:["a ≡ b (mod m) means m | a − b. You can add, subtract, multiply and take powers.","You can divide by k only if gcd(k, m) = 1: then k has an inverse k⁻¹ with k·k⁻¹ ≡ 1.","Squares mod 4: 0, 1. Mod 8: 0, 1, 4. Mod 3: 0, 1. Cubes mod 9: 0, 1, 8. Fourth powers mod 16: 0, 1."],why:"If m | a − b and m | c − d then m | (a + c) − (b + d) and m | ac − bd = a(c − d) + d(a − b). Inverse: by Bézout, kx + my = 1 for some x, y, so kx ≡ 1.",ex:"Is 3ⁿ + 1 ever divisible by 8? 3ⁿ mod 8 is 3, 1, 3, 1, …, so 3ⁿ + 1 is 4 or 2 mod 8. Never.",mis:"Cancelling: 2·3 ≡ 2·7 (mod 8) but 3 ≢ 7 (mod 8), because gcd(2, 8) ≠ 1.",go:"Lab 1 · Times-table circle"},
+ {id:"fer",n:"Fermat, Euler and orders",an:"📅 The fixtures repeat every season. Powers mod p repeat too, with a season of length dividing p − 1.",ideas:["Fermat: p prime, p ∤ a ⇒ a^(p−1) ≡ 1 (mod p). Euler: gcd(a, m) = 1 ⇒ a^φ(m) ≡ 1 (mod m).","The order of a mod m is the smallest d > 0 with a^d ≡ 1. Then a^n ≡ 1 ⇔ d | n. In particular d | φ(m).","Wilson: (p − 1)! ≡ −1 (mod p) for p prime."],why:"Fermat: the numbers a, 2a, …, (p − 1)a are 1, 2, …, p − 1 in some order mod p (multiplying by a is a bijection, Lab 1). Multiply them all: a^(p−1)(p − 1)! ≡ (p − 1)!, and cancel (p − 1)!.",ex:"Last two digits of 7^2027: 7⁴ = 2401 ≡ 1 (mod 100), so the order is 4. 2027 = 4·506 + 3, so 7^2027 ≡ 7³ = 343 ≡ 43.",mis:"Reducing the exponent mod p instead of mod p − 1.",go:"Lab 5 · Power cycles"},
+ {id:"crt",n:"Chinese remainder theorem",an:"📅 Gym every 3 days, frisbee every 5, matches every 7: the three line up once every 105 days. (Lab 4)",ideas:["If gcd(m, n) = 1, the pair (x mod m, x mod n) determines x mod mn, and every pair happens.","So to solve something mod 1000, solve it mod 8 and mod 125 and glue.","It also builds things: you can force x + 1, x + 2, …, x + k to each have a chosen prime factor."],why:"x and x + mn give the same pair. If x and y give the same pair then m | x − y and n | x − y, so mn | x − y (coprime). So the mn pairs come from mn different values: all of them.",ex:"x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7): the numbers ≡ 2 mod 21 are 2, 23, 44, …; 23 ≡ 3 (mod 5). So x ≡ 23 (mod 105).",mis:"Using CRT when the moduli share a factor without checking the remainders agree.",go:"Lab 4 · Fixture clash"},
+ {id:"leg",n:"Factorials and prime powers",an:"⚽ How many goals did the 5s score? Count every multiple of 5, then add an extra one for each multiple of 25, 125, … That's Legendre's formula.",ideas:["v_p(n) = the power of p in n. Legendre: v_p(n!) = ⌊n/p⌋ + ⌊n/p²⌋ + ⌊n/p³⌋ + …","Trailing zeros of n! = v₅(n!), because there are more 2s than 5s.","Lifting the exponent: p odd, p | a − b, p ∤ ab ⇒ v_p(aⁿ − bⁿ) = v_p(a − b) + v_p(n)."],why:"⌊n/p⌋ counts the numbers up to n with at least one factor p, ⌊n/p²⌋ those with at least two, and so on. A number with exactly k factors p is counted k times, once in each term.",ex:"2027! ends in ⌊2027/5⌋ + ⌊2027/25⌋ + ⌊2027/125⌋ + ⌊2027/625⌋ = 405 + 81 + 16 + 3 = 505 zeros.",mis:"Forgetting the 25s, 125s, … and counting only ⌊n/5⌋.",go:"Drills: factorials"},
+ {id:"dio",n:"Diophantine equations",an:"🏃 Three set plays for an integer equation: factorise it, bound it, or show it's impossible mod something. Try them in that order.",ideas:["Factorise: xy + x + y = 10 ⇒ (x + 1)(y + 1) = 11. Then list factor pairs (including negatives).","Bound: if one side grows much faster, only small cases are possible; check those by hand.","Mod obstruction: x² + y² ≡ 3 (mod 4) is impossible. Infinite descent: a smallest solution would give a smaller one."],why:"Factor pairs work because a fixed number has finitely many divisors. Descent works because positive integers can't decrease forever.",ex:"x² − y² = 2026 has no solutions: x − y and x + y have the same parity, so the product is odd or a multiple of 4, and 2026 is neither.",mis:"Finding the solutions but not proving there are no others. Both halves earn marks.",go:"IrMO problems"},
+ {id:"dig",n:"Digits and bases",an:"🔢 Like a car's odometer, or the rotors of Enigma clicking over: each place carries into the next. Base 10 is just one choice; base 2 turns up in olympiad problems all the time.",ideas:["n ≡ (digit sum of n) (mod 9) and (mod 3), since 10 ≡ 1.","n ≡ alternating digit sum, units digit first (mod 11), since 10 ≡ −1.","Writing n in base 2 helps with anything involving 2n and 2n + 1 (IrMO 2020 #7)."],why:"n = a₀ + 10a₁ + 100a₂ + …, and 10^k ≡ 1 (mod 9), 10^k ≡ (−1)^k (mod 11).",ex:"If ABC is divisible by 27, so is BCA: BCA = 10·ABC − 999A, and 999 = 27 × 37 (IrMO 2016 #1).",mis:"Using digit sums mod 9 for divisibility by 27. Only 3 and 9 work that way.",go:"Drills: digits"},
+];
+let learnSel="par";
+function renderLearn(){ $("learnTabs").innerHTML=TOP.map((t,i)=>`<button aria-pressed="${t.id===learnSel}" data-t="${t.id}">${i+1}. ${t.n}</button>`).join("");
+  $("learnTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{learnSel=b.dataset.t;renderLearn();});
+  const t=TOP.find(x=>x.id===learnSel);
+  $("learnBody").innerHTML=`<div class="panel tcard"><h3>${esc(t.n)}</h3><div class="an" style="font-size:.95rem;background:var(--surface-2);border-radius:12px;padding:10px 12px">${esc(t.an)}</div><ul style="margin:0;padding-left:18px;display:grid;gap:4px">${t.ideas.map(i=>`<li>${esc(i)}</li>`).join("")}</ul><details><summary>Why it's true</summary><div><p>${esc(t.why)}</p></div></details><div class="mis" style="color:var(--bad);font-size:.88rem">⚠️ ${esc(t.mis)}</div></div>
+   <div class="panel tcard"><b>Example</b><p style="font-size:.95rem">${esc(t.ex)}</p><b>Now train it</b><p style="font-size:.9rem">${esc(t.go)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="drillTopic='${t.id}';location.hash='drills'">10 drills on this</button><button onclick="location.hash='labs'">Labs</button></div>
+   ${(()=>{const i=TOP.indexOf(t); return i<TOP.length-1?`<button class="ghost" style="justify-self:start" onclick="learnSel='${TOP[i+1].id}';renderLearn();scrollTo(0,0)">Next: ${esc(TOP[i+1].n)} →</button>`:"";})()}</div>`; }
+function renderRoad(){ $("road").innerHTML=TOP.map((t,i)=>`<button data-t="${t.id}"><span class="mono">${i+1}</span>${esc(t.n)}</button>`).join(""); $("road").querySelectorAll("button").forEach(b=>b.onclick=()=>{learnSel=b.dataset.t;location.hash="learn";}); }
+
+/* ---------- drills ---------- */
+const GEN={
+ par:[()=>{ const n=ri(5,40); return {q:`What is the sum 1 + 2 + … + ${n}, mod 2? (0 = even, 1 = odd)`,a:(n*(n+1)/2)%2,sol:`The sum is ${n}·${n+1}/2 = ${n*(n+1)/2}, which is ${(n*(n+1)/2)%2?"odd":"even"}. Or count odd terms: there are ${Math.ceil(n/2)} of them.`}; },
+      ()=>{ const k=pick([3,4,5,6]); return {q:`What is the largest number that always divides the product of ${k} consecutive integers?`,a:[0,0,0,6,24,120,720][k],sol:`${k} consecutive integers: their product is ${k}!·C(n, ${k}), and C(n, ${k}) is an integer. So ${k}! = ${[0,0,0,6,24,120,720][k]} always divides it (and 1·2·…·${k} shows nothing bigger works).`}; }],
+ gcd:[()=>{ const g=ri(2,30), a=g*ri(5,60), b=g*ri(5,60); return {q:`gcd(${a}, ${b}) = ?`,a:gcd(a,b),sol:`Euclid: keep replacing the bigger by its remainder. gcd = ${gcd(a,b)}.`}; },
+      ()=>{ const a=ri(4,30), b=ri(4,30); return {q:`lcm(${a}, ${b}) = ?`,a:lcm(a,b),sol:`lcm = ab / gcd = ${a*b}/${gcd(a,b)} = ${lcm(a,b)}.`}; },
+      ()=>{ let a=ri(3,11), b=ri(3,13); while(gcd(a,b)!==1||a===b) b=ri(3,13); return {q:`🏋️ Only ${a} kg and ${b} kg plates. What is the largest total you can NOT load?`,a:a*b-a-b,sol:`gcd(${a}, ${b}) = 1, so the largest impossible total is ab − a − b = ${a*b} − ${a} − ${b} = ${a*b-a-b}.`}; },
+      ()=>{ const n=ri(2,40), k=ri(1,9); return {q:`What is the largest possible value of gcd(n, n + ${k}) as n varies?`,a:k,sol:`gcd(n, n + ${k}) = gcd(n, ${k}), which divides ${k}. It equals ${k} when ${k} | n.`}; }],
+ pri:[()=>{ const a=ri(1,5), b=ri(0,3), c=ri(0,2), N=2**a*3**b*5**c; return {q:`How many positive divisors does ${fmt(N)} have?`,a:(a+1)*(b+1)*(c+1),sol:`${fmt(N)} = ${fstr(N)}. Divisors: ${[[2,a],[3,b],[5,c]].filter(([p,e],i)=>i===0||e).map(([p,e])=>`(${e}+1)`).join("")} = ${(a+1)*(b+1)*(c+1)}.`}; },
+      ()=>{ const N=pick([12,18,20,28,30,36,45,48,50,60,72,100]); let s=0; for(let d=1;d<=N;d++) if(N%d===0) s+=d; return {q:`What is the sum of all positive divisors of ${N}?`,a:s,sol:`${N} = ${fstr(N)}. σ is multiplicative: ${factor(N).map(([p,e])=>`(1 + ${[...Array(e)].map((_,i)=>p**(i+1)).join(" + ")})`).join(" × ")} = ${s}.`}; },
+      ()=>{ const N=pick([91,119,133,143,161,187,203,209,221,247,253,289,299,323,341,377,391,403,437,451,481,493,527,551,589,667,703,713,851,899,1003,1027,2021,2027]); const f=factor(N); return {q:`What is the smallest prime factor of ${N}? (If ${N} is prime, enter ${N}.)`,a:f[0][0],sol:`${N} = ${fstr(N)}. You only need to test primes up to √${N} ≈ ${Math.sqrt(N).toFixed(1)}.`}; }],
+ mod:[()=>{ const m=pick([3,4,8,9]); const x=ri(100,999); return {q:`Remainder when ${x}² is divided by ${m}?`,a:x*x%m,sol:`${x} ≡ ${x%m}, so ${x}² ≡ ${(x%m)**2} ≡ ${x*x%m} (mod ${m}).`}; },
+      ()=>{ const m=pick([7,11,13,17,26]); let k=ri(2,m-1); while(gcd(k,m)!==1) k=ri(2,m-1); const v=inv(k,m); return {q:`Find the inverse of ${k} modulo ${m} (the x in 1…${m-1} with ${k}x ≡ 1).`,a:v,sol:`${k} × ${v} = ${k*v} = ${Math.floor(k*v/m)}·${m} + 1. ✓`}; },
+      ()=>{ const n=ri(6,20), k=ri(2,n-1), g=gcd(n,k); return {q:`🥏 ${n} players in a circle; each throw goes ${k} places on. How many players ever touch the disc?`,a:n/g,sol:`gcd(${n}, ${k}) = ${g}, so ${n}/${g} = ${n/g} players.`}; },
+      ()=>{ const s=ri(1,25); const w="ATTACKATDAWN".slice(0,ri(4,6)); const e=w.split("").map(c=>String.fromCharCode(65+(c.charCodeAt(0)-65+s)%26)).join(""); return {q:`Caesar cipher: "${w}" was encrypted to "${e}". What is the shift (1–25)?`,a:s,sol:`${w[0]} → ${e[0]}: shift ${s}. Each letter moves ${s} places, mod 26.`}; }],
+ fer:[()=>{ const b=pick([2,3,7,8,9,4]), e=ri(20,2027); return {q:`Last digit of ${b}^${e}?`,a:modpow(b,e,10),sol:`Last digits of ${b}ⁿ cycle with period ${(()=>{let x=b%10,c=1;while(modpow(b,c+1,10)!==x)c++;return c;})()}. Answer: ${modpow(b,e,10)}.`}; },
+      ()=>{ const p=pick([5,7,11,13,17]); let a=ri(2,15); if(a%p===0)a++; const e=ri(50,2027); return {q:`Remainder when ${a}^${e} is divided by ${p}?`,a:modpow(a,e,p),sol:`Fermat: ${a}^${p-1} ≡ 1. ${e} ≡ ${e%(p-1)} (mod ${p-1}), so ${a}^${e} ≡ ${a}^${e%(p-1)} ≡ ${modpow(a,e,p)} (mod ${p}).`}; },
+      ()=>{ const n=pick([7,9,10,12,14,15,16,18,20,21,24,25,27,30,36,100]); return {q:`φ(${n}) = ? (how many of 1…${n} are coprime to ${n})`,a:phi(n),sol:`${n} = ${fstr(n)}. φ(${n}) = ${n}${factor(n).map(([p])=>` × (1 − 1/${p})`).join("")} = ${phi(n)}.`}; },
+      ()=>{ const p=pick([7,11,13,17,19]); const a=ri(2,p-2); let d=1; while(modpow(a,d,p)!==1) d++; return {q:`What is the order of ${a} modulo ${p}? (smallest d > 0 with ${a}^d ≡ 1)`,a:d,sol:`Powers of ${a} mod ${p}: ${[...Array(d)].map((_,i)=>modpow(a,i+1,p)).join(", ")}. Order ${d}, which divides ${p-1}.`}; },
+      ()=>{ const p=pick([5,7,11,13]); return {q:`(${p-1})! mod ${p} = ? (give a number from 0 to ${p-1})`,a:p-1,sol:`Wilson's theorem: (p − 1)! ≡ −1 ≡ ${p-1} (mod ${p}).`}; }],
+ crt:[()=>{ const [m,n]=pick([[3,5],[4,7],[5,7],[3,8],[7,9],[5,9],[4,9]]); const x=ri(0,m*n-1); return {q:`Find the smallest x ≥ 0 with x ≡ ${x%m} (mod ${m}) and x ≡ ${x%n} (mod ${n}).`,a:x,sol:`List the numbers ≡ ${x%n} (mod ${n}): ${x%n}, ${x%n+n}, ${x%n+2*n}, … and stop at the first that is ≡ ${x%m} (mod ${m}): ${x}. Unique mod ${m*n}.`}; },
+      ()=>{ const a=pick([2,3,4]), b=pick([5,7]), c=pick([9,11]); return {q:`📅 Gym every ${a} days, frisbee every ${b}, matches every ${c}. All three are on today. In how many days are they next all on the same day?`,a:lcm(lcm(a,b),c),sol:`lcm(${a}, ${b}, ${c}) = ${lcm(lcm(a,b),c)} days.`}; }],
+ leg:[()=>{ const n=ri(30,2027); return {q:`How many zeros are at the end of ${n}! ?`,a:legendre(n,5),sol:`Count 5s: ${[5,25,125,625].filter(q=>q<=n).map(q=>`⌊${n}/${q}⌋ = ${Math.floor(n/q)}`).join(", ")}. Total ${legendre(n,5)}.`}; },
+      ()=>{ const p=pick([2,3]), n=ri(10,100); return {q:`What is the highest power of ${p} dividing ${n}! ? (give the exponent)`,a:legendre(n,p),sol:`Legendre: ${[...Array(10)].map((_,i)=>p**(i+1)).filter(q=>q<=n).map(q=>`⌊${n}/${q}⌋`).join(" + ")} = ${legendre(n,p)}.`}; }],
+ dio:[()=>{ const N=pick([6,10,12,15,21,22,26,28,33,35]); const M=N+1; let c=0; for(let x=1;x<=M;x++) if(M%x===0) c++; return {q:`How many pairs of positive integers (x, y) solve xy + x + y = ${N}? (Ordered: (1, 2) and (2, 1) both count.)`,a:(()=>{let k=0; for(let x=1;x<=N;x++){ const y=(N-x)/(x+1); if(y>=1&&Number.isInteger(y)) k++; } return k;})(),sol:`(x + 1)(y + 1) = ${M} = ${fstr(M)}. Each factor pair with both factors ≥ 2 gives a solution.`}; },
+      ()=>{ const N=pick([15,21,24,32,40,45,48,60,64,96]); let k=0, L=[]; for(let a=1;a*a<N;a++){ if(N%a===0){ const b=N/a; if((a+b)%2===0){ k++; L.push(`(${(a+b)/2}, ${(b-a)/2})`); } } } return {q:`How many pairs of positive integers (x, y) satisfy x² − y² = ${N}?`,a:k,sol:`(x − y)(x + y) = ${N}, both factors the same parity, x − y < x + y. Solutions: ${L.join(", ")||"none"}.`}; }],
+ dig:[()=>{ const n=ri(1e5,1e9); return {q:`Remainder when ${n} is divided by 9?`,a:n%9,sol:`Digit sum ${String(n).split("").reduce((s,c)=>s+ +c,0)}, which is ≡ ${n%9} (mod 9).`}; },
+      ()=>{ const n=ri(1e4,1e7); return {q:`Remainder when ${n} is divided by 11?`,a:n%11,sol:`Alternating sum from the units digit: ${String(n).split("").reverse().map((c,i)=>(i%2?"− ":"+ ")+c).join(" ").slice(2)} = ${String(n).split("").reverse().reduce((s,c,i)=>s+(i%2?-c:+c),0)} ≡ ${n%11} (mod 11).`}; },
+      ()=>{ const n=ri(20,2027); return {q:`How many 1s are there when ${n} is written in base 2?`,a:n.toString(2).split("").filter(c=>c==="1").length,sol:`${n} = ${n.toString(2)} in binary.`}; }],
+};
+let drillTopic="mixed", curQ=null, run=0;
+function genQ(t){ const k=t==="mixed"?pick(Object.keys(GEN)):t; const q=pick(GEN[k])(); q.t=k; return q; }
+function renderTopics(){ $("drillTopic").innerHTML=[["mixed","Mixed"],...TOP.map(t=>[t.id,t.n])].map(([id,n])=>`<button aria-pressed="${id===drillTopic}" data-t="${id}">${n}</button>`).join("");
+  $("drillTopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{drillTopic=b.dataset.t;renderTopics();newDrill();}); }
+function newDrill(){ curQ=genQ(drillTopic); const tn=TOP.find(t=>t.id===curQ.t).n;
+  $("drillBox").innerHTML=`<div class="eyebrow">Drill · ${esc(tn)}</div><div class="q">${esc(curQ.q)}</div><div class="ans"><input id="dIn" inputmode="numeric" placeholder="answer" aria-label="Your answer"><button class="primary" id="dGo">Check</button><button id="dNext">Skip</button></div><div id="dFb"></div>`;
+  const go=()=>{ const v=num($("dIn").value); if(v===null) return; const ok=v===curQ.a; S=loadS(); S.drill.n++; if(ok) S.drill.ok++; save(); run=ok?run+1:0;
+    $("dFb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!":"❌ Answer: "+fmt(curQ.a)}\n${esc(curQ.sol)}</div>`; if(ok) addXP(10,"NT drill"); if(ok&&run%5===0){ addXP(25,`${run} in a row`); } renderStreak(); $("dGo").disabled=true; $("dNext").textContent="Next question"; $("dNext").focus(); };
+  $("dGo").onclick=go; $("dIn").addEventListener("keydown",e=>{ if(e.key==="Enter") ($("dGo").disabled?newDrill():go()); }); $("dNext").onclick=newDrill; $("dIn").focus({preventScroll:true}); }
+function renderStreak(){ const acc=S.drill.n?Math.round(S.drill.ok/S.drill.n*100):0;
+  $("streakBox").innerHTML=`<div class="eyebrow">Unbeaten run</div><div class="q" style="font-size:2.4rem">${run} ${run>=5?"🔥":"⚽"}</div><p style="font-size:.92rem">Every 5 in a row earns a +25 XP bonus. A wrong answer resets the run, like a defeat.</p><p style="font-size:.85rem;color:var(--muted)">All-time drill accuracy across the camp: ${acc}% (${S.drill.n} questions).</p>`; }
+
+/* ---------- problems ---------- */
+const PR=[
+ {id:"2020-1",y:2020,n:1,st:"Call a whole number “naoish” if it is at least 90 and its tens digit is 9 (so 90, 1999 and 10798 are naoish, but 9900 and 2009 are not). What is the smallest number of naoish numbers that add up to 2020?",ans:8,h:"Work mod 100. Every naoish number is 90–99 mod 100, which is −10 to −1. You need a total of 2020 ≡ −80 (mod 100)."},
+ {id:"2020-8",y:2020,n:8,st:"Find the last three digits of 1 × 3 × 5 × … × 2019 (the product of all odd numbers up to 2019).",ans:875,h:"1000 = 8 × 125. The product is a multiple of 125 and odd. Find it mod 8, then use the Chinese remainder theorem."},
+ {id:"2022-1",y:2022,n:1,st:"Find all positive integers n for which n! + 3 is a power of 3. Enter the sum of all such n.",ans:7,h:"For n ≥ 6, 9 divides n!, so n! + 3 ≡ 3 (mod 9). Which powers of 3 are ≡ 3 (mod 9)? Then check n = 1 to 5."},
+ {id:"2022-8",y:2022,n:8,st:"In AB × CD = EFGH the letters stand for eight different digits and A, C, E are not zero (for example 46 × 85 = 3910). Find the smallest possible EFGH.",ans:1058,h:"Start EFGH with 1 and 0. Then keep G and H small. Casting out nines (digit sums mod 9) rules out many cases."},
+ {id:"2024-1",y:2024,n:1,st:"1 and 2 are “runcible”. If a and b are runcible (they can be equal), so is 2a + 3b. Is 2024 runcible? (yes or no)",ans:"yes",h:"Work backwards: 2024 = 2a + 3b forces b to be even. List small runcible numbers (1, 2, 5, 7, 8, …)."},
+ {id:"2025-3",y:2025,n:3,st:"How many ordered quadruples (a, b, c, d) of positive integers have a² + b² + c² + d² = 2025 and ab = cd?",ans:4,h:"Since ab = cd, a² + b² + c² + d² = (a + b)² + (c − d)². Write 2025 = 45² as a sum of two squares."},
+ {id:"2026-2",y:2026,n:2,st:"Positive integers a, b, c, d satisfy 2^a + 2^b + 2^c + 2^d = 60 × (the smallest of a, b, c, d). In every solution, what is the smallest of the four?",ans:4,h:"Let m be the minimum and divide by 2^m: the left is at least 4, the right is 60m/2^m. Try m = 1 to 8."},
+ {id:"2025-1",y:2025,n:1,st:"Find all pairs of positive integers (n, p) where p is the smallest positive integer that does not divide n, and n divides 3p² + 1. How many pairs are there?",ans:6,h:"Every number below p divides n, so lcm(1, 2, …, p − 1) ≤ n ≤ 3p² + 1. The lcm grows very fast, so p is small. Note p is always a prime power (why?). Check p = 2, 3, 4, 5 …"},
+ {id:"2013-8",y:2013,n:8,st:"Find the smallest positive integer N such that (x² − 1)(y² − 1) = N has at least two solutions in integers with 1 < x ≤ y.",ans:360,h:"x² − 1 = (x − 1)(x + 1): the values are 3, 8, 15, 24, 35, 48, 63, 80, 99, 120, … List products of two of them and look for the first repeat."},
+ {id:"2015-3",y:2015,n:3,st:"Find all positive integers n for which 837 + n and 837 − n are both perfect cubes.",ans:494,h:"The two cubes add up to 1674 = 2 × 3³ × 31. Use a³ + b³ = (a + b)(a² − ab + b²), or just list cubes below 1674."},
+ {id:"2017-1",y:2017,n:1,st:"Find the smallest positive multiple of 99 whose digits are all 1s and 2s.",ans:1122222222,h:"99 = 9 × 11. Mod 9: the digit sum must be a multiple of 9. Mod 11: the alternating sum must be a multiple of 11. Minimise the number of digits first, then put the 1s at the front."},
+ {id:"2014-6",y:2014,n:6,st:"N, N + 1, N + 2, N + 3 each have exactly six divisors. Between them they have exactly 20 different divisors, and 27 is one of them. Find N.",ans:242,h:"Six divisors means p⁵ or p²q. Six divisors means p⁵ or p²q. A number of the form p²q can't be divisible by 3³ = 27, so the one divisible by 27 must be 3⁵ = 243. Now test the four possible windows around 243."},
+ {id:"2021-3",y:2021,n:3,st:"T(n) moves the first two digits of n to the end (T(12345) = 34512). Find all n ≥ 100 with n + T(n) = 10n. Enter the smallest one.",ans:109890,h:"Write n = A·10^m + B with A the two leading digits. The equation becomes 91B = A(9·10^m − 1). Show A = 10, then you need 10^m ≡ 81 (mod 91): use the order of 10 mod 91."},
+ {id:"2019-1",y:2019,n:1,st:"“Quasi-primes”: q₁ = 2, and each next one is the smallest number bigger than the last that is not a product of two earlier quasi-primes (equal allowed). Is 1000 a quasi-prime? (yes or no)",ans:"no",h:"Start the list: 2, 3, 5, 7, 8, … (4 = 2·2 and 6 = 2·3 are out). Can you find two quasi-primes whose product is 1000? Think about which powers of 2 and 5 are in the list."},
+ {id:"p2026-7",y:2026,n:7,st:"ABCD and DCBA are four-digit numbers, both divisible by 121. Prove that A + C = B + D.",h:"Mod 11, 1000 ≡ −1, 100 ≡ 1, 10 ≡ −1. So 11 | ABCD says 11 | (B + D) − (A + C). Rule out ±11 using 121 on both numbers."},
+ {id:"p2016-1",y:2016,n:1,st:"The three-digit number ABC is divisible by 27. Prove that BCA and CAB are too.",h:"BCA = 10 × ABC − 999A, and 999 = 27 × 37."},
+ {id:"p2012-6",y:2012,n:6,st:"S(n) is the digit sum of n. Prove there is no n > 0 with n − S(n) = 9990.",h:"n − S(n) = 9a₁ + 99a₂ + 999a₃ + 9999a₄ + … (the units digit drops out). Divide by 9: 1110 = a₁ + 11a₂ + 111a₃ + 1111a₄ with digits ≤ 9. Show that's impossible."},
+ {id:"p2012-9",y:2012,n:9,st:"x > 1 is an integer. Prove that x⁵ + x + 1 has at least two different prime factors.",h:"x⁵ + x + 1 = (x² + x + 1)(x³ − x² + 1). Both factors are > 1. Their gcd divides 7 (divide one by the other). Deal separately with the case where both are powers of 7."},
+ {id:"p2023-6",y:2023,n:6,st:"A number is “totally square” if its digit sum is a perfect square. Show that infinitely many positive integers are not the sum of two totally square numbers.",h:"A number is ≡ its digit sum (mod 9). Squares mod 9 are 0, 1, 4, 7. Which remainders mod 9 can a sum of two of these never make?"},
+ {id:"p2021-1",y:2021,n:1,st:"Prove that 15! can be written as a product of nine different integers, all between 16 and 30.",h:"15! = 2¹¹ · 3⁶ · 5³ · 7² · 11 · 13. Which numbers in 16–30 can you never use (primes)? 22 and 26 must be in. Build the rest by matching the prime powers."},
+ {id:"p2017-5",y:2017,n:5,st:"a₀ = 0, a₁ = 2 and a(n+2) = 2a(n+1) + 41a(n). Prove that 2017 divides a₂₀₁₆.",h:"The roots of x² = 2x + 41 are 1 ± √42. Find the closed form, expand with the binomial theorem, and use that 2017 is prime, so C(2016, k) ≡ (−1)^k (mod 2017)."},
+];
+let prF="All";
+function renderPR(){ S=loadS(); $("prFilt").innerHTML=["All","Answer","Proof","Unsolved"].map(a=>`<button aria-pressed="${a===prF}" data-a="${a}">${a}</button>`).join("");
+  $("prFilt").querySelectorAll("button").forEach(b=>b.onclick=()=>{prF=b.dataset.a;renderPR();});
+  const list=PR.filter(p=>prF==="All"||(prF==="Answer"&&p.ans!==undefined)||(prF==="Proof"&&p.ans===undefined)||(prF==="Unsolved"&&!S.solved[p.id]));
+  $("prList").innerHTML=list.map(p=>`<div class="panel prob ${S.solved[p.id]?"solved":""}" data-id="${p.id}"><div class="meta"><span class="pill">IrMO ${p.y} · #${p.n}</span>${p.ans===undefined?'<span class="pill a">proof</span>':""}${S.solved[p.id]?'<span class="tick">✓ solved</span>':""}</div>
+    <div class="st">${esc(p.st)}</div><details><summary>Hint (try 20 minutes first)</summary><p>${esc(p.h)}</p></details>
+    ${p.ans!==undefined?`<div class="ans"><input placeholder="${typeof p.ans==="string"?"yes / no":"answer"}" aria-label="Answer"><button class="primary">Check</button><span class="r"></span></div>`
+     :`<details><summary>Self-check before you claim it</summary><p>✔ Every step follows from the one before.<br>✔ You proved it for all cases, not just examples.<br>✔ A marker who has never seen the problem could follow it.</p></details><div class="ans"><button class="primary">${S.solved[p.id]?"Proof written ✓":"I've written a full proof"}</button></div>`}</div>`).join("");
+  $("prList").querySelectorAll(".prob").forEach(el=>{ const p=PR.find(x=>x.id===el.dataset.id); const btn=el.querySelector(".ans button");
+    if(p.ans===undefined){ btn.onclick=()=>{ if(once("solved",p.id,60,`IrMO ${p.y} #${p.n} proof`)) renderPR(); }; return; }
+    const inp=el.querySelector("input"), r=el.querySelector(".r");
+    const go=()=>{ const v=num(inp.value); if(v===null) return; if(v===p.ans){ r.innerHTML='<span class="tick">✅ Correct!</span>'; if(once("solved",p.id,40,`IrMO ${p.y} #${p.n}`)) setTimeout(renderPR,900); } else r.innerHTML='<span style="color:var(--bad);font-weight:800">Not yet. Check small cases.</span>'; };
+    btn.onclick=go; inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();}); }); }
+
+/* ---------- toolkit ---------- */
+const TK=[
+ ["Euclid","gcd(a, b) = gcd(b, a mod b)"],["Bézout","ax + by = gcd(a, b) has integer solutions"],["Frobenius (two plates)","gcd(a, b) = 1 ⇒ largest impossible = ab − a − b"],
+ ["Divisor count","n = ∏ pᵢ^aᵢ ⇒ d(n) = ∏ (aᵢ + 1)"],["Divisor sum","σ(p^a) = (p^(a+1) − 1)/(p − 1), multiplicative"],["Euler's φ","φ(n) = n ∏ (1 − 1/p)"],
+ ["Fermat","p ∤ a ⇒ a^(p−1) ≡ 1 (mod p)"],["Euler","gcd(a, m) = 1 ⇒ a^φ(m) ≡ 1 (mod m)"],["Order","a^n ≡ 1 ⇔ ord(a) | n; ord(a) | φ(m)"],["Wilson","(p − 1)! ≡ −1 (mod p)"],
+ ["CRT","gcd(m, n) = 1 ⇒ x mod m and x mod n fix x mod mn"],["Legendre","v_p(n!) = Σ ⌊n/pᵏ⌋"],["LTE (p odd)","p | a − b, p ∤ ab ⇒ v_p(aⁿ − bⁿ) = v_p(a − b) + v_p(n)"],
+ ["Factorings","aⁿ − bⁿ = (a − b)(aⁿ⁻¹ + … + bⁿ⁻¹); n odd: a + b | aⁿ + bⁿ"],["Sophie Germain","a⁴ + 4b⁴ = (a² + 2b² + 2ab)(a² + 2b² − 2ab)"],["SFFT","xy + ax + by = (x + b)(y + a) − ab"],
+ ["Sums of two squares","x² + y² is never ≡ 3 (mod 4); a prime p ≡ 3 (mod 4) dividing x² + y² divides both x and y"],["Digits","n ≡ digit sum (mod 9); n ≡ alternating sum (mod 11)"],
+];
+function renderTK(){ $("tkCards").innerHTML=TK.map(([n,f])=>`<div class="panel"><b>${esc(n)}</b><span class="formula">${esc(f)}</span></div>`).join("");
+  const rows=[[2,"x²"],[3,"x³"],[4,"x⁴"]]; const mods=[3,4,5,7,8,9,16];
+  $("modTables").innerHTML=`<table class="mt"><tr><th>mod</th><th>squares</th><th>cubes</th><th>4th powers</th></tr>${mods.map(m=>`<tr><th>${m}</th>${rows.map(([e])=>`<td>${[...new Set([...Array(m).keys()].map(x=>modpow(x,e,m)))].sort((a,b)=>a-b).join(", ")}</td>`).join("")}</tr>`).join("")}</table>`; }
+
+/* ---------- labs ---------- */
+function chalWin(id,why){ if(once("labs",id,20,why)) renderChals(); }
+const CHAL={
+ "chal-tt":[{id:"nt-tt-fix",t:"With m = 100, find a multiplier k with exactly 10 fixed points.",auto:true},{id:"nt-tt-inv",t:"What is the inverse of 7 mod 100?",ans:43},{id:"nt-tt-self",t:"Find k between 2 and 98 with k·k ≡ 1 (mod 100), other than 99. (Hint: Lab 1 at m = 100.)",ans:[49,51]}],
+ "chal-pl":[{id:"nt-pl-57",t:"Plates of 5 kg and 7 kg: what is the largest total you can't load?",ans:23},{id:"nt-pl-cnt",t:"With 5 kg and 7 kg plates, how many totals are impossible?",ans:12}],
+ "chal-ul":[{id:"nt-ul-100",t:"How many primes are there below 100?",ans:25},{id:"nt-ul-2026",t:"What is the largest prime factor of 2026?",ans:1013}],
+ "chal-crt":[{id:"nt-crt-sunzi",t:"Sunzi's puzzle (the default settings): what is the first day when all three happen?",ans:23},{id:"nt-crt-never",t:"Set two cycles so they NEVER land on the same day.",auto:true}],
+ "chal-pw":[{id:"nt-pw-7",t:"Last two digits of 7^2027?",ans:43},{id:"nt-pw-pr",t:"Find a primitive root mod 11 (a base whose cycle has length 10). Set it in the lab.",auto:true}],
+};
+function renderChals(){ S=loadS(); Object.entries(CHAL).forEach(([box,list])=>{ const el=$(box); el.innerHTML="<b>Challenges · +20 XP each</b>"+list.map(c=>`<div class="row">${S.labs[c.id]?'<span class="tick">✓</span>':"○"} <span style="flex:1;min-width:160px">${esc(c.t)}</span>${c.ans!==undefined&&!S.labs[c.id]?`<input data-c="${c.id}" aria-label="Answer" inputmode="numeric"><button data-c="${c.id}">Check</button>`:""}</div>`).join("");
+  el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{ const c=list.find(x=>x.id===b.dataset.c); const v=num(el.querySelector(`input[data-c="${c.id}"]`).value); const ok=Array.isArray(c.ans)?c.ans.includes(v):v===c.ans; if(ok) chalWin(c.id,"NT lab challenge"); else toast("Not quite. Use the lab to check."); }); }); }
+
+function drawTT(){ const {ctx,w,h}=fitCanvas($("cvTT")); const m=+$("ttM").value, k=+$("ttK").value; $("ttMv").textContent=m; $("ttKv").textContent=k;
+  const g=gcd(k,m), iv=g===1?inv(k,m):null, fx=gcd(k-1,m); $("ttG").textContent=g; $("ttI").textContent=iv===null?"none":iv; $("ttF").textContent=fx; $("ttB").textContent=g===1?"yes, once each":`no: only ${m/g}`;
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2-16; const P=i=>[cx+R*Math.sin(2*Math.PI*i/m), cy-R*Math.cos(2*Math.PI*i/m)];
+  ctx.clearRect(0,0,w,h); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+  ctx.lineWidth=m>150?0.8:1.2; for(let i=0;i<m;i++){ const j=k*i%m; if(j===i) continue; ctx.strokeStyle=i%2?C.terra:C.apricot; ctx.globalAlpha=0.75; ctx.beginPath(); ctx.moveTo(...P(i)); ctx.lineTo(...P(j)); ctx.stroke(); } ctx.globalAlpha=1;
+  for(let i=0;i<m;i++){ if(k*i%m===i){ ctx.fillStyle=C.good; ctx.beginPath(); ctx.arc(...P(i),4,0,7); ctx.fill(); } }
+  ctx.fillStyle=C.muted; ctx.font=`600 12px ${C.fb}`; ctx.fillText(`i → ${k}i mod ${m}   (green = fixed points)`,8,16);
+  if(m===100&&fx===10) chalWin("nt-tt-fix","Times-table circle: 10 fixed points"); }
+["ttM","ttK"].forEach(id=>$(id).addEventListener("input",drawTT));
+
+function drawPl(){ const {ctx,w,h}=fitCanvas($("cvPl")); const a=+$("plA").value, b=+$("plB").value; $("plAv").textContent=a; $("plBv").textContent=b;
+  const g=gcd(a,b); const N=Math.max(60,a*b+a+b); const can=Array(N+1).fill(false); can[0]=true; for(let t=1;t<=N;t++) can[t]=(t>=a&&can[t-a])||(t>=b&&can[t-b]);
+  $("plG").textContent=g; if(g===1){ let L=-1,c=0; for(let t=0;t<=N;t++) if(!can[t]){L=t;c++;} $("plL").textContent=L+" kg"; $("plN").textContent=c; $("plE").textContent=`${a*b} − ${a} − ${b} = ${a*b-a-b}`; } else { $("plL").textContent="none: ∞ many"; $("plN").textContent="infinite"; $("plE").textContent=`only multiples of ${g}`; }
+  ctx.clearRect(0,0,w,h); const cols=Math.max(10,Math.min(20,Math.floor(w/34))); const rows=Math.ceil((N+1)/cols); const cs=Math.min((w-16)/cols,(h-40)/rows);
+  for(let t=0;t<=N;t++){ const x=8+(t%cols)*cs, y=30+Math.floor(t/cols)*cs; ctx.fillStyle=can[t]?C.sage:C.terra; ctx.globalAlpha=can[t]?0.8:0.9; ctx.beginPath(); ctx.roundRect(x+1,y+1,cs-2,cs-2,4); ctx.fill(); ctx.globalAlpha=1;
+    if(cs>=18){ ctx.fillStyle=can[t]?"#3b2b21":C.bg; ctx.font=`700 ${Math.min(12,cs*0.42)}px ${C.fm}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(t,x+cs/2,y+cs/2); } }
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic"; ctx.fillStyle=C.ink; ctx.font=`700 12px ${C.fb}`; ctx.fillText(`Totals 0–${N} kg: sage = loadable, terracotta = impossible`,8,18); }
+["plA","plB"].forEach(id=>$(id).addEventListener("input",drawPl));
+
+let ulCells=[];
+function spiralXY(n){ if(n===1) return [0,0]; const k=Math.ceil((Math.sqrt(n)-1)/2); let t=2*k+1, m=t*t; t--; if(n>=m-t) return [k-(m-n),-k]; m-=t; if(n>=m-t) return [-k,-k+(m-n)]; m-=t; if(n>=m-t) return [-k+(m-n),k]; return [k,k-(m-n-t)]; }
+function drawUl(){ const {ctx,w,h}=fitCanvas($("cvUl")); const N=+$("ulN").value, mode=$("ulMode").value, k=+$("ulK").value; let r=+$("ulR").value; if(r>=k){ r=k-1; $("ulR").value=r; } $("ulR").max=k-1;
+  $("ulNv").textContent=N; $("ulKv").textContent=k; $("ulRv").textContent=r;
+  const side=Math.ceil(Math.sqrt(N)); const cs=Math.min(w,h-10)/(side+1); ctx.clearRect(0,0,w,h); ulCells=[]; let cnt=0, pc=0;
+  for(let n=1;n<=N;n++){ const [x,y]=spiralXY(n); const px=w/2+x*cs, py=(h-10)/2+5+y*cs; const p=isPrime(n); if(p) pc++;
+    const on=mode==="p"?p:mode==="m"?n%k===0:mode==="r"?n%k===r:Number.isInteger(Math.sqrt(n)); if(on) cnt++;
+    ctx.fillStyle=on?(n===2027?C.good:C.terra):C.grid; ctx.fillRect(px-cs/2+0.5,py-cs/2+0.5,Math.max(1,cs-1),Math.max(1,cs-1)); ulCells.push([px,py,n]);
+    if(cs>=22){ ctx.fillStyle=on?C.bg:C.muted; ctx.font=`700 ${cs*0.36}px ${C.fm}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(n,px,py); } }
+  $("ulC").textContent=fmt(cnt); $("ulP").textContent=fmt(pc); }
+["ulN","ulMode","ulK","ulR"].forEach(id=>$(id).addEventListener("input",drawUl));
+$("cvUl").addEventListener("click",e=>{ const r=e.currentTarget.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; let best=null,bd=1e9; ulCells.forEach(c=>{ const d=Math.hypot(c[0]-x,c[1]-y); if(d<bd){bd=d;best=c;} }); if(best){ const n=best[2]; $("ulInfo").innerHTML=`<b>${n}</b> = ${n<2?"1 (neither prime nor composite)":isPrime(n)?"prime ✓":fstr(n)} · ${n} mod 6 = ${n%6}${n===2027?" · the IrMO year: prime!":""}`; } });
+
+function drawCrt(){ const {ctx,w,h}=fitCanvas($("cvCrt")); const cyc=[1,2,3].map(i=>{ const m=+$(`c${i}m`).value; let r=+$(`c${i}r`).value; if(r>=m){ r=m-1; $(`c${i}r`).value=r; } $(`c${i}mv`).textContent=m; $(`c${i}rv`).textContent=r; return [m,r]; });
+  const L=cyc.reduce((s,[m])=>lcm(s,m),1); let first=null; for(let d=0;d<L;d++) if(cyc.every(([m,r])=>d%m===r)){ first=d; break; }
+  $("crtX").textContent=first===null?"never!":"day "+first; $("crtL").textContent=first===null?"—":L+" days";
+  const pairNever=[[0,1],[0,2],[1,2]].some(([i,j])=>{ const [m1,r1]=cyc[i],[m2,r2]=cyc[j]; return (r1-r2)%gcd(m1,m2)!==0; }); if(pairNever) chalWin("nt-crt-never","Fixture clash that never happens");
+  ctx.clearRect(0,0,w,h); const D=Math.max(30,Math.min(120,first===null?60:first+12)); const cw=(w-70)/D; const icons=["🏋️","🥏","⚽"], cols=[C.olive,C.apricot,C.terra];
+  for(let i=0;i<3;i++){ const y=36+i*58; ctx.font=`18px ${C.fb}`; ctx.textBaseline="middle"; ctx.fillText(icons[i],8,y+12);
+    for(let d=0;d<D;d++){ const on=d%cyc[i][0]===cyc[i][1]; ctx.fillStyle=on?cols[i]:C.grid; ctx.fillRect(44+d*cw,y,Math.max(1,cw-1),24); } }
+  ctx.fillStyle=C.muted; ctx.font=`600 11px ${C.fm}`; for(let d=0;d<D;d+=10) ctx.fillText(d,44+d*cw,222);
+  if(first!==null&&first<D){ ctx.strokeStyle=C.good; ctx.lineWidth=3; ctx.strokeRect(44+first*cw-1,30,cw+1,166); ctx.fillStyle=C.good; ctx.font=`800 13px ${C.fb}`; ctx.fillText(`All three on day ${first}`,Math.min(w-150,44+first*cw),250); }
+  ctx.fillStyle=C.ink; ctx.font=`600 12px ${C.fb}`; ctx.fillText(`Days 0–${D-1}`,44,16); }
+[1,2,3].forEach(i=>["m","r"].forEach(k=>$(`c${i}${k}`).addEventListener("input",drawCrt)));
+
+function drawPow(){ const {ctx,w,h}=fitCanvas($("cvPow")); const a=+$("pwA").value, m=+$("pwM").value; $("pwAv").textContent=a; $("pwMv").textContent=m;
+  const seq=[]; for(let k=0;k<=Math.min(2*m,60);k++) seq.push(modpow(a,k,m)); const g=gcd(a,m); let ord=null; if(g===1){ ord=1; while(modpow(a,ord,m)!==1) ord++; }
+  const ph=phi(m); $("pwO").textContent=ord===null?"no 1 ever (gcd ≠ 1)":ord; $("pwPhi").textContent=ph; $("pwD").textContent=ord===null?"—":(ph%ord===0?"yes ✓":"no?!"); $("pwPr").textContent=isPrime(m)?"yes":"no";
+  if(m===11&&ord===10) chalWin("nt-pw-pr","Primitive root mod 11");
+  ctx.clearRect(0,0,w,h); const n=seq.length, cw=(w-20)/n, bh=h-80;
+  seq.forEach((v,k)=>{ const x=10+k*cw, bhv=(v/(m-1||1))*bh; ctx.fillStyle=v===1?C.good:(ord&&k%ord===0?C.good:C.terra); ctx.globalAlpha=v===1?1:0.75; ctx.fillRect(x+1,20+bh-bhv,Math.max(1,cw-2),Math.max(2,bhv)); ctx.globalAlpha=1;
+    if(cw>=16){ ctx.fillStyle=C.ink; ctx.font=`700 ${Math.min(11,cw*0.6)}px ${C.fm}`; ctx.textAlign="center"; ctx.fillText(v,x+cw/2,h-42); ctx.fillStyle=C.muted; ctx.fillText(k,x+cw/2,h-26); } });
+  ctx.textAlign="left"; ctx.fillStyle=C.ink; ctx.font=`600 12px ${C.fb}`; ctx.fillText(`${a}^k mod ${m} for k = 0, 1, 2, … (green = 1)`,10,14); ctx.fillStyle=C.muted; if(cw>=16){ ctx.fillText("value",10,h-6); } }
+["pwA","pwM"].forEach(id=>$(id).addEventListener("input",drawPow));
+
+/* ---------- routing ---------- */
+const VIEWS=[["overview","Overview"],["learn","Learn"],["labs","Labs"],["drills","Drills"],["problems","IrMO problems"],["toolkit","Toolkit"]];
+$("sideViews").innerHTML=VIEWS.map(([id,n])=>`<button data-v="${id}">${n}</button>`).join("");
+$("sideViews").querySelectorAll("button").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.v; document.body.classList.remove("menu"); });
+function redrawLabs(){ if($("v-labs").hidden) return; drawTT(); drawPl(); drawUl(); drawCrt(); drawPow(); }
+function show(v){ if(!VIEWS.some(x=>x[0]===v)) v="overview"; VIEWS.forEach(([id])=>$("v-"+id).hidden=id!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v)); document.querySelectorAll("#sideViews button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  S=loadS(); renderHUD();
+  if(v==="overview") renderRoad(); if(v==="learn") renderLearn(); if(v==="labs"){ renderChals(); redrawLabs(); } if(v==="drills"){ renderTopics(); newDrill(); renderStreak(); } if(v==="problems") renderPR(); if(v==="toolkit") renderTK(); }
+addEventListener("hashchange",()=>{ show(location.hash.slice(1)); scrollTo(0,0); });
+let rT; addEventListener("resize",()=>{ clearTimeout(rT); rT=setTimeout(redrawLabs,120); });
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
