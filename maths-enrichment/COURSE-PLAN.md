@@ -4,6 +4,7 @@
 |---|------|------|--------|
 | 1 | Barycentric coordinates (from the user's PDF) | `barycentric-coordinates.html` | Done (2026-11-20) |
 | 2 | The Maths Olympiad: pathway, four areas, past problems | `olympiad.html` | Done (2026-11-20) |
+| ★ | Olympiad Training Camp: 8-week gamified plan to the IrMO final (23 Jan 2027) | `olympiad-camp.html` | Done (2026-11-28) |
 | 3 | Inequalities (AM–GM, Cauchy–Schwarz, rearrangement, SOS) | | To do |
 | 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | | To do |
 | 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | | To do |
@@ -20,8 +21,15 @@
   6-type trainer, "which area?" drill, 8 past problems (IrMO 2009 ×7, IMO 1959) plus 3 IMO long problems
   (1988 P6, 1995 P2, 2019 P1) with our solutions. All answers checked by computer search where possible.
 
+- Training camp: scouting report from all 70 IrMO problems 2020–2026 (tagged by us: NT 19, combinatorics 18, geometry 18,
+  algebra 15; functional equation in 6 of 7 years; the year number in every paper), day-by-day plan 28 Nov 2026 – 24 Jan 2027,
+  16 learn cards (sport analogies), 5 labs (passing circle gcd/star polygons; barbell AM–GM; goal-mouth angle with power
+  of a point; multinomial pyramid in 2D/3D/4D with mod-p colouring; Formula forge with 7 sequences), 20 drill generators
+  + penalty shoot-out, 17 IrMO problems 2020–2026 (10 answer-checked, 7 proofs with hints), XP ladder and 11 flag badges.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
 |------|-------|-----------------------------|
 | 2026-11-20 | Barycentric coordinates + Olympiad (asked for by the user) | 16% → 20% (5-hour window 43% → 70%) |
+| 2026-11-28 | Olympiad Training Camp (asked for by the user) | not checked |

@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Olympiad Training Camp</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+/* ---------- Training camp extras ---------- */
+.hud{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.hud .lvl{font-family:var(--f-display);font-size:1.05rem}
+.xpbar{height:10px;border-radius:999px;background:var(--grid);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--terra),var(--apricot));border-radius:999px;transition:width .5s}
+.hud small{color:var(--muted);font-size:.78rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.count div{background:var(--surface-2);border-radius:14px;padding:10px 14px;min-width:78px;text-align:center}
+.count b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1}
+.count span{font-size:.75rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:.9rem}
+.bar .tr{height:16px;border-radius:999px;background:var(--grid);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:999px}
+.bar .v{font-family:var(--f-mono);font-size:.85rem;text-align:right}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.week{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.week summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.week summary::-webkit-details-marker{display:none}
+.week summary .wk{font-family:var(--f-mono);font-size:.75rem;background:var(--sage);color:#3b2b21;border-radius:999px;padding:3px 10px;font-weight:700}
+.week.now{border-color:var(--terra);box-shadow:0 0 0 2px color-mix(in srgb,var(--terra) 25%,transparent)}
+.week summary h3{flex:1;min-width:180px}
+.week .wprog{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.days{display:grid;gap:4px;padding:0 12px 14px}
+.day{display:grid;grid-template-columns:auto 92px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;font-size:.92rem}
+.day:hover{background:var(--surface-2)}
+.day.today{background:color-mix(in srgb,var(--apricot) 30%,transparent)}
+.day.done .txt{color:var(--muted);text-decoration:line-through}
+.day input{width:20px;height:20px;accent-color:var(--terra);margin-top:2px}
+.day .dt{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding-top:3px}
+.day.match{background:color-mix(in srgb,var(--terra) 18%,transparent);font-weight:800}
+.pitch{display:grid;gap:14px}
+.pcard{padding:16px;display:grid;gap:8px;align-content:start}
+.pcard .an{font-size:.9rem;background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.pcard ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:3px}
+.pcard .mis{font-size:.85rem;color:var(--bad)}
+.pcard .ex{font-size:.86rem;border-left:3px solid var(--sage);padding-left:10px;color:var(--muted)}
+.labhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.labgrid .ctl{padding:16px;display:grid;gap:12px;align-content:start;border-left:1px solid var(--line)}
+.ctl label{font-size:.85rem;font-weight:700;display:grid;gap:4px}
+.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ro div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.ro b{display:block;font-family:var(--f-mono);font-size:1.05rem}
+.ro span{font-size:.74rem;color:var(--muted)}
+.try{font-size:.86rem;background:color-mix(in srgb,var(--sage) 45%,transparent);border-radius:12px;padding:10px 12px}
+.try b{display:block;margin-bottom:2px}
+.chal{display:grid;gap:6px;font-size:.88rem}
+.chal .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chal input,.ans input,.forge input{font:inherit;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;width:110px}
+.forge input.wide{width:100%;font-family:var(--f-mono)}
+.tick{color:var(--good);font-weight:800}
+.qbox{padding:20px;display:grid;gap:12px}
+.qbox .q{font-family:var(--f-display);font-size:1.15rem;line-height:1.4}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fb{font-size:.92rem;border-radius:12px;padding:10px 12px;background:var(--surface-2);white-space:pre-line}
+.fb.ok{border-left:4px solid var(--good)} .fb.no{border-left:4px solid var(--bad)}
+.net{display:flex;gap:8px;font-size:1.6rem}
+.net span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-size:1.2rem}
+.prob{padding:16px;display:grid;gap:8px}
+.prob .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.prob .st{font-size:.98rem}
+.prob details summary{cursor:pointer;font-weight:700;color:var(--terra-ink);font-size:.9rem}
+.prob details p{font-size:.9rem;margin-top:6px}
+.prob.solved{border-color:var(--good)}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-size:1.6rem;font-weight:700}
+.badge{padding:14px;display:grid;gap:6px;justify-items:center;text-align:center}
+.badge svg.fl{width:84px;height:56px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.badge.locked svg.fl{filter:grayscale(1);opacity:.35}
+.badge b{font-family:var(--f-display)}
+.badge span{font-size:.8rem;color:var(--muted)}
+.ladder{display:grid;gap:6px}
+.ladder div{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ladder div.got{background:color-mix(in srgb,var(--sage) 60%,transparent);font-weight:800}
+.ladder div.cur{outline:2px solid var(--terra)}
+.log{font-size:.85rem;display:grid;gap:4px;max-height:260px;overflow:auto}
+.log div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:60;transition:transform .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.ftable{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:.85rem}
+.ftable td,.ftable th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.ftable td.ok{background:color-mix(in srgb,var(--good) 25%,transparent)} .ftable td.no{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+@media (max-width:1080px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.labgrid{grid-template-columns:minmax(0,1fr)}.labgrid .ctl{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:680px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:96px minmax(0,1fr) 44px}.day{grid-template-columns:auto minmax(0,1fr)}.day .dt{grid-column:2}.day .txt{grid-column:2}}
+</style>
+</head>
+<body>
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10l-5 0M3 10h5M7 20l2.5-5.5M17 20l-2.5-5.5"/></svg></div>
+        <div style="min-width:0"><b>Olympiad Training Camp</b><span>Maths Enrichment · road to the IrMO squad, 23 January 2027</span></div>
+      </div>
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html" class="on" aria-current="page">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#season" data-v="season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Season</a>
+      <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Training plan</a>
+      <a href="#pitches" data-v="pitches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#drills" data-v="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Drills</a>
+      <a href="#matchday" data-v="matchday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Match day</a>
+      <a href="#trophies" data-v="trophies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 01-10 0zM5 5H3a3 3 0 003 4M19 5h2a3 3 0 01-3 4M12 14v4M8 21h8"/></svg>Trophy room</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <aside class="side" id="side" aria-label="Camp navigation">
+    <div class="hud" id="hud"></div>
+    <div><h4>This camp</h4><div class="topiclist" id="sideViews"></div></div>
+    <div class="course"><h4>Maths Enrichment</h4>
+      <ol>
+        <li class="here"><span class="mono">★</span><span>Olympiad Training Camp</span></li>
+        <li class="link"><a href="olympiad.html"><span class="mono">2</span><span>The Maths Olympiad (full page)</span></a></li>
+        <li class="link"><a href="olympiad-quick-review.html"><span class="mono">QR</span><span>Olympiad quick review</span></a></li>
+        <li class="link"><a href="barycentric-coordinates.html"><span class="mono">1</span><span>Barycentric coordinates</span></a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <main id="main" style="min-width:0">
+
+  <!-- ================= SEASON ================= -->
+  <section class="view" id="v-season">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Hi Ram · pre-season starts now</p>
+        <h1 style="margin-top:10px">Road to the <em>squad</em>.</h1>
+        <p class="lede">The Irish Maths Olympiad (IrMO) final is on <b>Saturday 23 January 2027</b>: two papers of five problems, 10:00–13:00 and 14:00–17:00. The top scorers form the Irish squad of about twelve, who then train for the team places. This camp is your eight-week training block: plan, drills, labs and real past problems, with XP for every session.</p>
+        <div class="count" id="countdown"></div>
+        <div class="cta">
+          <button class="primary" onclick="location.hash='plan'">Today's session</button>
+          <button onclick="location.hash='drills'">Penalty shoot-out</button>
+          <button onclick="location.hash='labs'">Play the labs</button>
+        </div>
+      </div>
+      <div class="herobox pad" style="display:grid;gap:12px">
+        <p class="eyebrow">Today</p>
+        <div id="todayBox"></div>
+        <div class="stats" id="statRow"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel pad" style="display:grid;gap:14px">
+        <div class="head"><h2>Scouting report</h2><p>We tagged all 70 problems from the seven most recent finals (2020–2026) by area. Every area matters: no position can be left empty.</p></div>
+        <div class="bars" id="scoutBars"></div>
+        <p style="font-size:.82rem;color:var(--muted)">Source: the problems in Mark Dukes' <a href="https://maths.ucd.ie/~dukes/Irish_Maths_Olympiad_Compendium.pdf" target="_blank" rel="noopener">Irish Mathematical Olympiads Compendium 1988–2026</a>; the tags are ours (a few problems mix two areas; we used the main one).</p>
+      </div>
+      <div class="panel pad" style="display:grid;gap:14px">
+        <div class="head"><h2>What the opposition likes to play</h2></div>
+        <ul class="facts">
+          <li>🗓️ <b>The year turns up every year.</b> Every final from 2020 to 2026 had at least one problem built on the year number (2020, 2021 …). Expect <b>2027</b>. Fact to know: <b>2027 is prime</b>, and 2026 = 2 × 1013.</li>
+          <li>🏋️ <b>A functional equation almost every year:</b> 6 of the last 7 finals (2024 had two). Learn the substitution routine.</li>
+          <li>⭕ <b>Geometry means circles.</b> Nearly every geometry problem has a circumcircle, a tangent or a cyclic quadrilateral.</li>
+          <li>🎲 <b>Games and processes.</b> 2023 and 2026 both had a two-player game (Aisling and Brendan); 2024 had a coin-flipping process. Invariants win these.</li>
+          <li>🔢 <b>Digits.</b> Problems about the digits of a number appear most years (2021, 2022, 2024, 2025, 2026).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel pad" style="display:grid;gap:12px">
+      <div class="head"><h2>How the camp works</h2><p>Like a real training block: small sessions most days, one big match-style session each weekend, recovery on Sunday.</p></div>
+      <div class="grid4">
+        <div class="pcard panel"><b>📅 Training plan</b><p style="font-size:.9rem">A session for every day until match day. Tick it off: +30 XP and your streak grows.</p></div>
+        <div class="pcard panel"><b>🧪 Labs</b><p style="font-size:.9rem">Frisbee passing circles, a barbell, a goal-mouth and the multinomial pyramid. Each lab has challenges worth XP.</p></div>
+        <div class="pcard panel"><b>⚽ Drills</b><p style="font-size:.9rem">Endless quick questions in all four areas, with worked answers, and a 5-penalty shoot-out.</p></div>
+        <div class="pcard panel"><b>🏆 Match day</b><p style="font-size:.9rem">Real IrMO problems from 2020–2026 with our hints and a 3-hour paper timer. Solve them to collect flags.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PLAN ================= -->
+  <section class="view" id="v-plan" hidden>
+    <div class="head"><h2>Eight-week training block</h2><p>About 45 minutes on school days, more at weekends. Tick a session when you've done it. Missed a day? Don't double up: just carry on.</p></div>
+    <div id="weeks" style="display:grid;gap:12px"></div>
+  </section>
+
+  <!-- ================= LEARN ================= -->
+  <section class="view" id="v-pitches" hidden>
+    <div class="head"><h2>The four positions</h2><p>Each area of olympiad maths explained in terms of sport. Three key ideas, one example and the mistake that costs marks. For more depth see the <a href="olympiad.html">Maths Olympiad page</a> and the <a href="olympiad-quick-review.html">quick review</a>.</p></div>
+    <div class="filt" id="pitchTabs"></div>
+    <div id="pitchBody" class="grid2"></div>
+  </section>
+
+  <!-- ================= LABS ================= -->
+  <section class="view" id="v-labs" hidden>
+    <div class="head"><h2>Labs</h2><p>Play, doodle, find the pattern, then prove it. Every lab has challenges worth XP.</p></div>
+
+    <div class="panel" id="lab-disc">
+      <div class="pad labhead"><h3>🥏 Lab 1 · The passing circle (number theory)</h3><span class="pill">gcd · modular arithmetic</span></div>
+      <div class="labgrid">
+        <canvas id="cvDisc" height="420"></canvas>
+        <div class="ctl">
+          <label>Players in the circle: <span class="mono" id="discNv"></span><input type="range" id="discN" min="3" max="24" value="12"></label>
+          <label>Each throw skips forward: <span class="mono" id="discKv"></span><input type="range" id="discK" min="1" max="23" value="3"></label>
+          <div class="ro"><div><b id="discG"></b><span>gcd(players, step)</span></div><div><b id="discT"></b><span>players who touch the disc</span></div></div>
+          <div class="try"><b>Try this</b>Set 12 players. Which steps reach everyone? Which make a triangle or a square? The disc reaches all n players exactly when gcd(n, k) = 1. The drawing is the star polygon {n/k}.</div>
+          <div class="try"><b>Bletchley corner</b>A "multiply by k" cipher on the 26 letters can only be decoded when gcd(k, 26) = 1, for exactly the same reason: otherwise two letters land on the same place. Set 26 players to see which keys work.</div>
+          <div class="chal" id="chalDisc"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-bar">
+      <div class="pad labhead"><h3>🏋️ Lab 2 · The barbell (AM–GM)</h3><span class="pill">inequalities</span></div>
+      <div class="labgrid">
+        <canvas id="cvBar" height="360"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">Three plates must add up to <b>60 kg</b>. Your "power score" is their product a × b × c. Make it as big as you can.</p>
+          <label>Plate a: <span class="mono" id="barAv"></span> kg<input type="range" id="barA" min="0" max="60" value="35"></label>
+          <label>Plate b: <span class="mono" id="barBv"></span> kg<input type="range" id="barB" min="0" max="60" value="10"></label>
+          <div class="ro"><div><b id="barC"></b><span>plate c = 60 − a − b</span></div><div><b id="barP"></b><span>power score abc</span></div><div><b>20</b><span>AM = (a+b+c)/3</span></div><div><b id="barG"></b><span>GM = ∛(abc)</span></div></div>
+          <div class="try"><b>The idea</b>GM ≤ AM always, so abc ≤ 20³ = 8000. Equality only when a = b = c. Balanced bar, best lift. In a proof, find the equality case first: it tells you which inequality to use.</div>
+          <div class="chal" id="chalBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-goal">
+      <div class="pad labhead"><h3>⚽ Lab 3 · The best place to shoot (circles and power of a point)</h3><span class="pill">geometry</span></div>
+      <div class="labgrid">
+        <canvas id="cvGoal" height="440"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">You run straight up the wing towards the goal line. The goal is 7.32 m wide. Where should you shoot to see the biggest angle between the posts?</p>
+          <label>Your run is <span class="mono" id="goalWv"></span> m from the centre of the goal<input type="range" id="goalW" min="5" max="30" step="0.5" value="12"></label>
+          <label>Distance from the goal line: <span class="mono" id="goalDv"></span> m<input type="range" id="goalD" min="0.5" max="40" step="0.1" value="25"></label>
+          <div class="ro"><div><b id="goalA"></b><span>your shooting angle</span></div><div><b id="goalB"></b><span>best possible angle</span></div></div>
+          <div class="try"><b>Why circles?</b>Every point on the circle through both posts and you sees the goal at the same angle (angles in the same segment). The best spot is where that circle just <i>touches</i> your run. Power of a point from where your run meets the goal line: best distance² = (distance to near post) × (distance to far post).</div>
+          <div class="chal" id="chalGoal"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-pyr">
+      <div class="pad labhead"><h3>🔺 Lab 4 · The multinomial pyramid (higher dimensions)</h3><span class="pill">combinatorics · number theory</span></div>
+      <div class="labgrid">
+        <canvas id="cvPyr" height="480"></canvas>
+        <div class="ctl">
+          <label>Dimension (number of outcomes)
+            <select id="pyrD"><option value="2">2 · Pascal's triangle (score / miss)</option><option value="3" selected>3 · Pascal's pyramid (win / draw / loss)</option><option value="4">4 · 4D pyramid (penalty to one of 4 corners)</option></select></label>
+          <label>Layer n: <span class="mono" id="pyrNv"></span><input type="range" id="pyrN" min="0" max="12" value="4"></label>
+          <label>Show <select id="pyrShow"><option value="layer">layer n only</option><option value="all">whole pyramid up to n (3D)</option></select></label>
+          <label>Colour by remainder <select id="pyrMod"><option value="0">off (size = value)</option><option value="2">mod 2</option><option value="3">mod 3</option><option value="5">mod 5</option><option value="7">mod 7</option></select></label>
+          <div class="ro"><div><b id="pyrSum"></b><span>sum of layer n</span></div><div><b id="pyrCnt"></b><span>entries in layer n</span></div></div>
+          <div class="fb" id="pyrInfo">Click (or tap) any number. Drag a 3D view to rotate it.</div>
+          <div class="try"><b>Try this</b>Set n to a prime (5 or 7) and colour mod n: every entry is divisible by n except the corners. That is Fermat's little theorem in disguise: (a + b + c)ⁿ ≡ aⁿ + bⁿ + cⁿ (mod n). Then colour the whole 3D pyramid mod 2: a Sierpiński tetrahedron appears.</div>
+          <div class="chal" id="chalPyr"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-forge">
+      <div class="pad labhead"><h3>🧠 Lab 5 · The Formula forge</h3><span class="pill">conjecture → formula</span></div>
+      <div class="pad" style="padding-top:0;display:grid;gap:12px">
+        <p style="font-size:.92rem">Small cases, then a formula: the most useful olympiad habit. Pick a sequence, study the table, then type your formula in <span class="mono">n</span>. You can use + − * / ^ and brackets, <span class="mono">C(n,k)</span> for "n choose k" and <span class="mono">F(n)</span> for n!. Your formula is tested on the first 10 cases.</p>
+        <div class="filt" id="forgeTabs"></div>
+        <div id="forgeBody" class="forge" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DRILLS ================= -->
+  <section class="view" id="v-drills" hidden>
+    <div class="head"><h2>Drills</h2><p>Quick questions with whole-number answers. +10 XP each. Wrong? Read the worked answer: that's the training.</p></div>
+    <div class="filt" id="drillArea"></div>
+    <div class="grid2">
+      <div class="panel qbox" id="drillBox"></div>
+      <div class="panel qbox" id="shootBox"></div>
+    </div>
+  </section>
+
+  <!-- ================= MATCH DAY ================= -->
+  <section class="view" id="v-matchday" hidden>
+    <div class="head"><h2>Match day: real IrMO problems</h2><p>Problems from recent IrMO finals, summarised in our own words (full wording: <a href="https://maths.ucd.ie/~dukes/Irish_Maths_Olympiad_Compendium.pdf" target="_blank" rel="noopener">the compendium</a>). The hints are ours. Answer problems: +40 XP. Proof problems: +60 XP when you've written a full proof.</p></div>
+    <div class="panel pad" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div><b>Paper timer</b><div style="font-size:.85rem;color:var(--muted)">One paper = 3 hours for 5 problems: about 35 minutes each.</div></div>
+      <div class="timer" id="timer">3:00:00</div>
+      <div style="display:flex;gap:6px"><button class="primary" id="tStart">Kick off</button><button id="tReset">Reset</button></div>
+    </div>
+    <div class="filt" id="mdFilt"></div>
+    <div id="mdList" class="grid2"></div>
+  </section>
+
+  <!-- ================= TROPHIES ================= -->
+  <section class="view" id="v-trophies" hidden>
+    <div class="head"><h2>Trophy room</h2><p>Collect a flag from olympiad history for each milestone, and climb the ladder from Sunday league to the IMO team.</p></div>
+    <div id="badges" class="grid4"></div>
+    <div class="grid2">
+      <div class="panel pad" style="display:grid;gap:10px"><h3>The ladder</h3><div class="ladder" id="ladder"></div></div>
+      <div class="panel pad" style="display:grid;gap:10px"><h3>Recent XP</h3><div class="log" id="xplog"></div>
+        <button class="ghost" id="resetAll" style="justify-self:start;font-size:.8rem">Reset all progress</button></div>
+    </div>
+  </section>
+  </main>
+</div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+const root = document.documentElement;
+const C = {};
+function readColors(){ const cs=getComputedStyle(root); ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--good","--bad","--warn","--ray2","--img"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim()); C.fb=cs.getPropertyValue("--f-body").trim(); C.fm=cs.getPropertyValue("--f-mono").trim(); }
+let theme = store.get("me-theme","auto"), font = store.get("me-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("me-theme",theme); applyTheme(); readColors(); redrawLabs(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("me-font",font); applyFont(); readColors(); redrawLabs(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ readColors(); redrawLabs(); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ---------- helpers ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fact=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r;};
+const Cb=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);};
+const modpow=(b,e,m)=>{let r=1%m;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1;}return r;};
+const fmt=n=>Number(n).toLocaleString("en-IE");
+const pad2=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function num(v){ v=String(v).trim().toLowerCase().replace(/[, ]/g,""); if(v==="yes"||v==="y")return "yes"; if(v==="no"||v==="n")return "no"; const x=Number(v); return v===""||isNaN(x)?null:x; }
+function fitCanvas(cv){ const dpr=window.devicePixelRatio||1; const w=cv.clientWidth||600; const h=+cv.getAttribute("height"); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px"; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h}; }
+
+/* ---------- game state ---------- */
+const S = Object.assign({xp:0,days:{},plan:{},solved:{},labs:{},forge:{},drill:{ok:0,n:0},shoot:0,badges:{},log:[]}, store.get("meoc-state",{}));
+const save=()=>store.set("meoc-state",S);
+const LEVELS=[[0,"Sunday League"],[150,"Schools Cup"],[400,"League of Ireland"],[800,"Premier League"],[1400,"Champions League"],[2200,"Ireland Squad"],[3200,"IMO Team"]];
+function level(){ let i=0; while(i+1<LEVELS.length && S.xp>=LEVELS[i+1][0]) i++; return i; }
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); }
+function addXP(n,why){ const before=level(); S.xp+=n; const k=dkey(new Date()); S.days[k]=(S.days[k]||0)+n; S.log.unshift({t:Date.now(),n,why}); S.log=S.log.slice(0,40); save(); const after=level();
+  toast(after>before?`⬆️ Promoted to ${LEVELS[after][1]}! (+${n} XP)`:`+${n} XP · ${why}`); checkBadges(); renderHUD(); }
+function once(bucket,id,n,why){ if(S[bucket][id]) return false; S[bucket][id]=true; addXP(n,why); return true; }
+function streak(){ let d=new Date(); if(!S.days[dkey(d)]) d.setDate(d.getDate()-1); let s=0; while(S.days[dkey(d)]){ s++; d.setDate(d.getDate()-1); } return s; }
+function renderHUD(){ const i=level(), lo=LEVELS[i][0], hi=LEVELS[i+1]?LEVELS[i+1][0]:lo; const pct=hi>lo?Math.min(100,(S.xp-lo)/(hi-lo)*100):100;
+  $("hud").innerHTML=`<div class="eyebrow">Ram · level ${i+1}</div><div class="lvl">${LEVELS[i][1]}</div><div class="xpbar"><i style="width:${pct}%"></i></div><small>${fmt(S.xp)} XP${LEVELS[i+1]?` · ${fmt(hi-S.xp)} to ${LEVELS[i+1][1]}`:" · top of the ladder"} · 🔥 ${streak()}-day streak</small>`;
+  if(!$("v-season").hidden) renderSeason(); if(!$("v-trophies").hidden) renderTrophies(); }
+
+/* ---------- flags + badges ---------- */
+function flag(c){ const v=(a,b,d)=>`<rect width="20" height="40" fill="${a}"/><rect x="20" width="20" height="40" fill="${b}"/><rect x="40" width="20" height="40" fill="${d}"/>`;
+  const h=(a,b,d)=>`<rect width="60" height="14" fill="${a}"/><rect y="13.3" width="60" height="13.4" fill="${b}"/><rect y="26.6" width="60" height="13.4" fill="${d}"/>`;
+  const x=(bg,c1,c2)=>`<rect width="60" height="40" fill="${bg}"/><rect x="16" width="10" height="40" fill="${c1}"/><rect y="15" width="60" height="10" fill="${c1}"/>${c2?`<rect x="18.5" width="5" height="40" fill="${c2}"/><rect y="17.5" width="60" height="5" fill="${c2}"/>`:""}`;
+  const F={IE:v("#169b62","#ffffff","#ff883e"),FR:v("#0055a4","#ffffff","#ef4135"),RO:v("#002b7f","#fcd116","#ce1126"),DE:h("#000000","#dd0000","#ffce00"),HU:h("#ce2939","#ffffff","#477050"),NL:h("#ae1c28","#ffffff","#21468b"),
+    CO:`<rect width="60" height="20" fill="#fcd116"/><rect y="20" width="60" height="10" fill="#003893"/><rect y="30" width="60" height="10" fill="#ce1126"/>`,JP:`<rect width="60" height="40" fill="#ffffff"/><circle cx="30" cy="20" r="12" fill="#bc002d"/>`,NO:x("#ba0c2f","#ffffff","#00205b"),SE:x("#006aa7","#fecc00")};
+  return `<svg class="fl" viewBox="0 0 60 40" aria-hidden="true">${F[c]}</svg>`; }
+const NUMERIC=()=>MD.filter(p=>p.ans!==undefined);
+const BADGES=[
+  {id:"ro",f:"RO",name:"Brașov 1959",why:"The first IMO was held in Romania.",goal:"Get a drill right",test:()=>S.drill.ok>=1},
+  {id:"ie1",f:"IE",name:"Home ground",why:"Every squad starts with a first session.",goal:"Tick off a training session",test:()=>Object.keys(S.plan).length>=1},
+  {id:"hu",f:"HU",name:"Hungary 1894",why:"Hungary's Eötvös competition (1894) is the oldest olympiad-style contest.",goal:"Solve a real IrMO problem",test:()=>Object.keys(S.solved).length>=1},
+  {id:"de",f:"DE",name:"Bremen 2009",why:"IMO 2009 was in Bremen.",goal:"5-day training streak",test:()=>streak()>=5},
+  {id:"nl",f:"NL",name:"Amsterdam 2011",why:"IMO 2011 was in Amsterdam.",goal:"Beat a challenge in labs 1–4",test:()=>["disc","bar","goal","pyr"].every(k=>Object.keys(S.labs).some(x=>x.startsWith(k)))},
+  {id:"jp",f:"JP",name:"Chiba 2023",why:"IMO 2023 was in Chiba, Japan.",goal:"Score 5/5 in a shoot-out",test:()=>S.shoot>=5},
+  {id:"co",f:"CO",name:"Santa Marta 2013",why:"IMO 2013 was in Santa Marta, Colombia.",goal:"Forge 3 formulas",test:()=>Object.keys(S.forge).length>=3},
+  {id:"no",f:"NO",name:"Oslo 2022",why:"IMO 2022 was in Oslo.",goal:"Solve 5 IrMO problems",test:()=>Object.keys(S.solved).length>=5},
+  {id:"se",f:"SE",name:"Sigtuna 1991",why:"IMO 1991 was in Sigtuna, Sweden.",goal:"Solve every answer problem on Match day",test:()=>NUMERIC().every(p=>S.solved[p.id])},
+  {id:"fr",f:"FR",name:"Bordeaux 2026",why:"EGMO 2026 was in Bordeaux.",goal:"Reach Champions League (1,400 XP)",test:()=>S.xp>=1400},
+  {id:"ie2",f:"IE",name:"Squad standard",why:"IrMO final, 23 January 2027.",goal:"Reach Ireland Squad (2,200 XP)",test:()=>S.xp>=2200},
+];
+function checkBadges(){ BADGES.forEach(b=>{ if(!S.badges[b.id] && b.test()){ S.badges[b.id]=Date.now(); save(); setTimeout(()=>toast(`🏅 New flag: ${b.name}`),2500); } }); }
+
+/* ---------- countdown + season ---------- */
+const MATCH=new Date(2027,0,23,10,0,0);
+function renderCountdown(){ const ms=MATCH-new Date(); if(ms<=0){ $("countdown").innerHTML="<div><b>⚽</b><span>Match day!</span></div>"; return; }
+  const d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60;
+  $("countdown").innerHTML=`<div><b>${d}</b><span>days</span></div><div><b>${h}</b><span>hours</span></div><div><b>${m}</b><span>minutes</span></div><div><b>${Math.ceil(d/7)}</b><span>weeks of training</span></div>`; }
+setInterval(renderCountdown,30000);
+const SCOUT=[["Number theory",19,"var(--sage)"],["Combinatorics",18,"var(--blush)"],["Geometry",18,"var(--apricot)"],["Algebra",15,"var(--olive)"]];
+function renderSeason(){ renderCountdown();
+  $("scoutBars").innerHTML=SCOUT.map(([n,v,c])=>`<div class="bar"><span>${n}</span><div class="tr"><i style="width:${v/19*100}%;background:${c}"></i></div><span class="v">${v}/70</span></div>`).join("")+
+   `<p style="font-size:.85rem">Inside algebra: 7 functional equations, 5 inequalities, 3 others. Inside combinatorics: counting, games, colourings, tournaments.</p>`;
+  const t=dkey(new Date()); const td=ALLDAYS.find(x=>x.key===t);
+  $("todayBox").innerHTML= td? `<div class="fb ${S.plan[t]?"ok":""}"><b>${td.wk}: ${esc(td.theme)}</b>\n${esc(td.txt)}</div><button class="${S.plan[t]?"":"primary"}" onclick="location.hash='plan'">${S.plan[t]?"Done ✓ see the plan":"Open today's session"}</button>` : `<div class="fb">Match day has been and gone. Whatever happened: well played.</div>`;
+  const solved=Object.keys(S.solved).length, acc=S.drill.n?Math.round(S.drill.ok/S.drill.n*100):0;
+  $("statRow").innerHTML=`<div class="stat panel"><b>${streak()}🔥</b><span>day streak</span></div><div class="stat panel"><b>${solved}</b><span>IrMO problems solved</span></div><div class="stat panel"><b>${acc}%</b><span>drill accuracy (${S.drill.n})</span></div>`; }
+
+/* ---------- plan ---------- */
+const WEEKS=[
+  {t:"Kick-off weekend",a:"All",start:[2026,10,28],days:["Explore the camp: play labs 1–4 and try one penalty shoot-out.","Read the scouting report. Try IrMO 2022 #1 on Match day (n! + 3) with no hints for 30 minutes."]},
+  {t:"Number theory: the match clock",a:"Number theory",lab:"Lab 1 (passing circle)",pp:"IrMO 2020 #8 and 2025 #3"},
+  {t:"Gym block: inequalities",a:"Algebra",lab:"Lab 2 (barbell)",pp:"IrMO 2026 #2 and 2025 #4"},
+  {t:"Counting and the multinomial pyramid",a:"Combinatorics",lab:"Lab 4 (pyramid) and Lab 5 (forge)",pp:"IrMO 2024 #4 and 2020 #2"},
+  {t:"Pitch geometry: circles everywhere",a:"Geometry",lab:"Lab 3 (goal-mouth)",pp:"IrMO 2026 #3",xmas:true},
+  {t:"Functional equations: the warm-up routine",a:"Algebra",lab:"Lab 5 (forge)",pp:"IrMO 2020 #7 and 2022 #6"},
+  {t:"Invariants, games and digits",a:"Combinatorics",lab:"Lab 1 again with 26 players",pp:"IrMO 2024 #1, 2026 #6 and 2026 #7"},
+  {t:"Mock matches",a:"Mixed",lab:"Shoot-outs to stay sharp",pp:"IrMO 2022 #8 and 2023 #7",mock:true},
+  {t:"Taper week",a:"Mixed",taper:true},
+];
+const ALLDAYS=[];
+function buildPlan(){ const base=new Date(2026,10,30); const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  WEEKS.forEach((w,wi)=>{ let list;
+    if(wi===0) list=w.days.map((txt,i)=>({d:new Date(2026,10,28+i),txt}));
+    else { const st=new Date(base); st.setDate(base.getDate()+(wi-1)*7);
+      const std=[`Learn: read the ${w.a} cards on the Learn tab, then play ${w.lab}. (30 min)`,
+        `Drills: 10 ${w.a} drill questions. Then start ${w.pp?w.pp.split(" and ")[0]:"a Match day problem"}. (45 min)`,
+        `Deep set: 45 minutes on one problem with no hints. Write down everything you tried, even what failed.`,
+        `Speed: two penalty shoot-outs, then crack one formula in the Formula forge. (30 min)`,
+        `Write-up: write a full, clean solution to this week's problem, as if for a marker. (40 min)`,
+        `Match practice: ${w.pp||"two past problems"}, 90 minutes, exam conditions (no notes, no hints).`,
+        `Recovery: frisbee, football or gym. Ten minutes at night: what was the one key idea this week?`];
+      if(w.xmas){ std[3]="Christmas Eve: rest, or one easy shoot-out if you feel like it."; std[4]="Christmas Day: no maths. Enjoy it."; std[5]="Match practice: IrMO 2026 #3 (60 min), then check our hint."; }
+      if(w.mock){ std[0]="Review: redo two problems you got wrong this camp. (40 min)"; std[2]="Half mock: IrMO 2024 problems 1–5 as Paper 1 (do 2–3 of them, 90 min)."; std[4]="Rest from problems. Read the quick review page.";
+        std[5]="FULL MOCK: IrMO 2025, both papers, 10:00–13:00 and 14:00–17:00 (compendium). Lunch break, like the real thing."; std[6]="Recovery + mark your mock honestly: which positions lost points?"; }
+      if(w.taper){ list=[ "Light: quick review page, number theory and algebra sections (20 min).","Light: quick review page, geometry and combinatorics (20 min). One shoot-out.",
+        "Half mock: IrMO 2026 Paper 1 (problems 1–5), 3 hours if you can, or 90 minutes on two of them.","Review the mock calmly. Pick the three facts you most want fresh.",
+        "Rest. Pack: pens, pencils, ruler, compass, protractor, water, a snack. Early night.","MATCH DAY: IrMO final. Paper 1 10:00–13:00, Paper 2 14:00–17:00. Read all five, start with the friendliest.",
+        "Celebrate. Write down the problems you liked, before you forget them."].map((txt,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return {d,txt};}); }
+      else list=std.map((txt,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);return {d,txt};}); }
+    w.list=list.map(x=>({key:dkey(x.d),dn:DN[(x.d.getDay()+6)%7],date:`${x.d.getDate()} ${x.d.toLocaleString("en-IE",{month:"short"})}`,txt:x.txt,wk:wi===0?"Kick-off":"Week "+wi,theme:w.t,match:/MATCH DAY/.test(x.txt)}));
+    ALLDAYS.push(...w.list); }); }
+buildPlan();
+function renderPlan(){ const t=dkey(new Date());
+  $("weeks").innerHTML=WEEKS.map((w,wi)=>{ const done=w.list.filter(d=>S.plan[d.key]).length; const now=w.list.some(d=>d.key===t);
+    return `<details class="week ${now?"now":""}" ${now||(wi===0&&!ALLDAYS.some(d=>d.key===t))?"open":""}><summary><span class="wk">${w.list[0].wk}</span><h3>${esc(w.t)}</h3><span class="pill t">${w.a}</span><span class="wprog">${done}/${w.list.length} ✓ · ${w.list[0].date} – ${w.list[w.list.length-1].date}</span></summary>
+      <div class="days">${w.list.map(d=>`<label class="day ${d.key===t?"today":""} ${S.plan[d.key]?"done":""} ${d.match?"match":""}"><input type="checkbox" data-k="${d.key}" ${S.plan[d.key]?"checked":""}><span class="dt">${d.dn} ${d.date}${d.key===t?" · today":""}</span><span class="txt">${esc(d.txt)}</span></label>`).join("")}</div></details>`; }).join("");
+  $("weeks").querySelectorAll("input[type=checkbox]").forEach(cb=>cb.addEventListener("change",()=>{ const k=cb.dataset.k; if(cb.checked){ S.plan[k]=true; S.planXP=S.planXP||{}; if(!S.planXP[k]){ S.planXP[k]=true; addXP(30,"Training session"); } else { save(); checkBadges(); } } else { delete S.plan[k]; save(); } cb.closest(".day").classList.toggle("done",cb.checked); })); }
+
+/* ---------- learn ---------- */
+const PITCH={
+  "Number theory":[
+    {t:"Mod = the passing circle",an:"🥏 Seven players stand in a circle and pass to the left. Who has the disc after 100 passes? Only 100 mod 7 = 2 matters.",ideas:["a ≡ b (mod m) means a and b leave the same remainder.","You can add, subtract and multiply congruences, and raise them to powers.","Squares mod 4 are 0 or 1; mod 8 they are 0, 1 or 4; mod 3 they are 0 or 1."],ex:"No square ends in the digits ...3 or ...7, because squares mod 10 are 0, 1, 4, 5, 6, 9.",mis:"Dividing a congruence by a number that shares a factor with m."},
+    {t:"Factor pairs = formations",an:"⚽ 4-4-2, 4-3-3, 3-5-2: list every way to split the team. For xy = N, list every factor pair of N.",ideas:["x² − y² = (x − y)(x + y), and the two factors have the same parity.","N = p^a q^b … has (a + 1)(b + 1)… divisors.","gcd(a, b) = gcd(a − b, b): Euclid's algorithm."],ex:"x² − y² = 2026 has no integer solutions: 2026 is even but not divisible by 4.",mis:"Forgetting negative factor pairs, or the pair (1, N)."},
+    {t:"Fermat: the season repeats",an:"📅 Fixtures repeat every season. Powers mod a prime p repeat every p − 1 steps.",ideas:["p prime, p ∤ a ⇒ a^(p−1) ≡ 1 (mod p).","Last digits of powers cycle: 2, 4, 8, 6, 2, …","2027 is prime. So for any a not divisible by 2027, a^2026 ≡ 1 (mod 2027)."],ex:"3^100 mod 7: 3^6 ≡ 1, and 100 = 6·16 + 4, so 3^100 ≡ 3^4 = 81 ≡ 4.",mis:"Using Fermat when p divides a."},
+    {t:"Bound it, then check by hand",an:"🏃 A sprinter against a walker: after a few metres the race is over. If one side grows much faster, only small cases can work.",ideas:["Compare growth: n! beats 3^k, 2^n beats n².","Use a mod to show large cases fail.","Then check the small cases one by one and say so."],ex:"n! + 3 = 3^k: for n ≥ 6, 9 | n!, so n! + 3 ≡ 3 (mod 9) and cannot be 3^k with k ≥ 2. Check n ≤ 5 by hand: n = 3 and 4 work.",mis:"Finding the solutions but not proving there are no others."}],
+  "Algebra":[
+    {t:"AM–GM = the balanced bar",an:"🏋️ Fixed total weight, three plates: the product is biggest when the bar is balanced.",ideas:["(a + b + c)/3 ≥ ∛(abc) for a, b, c ≥ 0.","Equality only when a = b = c.","x + k/x ≥ 2√k for x > 0 (AM–GM on x and k/x)."],ex:"a + b + c = 3 ⇒ abc ≤ 1. Equality at a = b = c = 1.",mis:"Using AM–GM on numbers that might be negative."},
+    {t:"Squares never lift negative",an:"💪 However bad the session, a square is never below zero.",ideas:["a² + b² + c² ≥ ab + bc + ca, since twice the difference is (a−b)² + (b−c)² + (c−a)².","(a + b + c)² = a² + b² + c² + 2(ab + bc + ca).","Titu: x²/a + y²/b ≥ (x + y)²/(a + b) for a, b > 0."],ex:"a + b + c = 1, a² + b² + c² = 1 ⇒ ab + bc + ca = 0 (IrMO 2025 #4 starts here).",mis:"Not stating when equality holds when the question asks."},
+    {t:"Functional equations: the warm-up routine",an:"🔁 Same warm-up every session: plug in x = 0, y = 0, x = y, y = −x, swap x and y.",ideas:["Find f(0) and f(1) first.","Show f is injective (f(a) = f(b) ⇒ a = b) or surjective.","Guess f(x) = x, cx or a constant, then check it in the original equation."],ex:"f(x) + 2f(1 − x) = 3x²: replace x by 1 − x and solve the two equations together: f(x) = 2(1 − x)² − x².",mis:"Never checking that your f actually satisfies the equation."},
+    {t:"Polynomials and Vieta",an:"🧮 The roots are the players; Vieta tells you the team totals without naming anyone.",ideas:["x² − px + q: roots sum to p, multiply to q.","Cubic x³ − s₁x² + s₂x − s₃: s₁ = Σr, s₂ = Σrs, s₃ = rst.","For integer-coefficient P, a − b divides P(a) − P(b)."],ex:"r + s = 7, rs = 10 ⇒ r² + s² = 49 − 20 = 29.",mis:"Mixing up signs in Vieta for the cubic."}],
+  "Combinatorics":[
+    {t:"Tournament counting",an:"🏆 n teams all play each other once: C(n, 2) matches. A World Cup group of 4: 6 matches. The 2026 World Cup had 12 groups: 72 group games.",ideas:["C(n, k) = n!/(k!(n − k)!) ways to choose k from n.","Count the same thing two ways (double counting).","Complementary counting: total minus the bad cases."],ex:"Every one of 10 players shakes hands with every other: C(10, 2) = 45.",mis:"Counting ordered pairs when the question wants unordered ones."},
+    {t:"The multinomial pyramid",an:"⚽ A run of n matches with a wins, b draws and c losses can be ordered in n!/(a! b! c!) ways. Those are the numbers in Pascal's pyramid.",ideas:["(x + y + z)ⁿ = Σ n!/(a! b! c!) xᵃ yᵇ zᶜ.","Layer n has C(n + 2, 2) entries and they add to 3ⁿ. With d outcomes: C(n + d − 1, d − 1) entries adding to dⁿ.","Stars and bars: g identical goals shared among k players: C(g + k − 1, k − 1)."],ex:"6 matches, 3 W, 1 D, 2 L: 6!/(3!·1!·2!) = 60 orders.",mis:"Forgetting that 0! = 1."},
+    {t:"Pigeonhole: pick the boxes",an:"🗺️ 50 US states, 26 letters: two states must start with the same letter. (In fact 8 start with M.)",ideas:["n + 1 objects in n boxes ⇒ a box with two.","More generally, to force m in one box among b boxes you need b(m − 1) + 1 objects.","The skill is choosing the boxes: remainders, pairs, colours."],ex:"Among any 6 integers, two differ by a multiple of 5 (5 remainders).",mis:"Saying 'at least two' when the question needs 'at least three'."},
+    {t:"Invariants: what never changes",an:"🥏 In ultimate, the number of players on the field never changes, whatever happens. Find the quantity a move can't change.",ideas:["Invariant: a sum, a parity, a remainder mod 3, a colouring count.","Monovariant: something that always goes down, so the process must stop.","Games: label small positions Win/Lose and look for the pattern."],ex:"IrMO 2026 #6: each move takes 1 from two piles and adds 1 to the third, so every pile changes parity each move.",mis:"Trying examples forever instead of looking for the invariant."}],
+  "Geometry":[
+    {t:"The goal-mouth angle",an:"⚽ Stand anywhere on the circle through both goalposts: the goal looks exactly as wide. (Lab 3.)",ideas:["Angles in the same segment are equal.","The angle at the centre is twice the angle at the circumference.","An angle in a semicircle is 90°."],ex:"Centre angle 140° ⇒ angle at the circumference 70°.",mis:"Using 'same segment' with points on opposite sides of the chord (those add to 180°)."},
+    {t:"Cyclic quadrilaterals",an:"🎯 Most IrMO geometry is 'prove these four points lie on a circle', or uses it.",ideas:["ABCD cyclic ⇔ ∠A + ∠C = 180°.","⇔ AB subtends equal angles at C and D (same side).","Two right angles on the same segment ⇒ four concyclic points."],ex:"Altitudes BE, CF: ∠BEC = ∠BFC = 90°, so B, C, E, F lie on the circle with diameter BC.",mis:"Assuming a quadrilateral is cyclic because the diagram looks like it."},
+    {t:"Tangents and power of a point",an:"🏃 Running up the wing, the best shooting spot is where your run touches a circle through the posts.",ideas:["Two tangents from a point are equal in length.","Tangent–chord angle = angle in the alternate segment.","Power of a point: PA·PB = PC·PD = PT²."],ex:"PA = 4, PB = 9 on a secant ⇒ tangent PT = √36 = 6.",mis:"Using lengths from the wrong point (both must be measured from P)."},
+    {t:"Angle chasing routine",an:"📐 Like a set piece: same routine every time. Label everything in terms of A, B, C.",ideas:["Write every angle in terms of the triangle's angles A, B, C.","Incentre I: ∠BIC = 90° + A/2. Circumcentre O: ∠BOC = 2A.","Draw a big, accurate diagram with a compass first."],ex:"If ∠A = 60°, then ∠BIC = ∠BOC = 120°, so B, I, O, C are concyclic (useful for IrMO 2026 #3).",mis:"Drawing an isosceles-looking triangle that hides the general case."}],
+};
+let pitchArea="Number theory";
+function renderPitches(){ $("pitchTabs").innerHTML=Object.keys(PITCH).map(a=>`<button aria-pressed="${a===pitchArea}" data-a="${a}">${a}</button>`).join("");
+  $("pitchTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{pitchArea=b.dataset.a;renderPitches();});
+  $("pitchBody").innerHTML=PITCH[pitchArea].map(c=>`<div class="panel pcard"><h3>${esc(c.t)}</h3><div class="an">${esc(c.an)}</div><ul>${c.ideas.map(i=>`<li>${esc(i)}</li>`).join("")}</ul><div class="ex"><b>Example.</b> ${esc(c.ex)}</div><div class="mis">⚠️ ${esc(c.mis)}</div></div>`).join("")+
+   `<div class="panel pcard"><b>Train it</b><p style="font-size:.9rem">Now do 10 ${pitchArea} drills.</p><button class="primary" onclick="drillArea='${pitchArea}';location.hash='drills'">Go to drills</button></div>`; }
+
+/* ---------- drills ---------- */
+const GEN={
+  "Number theory":[
+    ()=>{ const b=pick([2,3,7,8,9,4]), e=ri(20,2027); const cyc=[]; let x=b%10; while(!cyc.includes(x)){cyc.push(x);x=x*b%10;} const a=modpow(b,e,10); const r=((e-1)%cyc.length);
+      return {q:`What is the last digit of ${b}^${e}?`,a,sol:`Last digits of powers of ${b} cycle: ${cyc.join(", ")} (length ${cyc.length}). ${e} is position ${r+1} in the cycle, so the last digit is ${a}.`}; },
+    ()=>{ const n=ri(6,20), k=ri(2,n-1), g=gcd(n,k); return {q:`🥏 ${n} players stand in a circle. Each throw goes ${k} places clockwise. How many different players ever touch the disc?`,a:n/g,sol:`The disc visits multiples of ${k} mod ${n}, which are the multiples of gcd(${n}, ${k}) = ${g}. So ${n}/${g} = ${n/g} players.`}; },
+    ()=>{ const a=ri(1,5), b=ri(0,3), c=ri(0,2); const N=2**a*3**b*5**c; return {q:`How many positive divisors does ${fmt(N)} have?`,a:(a+1)*(b+1)*(c+1),sol:`${fmt(N)} = 2^${a}${b?` · 3^${b}`:""}${c?` · 5^${c}`:""}. Number of divisors = ${[a,b,c].filter((x,i)=>i===0||x).map(x=>`(${x}+1)`).join("")} = ${(a+1)*(b+1)*(c+1)}.`}; },
+    ()=>{ const p=pick([5,7,11,13]); let a=ri(2,12); if(a%p===0)a++; const e=ri(50,2027); const r=modpow(a,e,p);
+      return {q:`What is the remainder when ${a}^${e} is divided by ${p}?`,a:r,sol:`Fermat: ${a}^${p-1} ≡ 1 (mod ${p}). ${e} = ${p-1}·${Math.floor(e/(p-1))} + ${e%(p-1)}, so ${a}^${e} ≡ ${a}^${e%(p-1)} ≡ ${r} (mod ${p}).`}; },
+    ()=>{ const m=pick([3,4,8,9]); const x=ri(100,999); const a=x*x%m; return {q:`What is the remainder when ${x}² is divided by ${m}?`,a,sol:`${x} ≡ ${x%m} (mod ${m}), so ${x}² ≡ ${(x%m)**2} ≡ ${a}. Squares mod ${m} can only be ${[...new Set([...Array(m).keys()].map(t=>t*t%m))].sort((p,q)=>p-q).join(", ")}.`}; }],
+  "Algebra":[
+    ()=>{ const T=pick([30,45,60,90]); return {q:`🏋️ Three plates add up to ${T} kg. What is the largest possible product of their weights?`,a:(T/3)**3,sol:`AM–GM: abc ≤ ((a+b+c)/3)³ = ${T/3}³ = ${fmt((T/3)**3)}, with equality when all three are ${T/3} kg.`}; },
+    ()=>{ const s=ri(2,12); return {q:`For x > 0, what is the smallest value of x + ${s*s}/x?`,a:2*s,sol:`AM–GM on x and ${s*s}/x: x + ${s*s}/x ≥ 2√${s*s} = ${2*s}, with equality at x = ${s}.`}; },
+    ()=>{ const r=ri(1,9), s=ri(1,9), p=r+s, q=r*s; return {q:`The roots of x² − ${p}x + ${q} = 0 are r and s. Find r² + s².`,a:p*p-2*q,sol:`Vieta: r + s = ${p}, rs = ${q}. r² + s² = (r + s)² − 2rs = ${p*p} − ${2*q} = ${p*p-2*q}.`}; },
+    ()=>{ const k=ri(2,9); const a=2*(1-k)**2-k*k; return {q:`f(x) + 2f(1 − x) = 3x² for all real x. Find f(${k}).`,a,sol:`Swap x ↔ 1 − x: f(1 − x) + 2f(x) = 3(1 − x)². Solve the pair: f(x) = 2(1 − x)² − x². So f(${k}) = 2·${(1-k)**2} − ${k*k} = ${a}.`}; },
+    ()=>{ const a=ri(2,9), b=ri(1,9); return {q:`a + b = ${a+b} and ab = ${a*b}. Find a³ + b³.`,a:a**3+b**3,sol:`a³ + b³ = (a + b)³ − 3ab(a + b) = ${(a+b)**3} − ${3*a*b*(a+b)} = ${a**3+b**3}.`}; }],
+  "Combinatorics":[
+    ()=>{ const n=ri(4,24), tw=Math.random()<.4; return {q:`⚽ A league has ${n} teams. Each pair plays ${tw?"twice (home and away)":"once"}. How many matches?`,a:(tw?2:1)*n*(n-1)/2,sol:`C(${n}, 2) = ${n}·${n-1}/2 = ${n*(n-1)/2} pairs${tw?`, times 2 = ${n*(n-1)}`:""}.`}; },
+    ()=>{ const n=ri(4,9); const a=ri(0,n), b=ri(0,n-a), c=n-a-b; const v=fact(n)/(fact(a)*fact(b)*fact(c)); return {q:`A team plays ${n} matches: ${a} wins, ${b} draws and ${c} losses. In how many different orders could the results have come?`,a:v,sol:`Multinomial: ${n}!/(${a}!·${b}!·${c}!) = ${fmt(fact(n))}/${fact(a)*fact(b)*fact(c)} = ${fmt(v)}. That's the entry (${a}, ${b}, ${c}) in layer ${n} of Pascal's pyramid.`}; },
+    ()=>{ const g=ri(3,8), k=ri(2,4); return {q:`${g} goals were scored by ${k} strikers (any striker may score 0). How many different goal tallies (how many each) are possible?`,a:Cb(g+k-1,k-1),sol:`Stars and bars: ${g} stars and ${k-1} bars: C(${g+k-1}, ${k-1}) = ${Cb(g+k-1,k-1)}.`}; },
+    ()=>{ const c=ri(3,9), m=ri(2,4); return {q:`A kit bag has shirts in ${c} colours. How many shirts must you pull out, without looking, to be sure of ${m} the same colour?`,a:c*(m-1)+1,sol:`Worst case: ${m-1} of each colour = ${c*(m-1)} shirts with no ${m} alike. One more forces it: ${c*(m-1)+1}.`}; },
+    ()=>{ const n=ri(4,12), k=ri(2,4); return {q:`🗺️ You plan a road trip through ${k} different US states chosen from ${n} on your list (order doesn't matter). How many choices?`,a:Cb(n,k),sol:`C(${n}, ${k}) = ${Cb(n,k)}.`}; }],
+  "Geometry":[
+    ()=>{ const x=ri(20,85); return Math.random()<.5? {q:`An angle at the centre of a circle is ${2*x}°. What is the angle at the circumference standing on the same arc?`,a:x,sol:`Half the centre angle: ${x}°.`} : {q:`An angle at the circumference is ${x}°. What is the angle at the centre on the same arc?`,a:2*x,sol:`Double it: ${2*x}°.`}; },
+    ()=>{ const A=ri(50,130); return {q:`ABCD is a cyclic quadrilateral with ∠A = ${A}°. Find ∠C.`,a:180-A,sol:`Opposite angles of a cyclic quadrilateral add to 180°: 180 − ${A} = ${180-A}°.`}; },
+    ()=>{ const n=pick([5,6,8,9,10,12,15,18,20]); return {q:`What is each interior angle of a regular ${n}-gon, in degrees?${n===5?" (Think of the black patches on a classic football.)":""}${n===6?" (A honeycomb cell.)":""}`,a:180*(n-2)/n,sol:`Angle sum (n − 2)·180 = ${(n-2)*180}°, shared by ${n} angles: ${180*(n-2)/n}°.`}; },
+    ()=>{ const t=ri(4,15); const ds=[]; for(let a=1;a<t;a++) if(t*t%a===0) ds.push(a); const a=pick(ds), b=t*t/a; return {q:`From P, a line cuts a circle at A and B with PA = ${a} and PB = ${b}. PT is a tangent from P. Find PT.`,a:t,sol:`Power of a point: PT² = PA·PB = ${a*b}, so PT = ${t}.`}; },
+    ()=>{ const A=pick([40,50,60,70,80,90,100]); return {q:`In triangle ABC, ∠A = ${A}°. I is the incentre. Find ∠BIC.`,a:90+A/2,sol:`∠BIC = 180° − (B + C)/2 = 180° − (180° − A)/2 = 90° + A/2 = ${90+A/2}°.`}; }],
+};
+const AREAS=Object.keys(GEN);
+let drillArea="Mixed", curQ=null, shoot=null;
+function genQ(area){ const a=area==="Mixed"?pick(AREAS):area; const q=pick(GEN[a])(); q.area=a; return q; }
+function renderDrillArea(){ $("drillArea").innerHTML=["Mixed",...AREAS].map(a=>`<button aria-pressed="${a===drillArea}" data-a="${a}">${a}</button>`).join("");
+  $("drillArea").querySelectorAll("button").forEach(b=>b.onclick=()=>{drillArea=b.dataset.a;renderDrillArea();newDrill();}); }
+function newDrill(){ curQ=genQ(drillArea); $("drillBox").innerHTML=`<div class="eyebrow">Drill · ${curQ.area}</div><div class="q">${esc(curQ.q)}</div><div class="ans"><input id="dIn" inputmode="numeric" placeholder="answer" aria-label="Your answer"><button class="primary" id="dGo">Check</button><button id="dNext">Skip</button></div><div id="dFb"></div>`;
+  const go=()=>{ const v=num($("dIn").value); if(v===null) return; const ok=Math.abs(v-curQ.a)<1e-9; S.drill.n++; if(ok) S.drill.ok++; save();
+    $("dFb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!":"❌ Not this time. Answer: "+fmt(curQ.a)}\n${esc(curQ.sol)}</div>`; if(ok) addXP(10,"Drill"); else renderHUD();
+    $("dGo").disabled=true; $("dNext").textContent="Next question"; $("dNext").focus(); };
+  $("dGo").onclick=go; $("dIn").addEventListener("keydown",e=>{ if(e.key==="Enter") ($("dGo").disabled?newDrill():go()); }); $("dNext").onclick=newDrill; }
+function renderShoot(){ const b=$("shootBox");
+  if(!shoot){ b.innerHTML=`<div class="eyebrow">Penalty shoot-out</div><div class="q">5 penalties, mixed areas, 60 seconds each. Score a goal for each right answer.</div><p style="font-size:.9rem;color:var(--muted)">Best so far: ${S.shoot}/5. A 5/5 earns the Chiba 2023 flag and +50 XP.</p><button class="primary" id="shGo">Step up</button>`; $("shGo").onclick=()=>{shoot={i:0,res:[],q:genQ("Mixed")};renderShoot();}; return; }
+  const net=`<div class="net">${[0,1,2,3,4].map(i=>`<span>${shoot.res[i]===undefined?"":shoot.res[i]?"⚽":"🧤"}</span>`).join("")}</div>`;
+  if(shoot.i>=5){ const g=shoot.res.filter(Boolean).length; if(g>S.shoot){S.shoot=g;save();} if(g===5) addXP(50,"Perfect shoot-out"); else checkBadges();
+    b.innerHTML=`<div class="eyebrow">Full time</div>${net}<div class="q">${g}/5 ${g===5?"🏆 Perfect!":g>=3?"Good penalties.":"Keep practising."}</div><button class="primary" id="shAgain">Go again</button>`; $("shAgain").onclick=()=>{shoot=null;renderShoot();$("shGo").click();}; return; }
+  b.innerHTML=`<div class="eyebrow">Penalty ${shoot.i+1} of 5 · ${shoot.q.area}</div>${net}<div class="q">${esc(shoot.q.q)}</div><div class="ans"><input id="shIn" inputmode="numeric" aria-label="Your answer"><button class="primary" id="shKick">Shoot</button><span class="mono" id="shT">60</span></div>`;
+  let t=60; clearInterval(shoot.tm); shoot.tm=setInterval(()=>{ t--; const el=$("shT"); if(el) el.textContent=t; if(t<=0) kick(true); },1000);
+  function kick(timeout){ clearInterval(shoot.tm); const v=timeout?null:num($("shIn").value); const ok=v!==null&&Math.abs(v-shoot.q.a)<1e-9; shoot.res.push(ok); S.drill.n++; if(ok){S.drill.ok++; addXP(10,"Penalty scored");} else save();
+    toast(ok?"⚽ GOAL!":`🧤 Saved. Answer: ${fmt(shoot.q.a)}`); shoot.i++; shoot.q=genQ("Mixed"); renderShoot(); }
+  $("shKick").onclick=()=>kick(false); $("shIn").addEventListener("keydown",e=>{if(e.key==="Enter")kick(false);}); $("shIn").focus(); }
+
+/* ---------- match day ---------- */
+const MD=[
+  {id:"2020-1",y:2020,n:1,a:"Number theory",st:"Call a whole number “naoish” if it is at least 90 and its tens digit is 9 (so 90, 1999 and 10798 are naoish, but 9900 and 2009 are not). What is the smallest number of naoish numbers that add up to 2020?",ans:8,h:"Work mod 100. Every naoish number is 90–99 mod 100, which is −10 to −1. You need a total of 2020 ≡ −80 (mod 100). How many numbers between −10 and −1 do you need to reach −80?"},
+  {id:"2020-2",y:2020,n:2,a:"Combinatorics",st:"A round table has 2N chairs. You must choose N − 1 of them so that no two chosen chairs are side by side. How many ways are there? Enter the answer for N = 10.",ans:100,h:"Do N = 2, 3, 4 by hand and look at the numbers (Formula forge has this one). For a proof: think about where the empty chairs are, and how many gaps get two empty chairs."},
+  {id:"2020-7",y:2020,n:7,a:"Algebra",st:"f maps positive integers to positive integers, with f(1) = 1, f(f(n)) = n and f(2n) = 2f(n) + 1 for every n. Find f(2020).",ans:1051,h:"Apply f to both sides of f(2n) = 2f(n) + 1: you get f(2f(n) + 1) = 2n. Build a table of f(1) … f(16). Writing n in binary helps a lot."},
+  {id:"2020-8",y:2020,n:8,a:"Number theory",st:"Find the last three digits of 1 × 3 × 5 × 7 × … × 2019 (the product of all odd numbers up to 2019).",ans:875,h:"1000 = 8 × 125. The product is a multiple of 125. It is odd. Find it mod 8 (odd numbers in blocks of four: 1·3·5·7 ≡ 1 mod 8), then combine."},
+  {id:"2022-1",y:2022,n:1,a:"Number theory",st:"Find all positive integers n for which n! + 3 is a power of 3. Enter the sum of all such n.",ans:7,h:"For n ≥ 6, 9 divides n!, so n! + 3 ≡ 3 (mod 9). Which powers of 3 are ≡ 3 mod 9? Then check n = 1 to 5."},
+  {id:"2022-8",y:2022,n:8,a:"Number theory",st:"In AB × CD = EFGH, the letters stand for eight different digits and A, C, E are not zero (for example 46 × 85 = 3910). Find the smallest possible four-digit number EFGH.",ans:1058,h:"Start EFGH with 1 and 0. Then try to keep G and H small. Digit sums mod 9 (casting out nines) rule out many cases fast."},
+  {id:"2024-1",y:2024,n:1,a:"Number theory",st:"1 and 2 are “runcible”. If a and b are runcible (they can be equal), so is 2a + 3b. Is 2024 runcible? (Answer yes or no.)",ans:"yes",h:"Work backwards: 2024 = 2a + 3b forces b to be even. List the small runcible numbers first (1, 2, 5, 7, 8, …) and look for a route."},
+  {id:"2024-4",y:2024,n:4,a:"Combinatorics",st:"How many four-digit numbers ABCD satisfy |A − B| = |B − C| = |C − D|? (A cannot be 0.)",ans:187,h:"Let d be the common difference. d = 0 gives 9 numbers. For each d ≥ 1, each step goes up or down by d: count the zig-zag paths that stay inside 0–9, with A ≥ 1."},
+  {id:"2025-3",y:2025,n:3,a:"Number theory",st:"How many ordered quadruples (a, b, c, d) of positive integers have a² + b² + c² + d² = 2025 and ab = cd?",ans:4,h:"Since ab = cd: a² + b² + c² + d² = (a + b)² + (c − d)². So write 2025 = 45² as a sum of two squares."},
+  {id:"2026-2",y:2026,n:2,a:"Number theory",st:"Positive integers a, b, c, d satisfy 2^a + 2^b + 2^c + 2^d = 60 × (the smallest of a, b, c, d). In every solution, what is the smallest of the four?",ans:4,h:"Let m be the minimum and divide by 2^m. The left becomes 1 + (three powers of 2, at least 1 each), at least 4. The right is 60m/2^m, which shrinks fast. Try m = 1 to 8."},
+  {id:"p2026-7",y:2026,n:7,a:"Number theory",st:"ABCD and DCBA are four-digit numbers, both divisible by 121. Prove that A + C = B + D.",h:"Mod 11, 1000 ≡ −1, 100 ≡ 1 and 10 ≡ −1. So 11 | ABCD tells you about (B + D) − (A + C). Then use 121 = 11² on both numbers to rule out a difference of ±11."},
+  {id:"p2022-6",y:2022,n:6,a:"Algebra",st:"a + b + c = 1. Prove that a³ + b³ + c³ + 3(1 − a)(1 − b)(1 − c) = 1.",h:"1 − a = b + c, and so on. Then use (a + b + c)³ = a³ + b³ + c³ + 3(a + b)(b + c)(c + a)."},
+  {id:"p2025-4",y:2025,n:4,a:"Algebra",st:"a + b + c = 1 and a² + b² + c² = 1. Prove that −4/27 ≤ abc ≤ 0.",h:"First ab + bc + ca = 0. So a, b, c are the roots of x³ − x² − k = 0 where k = abc. Sketch y = x³ − x²: for which k does the line y = k cut it three times?"},
+  {id:"p2026-3",y:2026,n:3,a:"Geometry",st:"In triangle ABC, AB > AC and ∠BAC = 60°. O is the circumcentre and the bisector of ∠BAC meets BC at D. Prove that ∠ADO = 2∠DAO.",h:"With ∠A = 60°, ∠BOC = 2A = 120° and ∠BIC = 90° + A/2 = 120° (I = incentre). So B, I, O, C are concyclic. The bisector from A passes through I."},
+  {id:"p2026-6",y:2026,n:6,a:"Combinatorics",st:"2026 stones. Aisling splits them into three non-empty piles. Then players take turns (Brendan first): take one stone from each of two piles, put one of them on the third pile and throw the other away. Piles may hit zero. Whoever cannot move loses. Who has a winning strategy?",h:"Each move changes every pile by ±1, so every pile switches between odd and even. Track the parity pattern (odd/even of the three piles) and the total, which drops by 1 per move."},
+  {id:"p2023-7",y:2023,n:7,a:"Combinatorics",st:"The number 2023 is on a page. Players take turns, Aisling first. A move replaces x by x + 1 or by x/p for a prime p dividing x. Whoever first writes 1 wins. Who has a winning strategy?",h:"Label small numbers: whoever moves from a prime p can win at once (p/p = 1). So primes are winning positions for the player to move. Work out what that means for even and odd numbers, and factor 2023 = 7 × 17²."},
+  {id:"p2024-8",y:2024,n:8,a:"Algebra",st:"a, b, c > 0 with a ≤ c and b ≤ c. Prove that (a + 10b)(b + 22c)(c + 7a) ≥ 2024abc.",h:"Expand: the abc terms give 1541abc on their own. Find 483abc more from the other seven terms, using a ≤ c, b ≤ c (for example ac² ≥ abc and bc² ≥ abc) and AM–GM on pairs."},
+];
+let mdArea="All";
+function renderMD(){ $("mdFilt").innerHTML=["All",...AREAS,"Unsolved"].map(a=>`<button aria-pressed="${a===mdArea}" data-a="${a}">${a}</button>`).join("");
+  $("mdFilt").querySelectorAll("button").forEach(b=>b.onclick=()=>{mdArea=b.dataset.a;renderMD();});
+  const list=MD.filter(p=>mdArea==="All"||(mdArea==="Unsolved"?!S.solved[p.id]:p.a===mdArea));
+  $("mdList").innerHTML=list.map(p=>`<div class="panel prob ${S.solved[p.id]?"solved":""}" data-id="${p.id}"><div class="meta"><span class="pill">IrMO ${p.y} · #${p.n}</span><span class="pill t">${p.a}</span>${p.ans===undefined?'<span class="pill a">proof</span>':""}${S.solved[p.id]?'<span class="tick">✓ solved</span>':""}</div>
+    <div class="st">${esc(p.st)}</div><details><summary>Hint (try 20 minutes first)</summary><p>${esc(p.h)}</p></details>
+    ${p.ans!==undefined?`<div class="ans"><input placeholder="${p.ans==="yes"?"yes / no":"answer"}" aria-label="Answer"><button class="primary">Check</button><span class="r"></span></div>`
+      :`<details><summary>Self-check before you claim it</summary><p>✔ Every step follows from the one before.<br>✔ You proved it for all cases, not just examples.<br>✔ A marker who has never seen the problem could follow it.</p></details><div class="ans"><button class="primary">${S.solved[p.id]?"Proof written ✓":"I've written a full proof"}</button></div>`}</div>`).join("");
+  $("mdList").querySelectorAll(".prob").forEach(el=>{ const p=MD.find(x=>x.id===el.dataset.id); const btn=el.querySelector(".ans button");
+    if(p.ans===undefined){ btn.onclick=()=>{ if(once("solved",p.id,60,`IrMO ${p.y} #${p.n} proof`)) renderMD(); }; return; }
+    const inp=el.querySelector("input"), r=el.querySelector(".r");
+    const go=()=>{ const v=num(inp.value); if(v===null) return; if(v===p.ans){ r.innerHTML='<span class="tick">✅ Correct!</span>'; if(once("solved",p.id,40,`IrMO ${p.y} #${p.n}`)) setTimeout(renderMD,900); } else r.innerHTML='<span style="color:var(--bad);font-weight:800">Not yet. Check your small cases.</span>'; };
+    btn.onclick=go; inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();}); }); }
+let tLeft=3*3600, tRun=null;
+function tShow(){ $("timer").textContent=`${Math.floor(tLeft/3600)}:${pad2(Math.floor(tLeft/60)%60)}:${pad2(tLeft%60)}`; }
+$("tStart").onclick=()=>{ if(tRun){clearInterval(tRun);tRun=null;$("tStart").textContent="Resume";return;} $("tStart").textContent="Pause"; tRun=setInterval(()=>{ tLeft--; tShow(); if(tLeft<=0){clearInterval(tRun);tRun=null;toast("⏱️ Full time! Pens down.");} },1000); };
+$("tReset").onclick=()=>{ clearInterval(tRun); tRun=null; tLeft=3*3600; tShow(); $("tStart").textContent="Kick off"; };
+
+/* ---------- trophies ---------- */
+function renderTrophies(){ $("badges").innerHTML=BADGES.map(b=>`<div class="panel badge ${S.badges[b.id]?"":"locked"}">${flag(b.f)}<b>${b.name}</b><span>${S.badges[b.id]?esc(b.why):"🔒 "+esc(b.goal)}</span></div>`).join("");
+  const li=level(); $("ladder").innerHTML=LEVELS.map(([x,n],i)=>`<div class="${S.xp>=x?"got":""} ${i===li?"cur":""}"><span>${i+1}. ${n}</span><span class="mono">${fmt(x)} XP</span></div>`).join("");
+  $("xplog").innerHTML=S.log.length?S.log.map(l=>`<div><span>${esc(l.why)}</span><span class="mono">+${l.n} · ${new Date(l.t).toLocaleDateString("en-IE",{day:"numeric",month:"short"})}</span></div>`).join(""):"<p style='color:var(--muted)'>No XP yet. Start with a drill!</p>"; }
+$("resetAll").onclick=()=>{ if(confirm("Reset all XP, ticks and flags? This can't be undone.")){ Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,{xp:0,days:{},plan:{},solved:{},labs:{},forge:{},drill:{ok:0,n:0},shoot:0,badges:{},log:[]}); save(); renderHUD(); renderTrophies(); } };
+
+/* ---------- Lab 1: passing circle ---------- */
+let discAnim=0;
+function drawDisc(progress=1){ const cv=$("cvDisc"); const {ctx,w,h}=fitCanvas(cv); const n=+$("discN").value; let k=+$("discK").value; if(k>=n){k=n-1;$("discK").value=k;} $("discK").max=n-1;
+  $("discNv").textContent=n; $("discKv").textContent=k; const g=gcd(n,k); $("discG").textContent=g; $("discT").textContent=`${n/g} of ${n}`;
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2-40; const P=i=>[cx+R*Math.sin(2*Math.PI*i/n), cy-R*Math.cos(2*Math.PI*i/n)];
+  ctx.clearRect(0,0,w,h); ctx.strokeStyle=C.grid; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+  const steps=n/g, shown=Math.max(1,Math.round(steps*progress)); ctx.strokeStyle=C.terra; ctx.lineWidth=2.5; ctx.lineJoin="round"; ctx.beginPath(); let cur=0; ctx.moveTo(...P(0));
+  const touched=new Set([0]); for(let s=1;s<=shown;s++){ cur=(cur+k)%n; touched.add(cur); ctx.lineTo(...P(cur)); } ctx.stroke();
+  for(let i=0;i<n;i++){ const [x,y]=P(i); ctx.beginPath(); ctx.arc(x,y,13,0,7); ctx.fillStyle=touched.has(i)?C.terra:C["surface-2"]; ctx.fill(); ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle=touched.has(i)?C.bg:C.muted; ctx.font=`700 11px ${C.fb}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(i,x,y); }
+  ctx.fillStyle=C.muted; ctx.font=`600 13px ${C.fb}`; ctx.textAlign="left"; ctx.fillText(`Star polygon {${n}/${k}}${g>1?` = ${g} separate ${n/g}-gons`:""}`,10,20);
+  if(progress>=1){ if(n===12&&g===1&&k!==1&&k!==11) chalWin("disc-12","Passing circle: everyone touches it"); if(n===26&&g===13) chalWin("disc-26","Bletchley: a key that breaks the cipher"); } }
+function animDisc(){ cancelAnimationFrame(discAnim); const t0=performance.now(); const f=t=>{ const p=Math.min(1,(t-t0)/900); drawDisc(p); if(p<1) discAnim=requestAnimationFrame(f); }; discAnim=requestAnimationFrame(f); }
+["discN","discK"].forEach(id=>$(id).addEventListener("input",animDisc));
+function chalWin(id,why){ if(once("labs",id,20,why)) renderChals(); }
+
+/* ---------- Lab 2: barbell ---------- */
+function drawBar(){ const cv=$("cvBar"); const {ctx,w,h}=fitCanvas(cv); let a=+$("barA").value, b=+$("barB").value; if(a+b>60){ b=60-a; $("barB").value=b; } const c=60-a-b; const p=a*b*c;
+  $("barAv").textContent=a; $("barBv").textContent=b; $("barC").textContent=c+" kg"; $("barP").textContent=fmt(p); $("barG").textContent=Math.cbrt(p).toFixed(2);
+  ctx.clearRect(0,0,w,h); const y=h*0.42; ctx.fillStyle=C.muted; ctx.fillRect(20,y-4,w-40,8);
+  const plate=(x,kg,col,lab)=>{ const ph=20+kg*3.2; ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x-13,y-ph/2,26,ph,6); ctx.fill(); ctx.fillStyle=C.ink; ctx.font=`700 12px ${C.fb}`; ctx.textAlign="center"; ctx.fillText(`${lab} ${kg}`,x,y+ph/2+16); };
+  plate(w*0.2,a,C.terra,"a"); plate(w*0.5,b,C.apricot,"b"); plate(w*0.8,c,C.olive,"c");
+  const bx=30, bw=w-60, by=h-50; ctx.fillStyle=C.grid; ctx.fillRect(bx,by,bw,18); ctx.fillStyle=p>=7900?C.good:C.terra; ctx.fillRect(bx,by,bw*p/8000,18);
+  ctx.fillStyle=C.ink; ctx.textAlign="left"; ctx.font=`700 13px ${C.fb}`; ctx.fillText(`Power score ${fmt(p)} of the maximum 8,000`,bx,by-8);
+  if(p===8000) chalWin("bar-max","Barbell: perfect balance"); }
+["barA","barB"].forEach(id=>$(id).addEventListener("input",drawBar));
+
+/* ---------- Lab 3: goal-mouth ---------- */
+const HG=3.66;
+function goalAngle(wd,d){ return (Math.atan((wd+HG)/d)-Math.atan((wd-HG)/d))*180/Math.PI; }
+function drawGoal(){ const cv=$("cvGoal"); const {ctx,w,h}=fitCanvas(cv); const W=+$("goalW").value, D=+$("goalD").value; $("goalWv").textContent=W; $("goalDv").textContent=D.toFixed(1);
+  const best=Math.sqrt(W*W-HG*HG), A=goalAngle(W,D), B=goalAngle(W,best); $("goalA").textContent=A.toFixed(2)+"°"; $("goalB").textContent=B.toFixed(2)+"° at "+best.toFixed(1)+" m";
+  const sc=Math.min((w-30)/(2*(W+6)),(h-40)/42); const X=x=>w/2+x*sc, Y=y=>24+y*sc;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle=C.sage+"55"; ctx.fillRect(0,Y(0),w,h-Y(0));
+  ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,Y(0)); ctx.lineTo(w,Y(0)); ctx.stroke();
+  ctx.strokeStyle=C.muted; ctx.lineWidth=1.2; ctx.strokeRect(X(-20.16),Y(0),40.32*sc,16.5*sc); ctx.strokeRect(X(-9.16),Y(0),18.32*sc,5.5*sc);
+  ctx.lineWidth=5; ctx.strokeStyle=C.ink; ctx.beginPath(); ctx.moveTo(X(-HG),Y(0)); ctx.lineTo(X(HG),Y(0)); ctx.stroke();
+  ctx.setLineDash([6,5]); ctx.strokeStyle=C.muted; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X(W),Y(0)); ctx.lineTo(X(W),Y(42)); ctx.stroke();
+  // best circle (tangent to the run)
+  ctx.strokeStyle=C.good; ctx.beginPath(); ctx.arc(X(0),Y(best),W*sc,0,7); ctx.stroke(); ctx.setLineDash([]);
+  // circle through posts and player
+  const k=(W*W+D*D-HG*HG)/(2*D), r=Math.hypot(HG,k); ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(0),Y(k),r*sc,0,7); ctx.stroke();
+  ctx.fillStyle=C.terra+"33"; ctx.beginPath(); ctx.moveTo(X(W),Y(D)); ctx.lineTo(X(-HG),Y(0)); ctx.lineTo(X(HG),Y(0)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=C.terra; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X(-HG),Y(0)); ctx.lineTo(X(W),Y(D)); ctx.lineTo(X(HG),Y(0)); ctx.stroke();
+  ctx.fillStyle=C.good; ctx.beginPath(); ctx.arc(X(W),Y(best),5,0,7); ctx.fill();
+  ctx.fillStyle=C.terra; ctx.beginPath(); ctx.arc(X(W),Y(D),9,0,7); ctx.fill(); ctx.fillStyle=C.bg; ctx.font=`700 10px ${C.fb}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("R",X(W),Y(D));
+  ctx.textBaseline="alphabetic"; ctx.textAlign="left"; ctx.font=`600 12px ${C.fb}`; ctx.fillStyle=C.ink; ctx.fillText("Red circle: every point on it sees the goal at your angle.",8,h-26); ctx.fillStyle=C.good; ctx.fillText("Green: the circle that touches your run. Green dot = best spot.",8,h-10);
+  if(Math.abs(D-best)<0.3) chalWin("goal-any","Goal-mouth: found the best spot"); }
+["goalW","goalD"].forEach(id=>$(id).addEventListener("input",drawGoal));
+let goalDrag=false; const gcv=$("cvGoal");
+gcv.addEventListener("pointerdown",e=>{goalDrag=true;goalMove(e);}); addEventListener("pointerup",()=>goalDrag=false); gcv.addEventListener("pointermove",e=>{ if(goalDrag) goalMove(e); });
+function goalMove(e){ const r=gcv.getBoundingClientRect(); const W=+$("goalW").value; const sc=Math.min((r.width-30)/(2*(W+6)),(+gcv.getAttribute("height")-40)/42); const D=Math.max(.5,Math.min(40,(e.clientY-r.top-24)/sc)); $("goalD").value=D.toFixed(1); drawGoal(); }
+
+/* ---------- Lab 4: multinomial pyramid ---------- */
+let pyrYaw=0.6, pyrPitch=0.35, pyrPts=[], pyrSel=null, pyrDrag=null;
+function comps(n,d){ if(d===1) return [[n]]; const out=[]; for(let a=n;a>=0;a--) comps(n-a,d-1).forEach(r=>out.push([a,...r])); return out; }
+const multi=(v)=>{ const n=v.reduce((s,x)=>s+x,0); return Math.round(fact(n)/v.reduce((p,x)=>p*fact(x),1)); };
+const OUT={2:["score","miss"],3:["W","D","L"],4:["top-left","top-right","bottom-left","bottom-right"]};
+function modCol(v,m){ const r=v%m; if(r===0) return C.terra; const pal=[C.sage,C.apricot,C.olive,C.blush,C.img,C.ray2]; return pal[(r-1)%pal.length]; }
+function drawPyr(){ const cv=$("cvPyr"); const {ctx,w,h}=fitCanvas(cv); const d=+$("pyrD").value; const maxN=d===4?9:12; $("pyrN").max=maxN; let n=Math.min(+$("pyrN").value,maxN); $("pyrN").value=n; $("pyrNv").textContent=n;
+  const show=$("pyrShow").value, m=+$("pyrMod").value; $("pyrShow").options[1].disabled=(d===4); const mode=d===4?"layer4":(show==="all"?(d===3?"all3":"all2"):(d===3?"layer3":"all2"));
+  $("pyrSum").textContent=`${d}^${n} = ${fmt(d**n)}`; $("pyrCnt").textContent=`C(${n+d-1}, ${d-1}) = ${Cb(n+d-1,d-1)}`;
+  ctx.clearRect(0,0,w,h); pyrPts=[]; const big=Math.max(...comps(n,d).map(multi));
+  const dot=(x,y,v,vec,depth=0,rad)=>{ pyrPts.push({x,y,v,vec,depth,rad}); };
+  if(mode==="all2"){ const rows=d===2&&show==="layer"?n:n; const s=Math.min((w-20)/(rows+1),(h-30)/(rows+1)); for(let r=0;r<=rows;r++) for(let j=0;j<=r;j++) dot(w/2+(j-r/2)*s,20+r*s+s/2,Cb(r,j),[r-j,j],0,s*0.42); }
+  else if(mode==="layer3"){ const s=Math.min((w-30)/(n+1),(h-40)/((n+1)*0.87)); comps(n,3).forEach(v=>{ const [a,b,c]=v; const row=n-a; const x=w/2+((b-c)/2)*s, y=26+row*s*0.87+s/2; dot(x,y,multi(v),v,0,s*0.44); }); }
+  else { const pts=[]; const layers=mode==="all3"?[...Array(n+1).keys()]:[n]; const D=mode==="layer4"?4:3;
+    layers.forEach(L=>comps(L,D).forEach(v=>{ let p; if(D===3){ p=[ (v[1]-v[2])*0.5, L*0.82 - n*0.41, (v[1]+v[2])*0.29 - v[0]*0.58 ]; } else { const cx=n/4; p=[v[0]-cx, v[1]-cx, v[2]-cx]; } pts.push({p,v}); }));
+    const cy=Math.cos(pyrYaw), sy=Math.sin(pyrYaw), cp=Math.cos(pyrPitch), sp=Math.sin(pyrPitch); const ext=Math.max(1,n); const sc=Math.min(w,h)/(ext*(D===4?1.7:1.35)+2);
+    pts.forEach(({p,v})=>{ let [x,y,z]=p; const x1=x*cy+z*sy, z1=-x*sy+z*cy; const y1=y*cp-z1*sp, z2=y*sp+z1*cp; dot(w/2+x1*sc,h/2+y1*sc*(D===3?1:1)+(D===3?0:0),multi(v),v,z2,Math.max(3,sc*0.24)); });
+    pyrPts.sort((a,b)=>a.depth-b.depth); }
+  const labels=pyrPts.length<=(mode.startsWith("layer")||mode==="all2"?120:0);
+  pyrPts.forEach(P=>{ const sel=pyrSel&&P.vec.join()===pyrSel.join(); let r=P.rad; if(!m && !labels) r=Math.max(2.5,P.rad*(0.45+0.55*Math.sqrt(P.v/big))); if(m && P.v%m===0 && !labels) r=P.rad*0.3; ctx.beginPath(); ctx.arc(P.x,P.y,Math.max(2.5,r),0,7);
+    if(m){ ctx.fillStyle=modCol(P.v,m); ctx.fill(); } else { ctx.fillStyle=C["surface-2"]; ctx.fill(); ctx.globalAlpha=0.25+0.75*Math.sqrt(P.v/big); ctx.fillStyle=C.terra; ctx.fill(); ctx.globalAlpha=1; } if(sel){ ctx.strokeStyle=C.ink; ctx.lineWidth=2.5; ctx.stroke(); }
+    if(labels && r>=9){ const t=P.v>=1e5?(P.v/1e3).toFixed(0)+"k":String(P.v); ctx.fillStyle=C.ink; ctx.font=`700 ${Math.min(14,Math.max(8,r*0.75*(t.length>3?3/t.length:1)))}px ${C.fm}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(t,P.x,P.y); } });
+  ctx.textBaseline="alphabetic"; ctx.textAlign="left"; ctx.fillStyle=C.muted; ctx.font=`600 12px ${C.fb}`;
+  ctx.fillText(m?`Terracotta = divisible by ${m}`:(mode==="layer4"?`Layer ${n} of the 4D pyramid is a tetrahedron. Drag to rotate.`:mode==="all3"?`Layers 0–${n} stacked: Pascal's pyramid. Drag to rotate.`:mode==="layer3"?`Layer ${n} of Pascal's pyramid`:`Pascal's triangle, rows 0–${n}`),8,h-8); }
+function pyrInfo(P){ const d=P.vec.length, n=P.vec.reduce((s,x)=>s+x,0); const o=OUT[d]; const facts=P.vec.map(x=>x+"!").join(" · ");
+  $("pyrInfo").innerHTML=`<b>(${P.vec.join(", ")})</b>: ${n}!/(${facts}) = <b>${fmt(P.v)}</b>\n${d===2?`${fmt(P.v)} ways to choose which ${P.vec[0]} of ${n} shots scored.`:d===3?`${fmt(P.v)} different orders for a run of ${n} matches with ${P.vec[0]} W, ${P.vec[1]} D, ${P.vec[2]} L.`:`${fmt(P.v)} ways for ${n} penalties to go ${P.vec.map((x,i)=>x+" "+o[i]).join(", ")}.`}\nIt is the coefficient of ${["x","y","z","w"].slice(0,d).map((s,i)=>P.vec[i]?s+(P.vec[i]>1?"^"+P.vec[i]:""):"").join("")||"1"} in (${["x","y","z","w"].slice(0,d).join(" + ")})^${n}.`; }
+const pcv=$("cvPyr");
+pcv.addEventListener("pointerdown",e=>{ pyrDrag={x:e.clientX,y:e.clientY,moved:false}; pcv.setPointerCapture(e.pointerId); });
+pcv.addEventListener("pointermove",e=>{ if(!pyrDrag) return; const dx=e.clientX-pyrDrag.x, dy=e.clientY-pyrDrag.y; if(Math.abs(dx)+Math.abs(dy)>3){ pyrDrag.moved=true; pyrYaw+=dx*0.01; pyrPitch=Math.max(-1.4,Math.min(1.4,pyrPitch+dy*0.01)); pyrDrag.x=e.clientX; pyrDrag.y=e.clientY; drawPyr(); } });
+pcv.addEventListener("pointerup",e=>{ if(pyrDrag&&!pyrDrag.moved){ const r=pcv.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; let best=null,bd=1e9; [...pyrPts].reverse().forEach(P=>{ const dd=Math.hypot(P.x-x,P.y-y); if(dd<bd&&dd<Math.max(14,P.rad)){bd=dd;best=P;} }); if(best){ pyrSel=best.vec; pyrInfo(best); drawPyr(); } } pyrDrag=null; });
+["pyrD","pyrN","pyrShow","pyrMod"].forEach(id=>$(id).addEventListener("input",()=>{ pyrSel=null; drawPyr(); }));
+
+/* ---------- lab challenges ---------- */
+const CHAL={
+  chalDisc:[{id:"disc-12",t:"With 12 players, find a step (not 1 or 11) where everyone touches the disc."},{id:"disc-26",t:"Set 26 players and find the step that only ever reaches 2 players. (Why is that a terrible cipher key?)"}],
+  chalBar:[{id:"bar-max",t:"Hit the maximum power score of 8,000."},{id:"bar-q",t:"Plates must add to 60 kg, but now only TWO plates. Maximum product?",ans:900}],
+  chalGoal:[{id:"goal-any",t:"Get within 0.3 m of the best spot for any run (drag the player or use the slider)."},{id:"goal-q",t:"Run 12 m from the goal centre. Best distance from the goal line, to the nearest whole metre? (Use power of a point: √((12 − 3.66)(12 + 3.66)).)",ans:11}],
+  chalPyr:[{id:"pyr-sum",t:"Sum of layer 5 in the 4D pyramid?",ans:1024},{id:"pyr-cnt",t:"How many entries in layer 6 of Pascal's pyramid (3D)?",ans:28},{id:"pyr-big",t:"Largest entry in layer 6 of Pascal's pyramid?",ans:90},{id:"pyr-p",t:"In layer 7 of the 3D pyramid, how many entries are NOT divisible by 7?",ans:3}],
+};
+function renderChals(){ Object.entries(CHAL).forEach(([box,list])=>{ const el=$(box); el.innerHTML="<b>Challenges · +20 XP each</b>"+list.map(c=>`<div class="row">${S.labs[c.id]?'<span class="tick">✓</span>':"○"} <span style="flex:1;min-width:160px">${esc(c.t)}</span>${c.ans!==undefined&&!S.labs[c.id]?`<input data-c="${c.id}" aria-label="Answer" inputmode="numeric"><button data-c="${c.id}">Check</button>`:""}</div>`).join("");
+    el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{ const c=list.find(x=>x.id===b.dataset.c); const v=num(el.querySelector(`input[data-c="${c.id}"]`).value); if(v===c.ans) chalWin(c.id,"Lab challenge"); else toast("Not quite. Use the lab to check."); }); }); }
+
+/* ---------- Lab 5: formula forge ---------- */
+const FORGE=[
+  {id:"rr",name:"Round robin",s:"n teams, each pair plays once. How many matches?",f:n=>n*(n-1)/2,n0:1},
+  {id:"lay",name:"Pyramid layer size",s:"How many entries are in layer n of Pascal's pyramid (a + b + c = n)?",f:n=>(n+1)*(n+2)/2,n0:0},
+  {id:"hex",name:"Honeycomb",s:"Hexagons in a honeycomb with n rings (ring 1 = the centre cell). IrMO 2020 #4 is about honeycombs.",f:n=>3*n*n-3*n+1,n0:1},
+  {id:"tet",name:"Stacked oranges",s:"Oranges in a triangular pyramid stack with n layers (1, then 1 + 3, then 1 + 3 + 6, …). IrMO 2024 #2 calls these numbers “3-choices”.",f:n=>n*(n+1)*(n+2)/6,n0:1},
+  {id:"seat",name:"Social distancing table",s:"IrMO 2020 #2: a round table with 2N chairs; choose N − 1 chairs, no two side by side. Here n = N.",f:n=>n*n,n0:2},
+  {id:"pow",name:"Layer sum",s:"Add up all the numbers in layer n of Pascal's pyramid.",f:n=>3**n,n0:0},
+  {id:"chord",name:"Circle regions (trap!)",s:"Put n points on a circle (no three chords through one point) and join every pair. How many regions? It starts 1, 2, 4, 8, 16 …",f:n=>1+n*(n-1)/2+n*(n-1)*(n-2)*(n-3)/24,n0:1},
+];
+let forgeSel="rr";
+function evalF(src){ if(!/^[0-9n+\-*/^().,\sCF]*$/.test(src)||!src.trim()) return null; try{ const fn=new Function("n","C","F",`"use strict";return (${src.replace(/\^/g,"**")});`); return n=>fn(n,Cb,fact); }catch(e){ return null; } }
+function renderForge(){ $("forgeTabs").innerHTML=FORGE.map(f=>`<button aria-pressed="${f.id===forgeSel}" data-f="${f.id}">${S.forge[f.id]?"✓ ":""}${f.name}</button>`).join("");
+  $("forgeTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{forgeSel=b.dataset.f;renderForge();});
+  const F=FORGE.find(f=>f.id===forgeSel); const ns=[...Array(10).keys()].map(i=>i+F.n0);
+  $("forgeBody").innerHTML=`<p><b>${esc(F.name)}.</b> ${esc(F.s)}</p><div style="overflow-x:auto"><table class="ftable"><tr><th>n</th>${ns.map(n=>`<td>${n}</td>`).join("")}</tr><tr><th>value</th>${ns.map((n,i)=>`<td>${i<5?fmt(F.f(n)):"?"}</td>`).join("")}</tr><tr id="fyou"><th>yours</th>${ns.map(()=>"<td></td>").join("")}</tr></table></div>
+    <div class="ans"><input class="wide" id="fIn" placeholder="e.g. n*(n+1)/2   or   C(n,2)   or   2^n" aria-label="Your formula"><button class="primary" id="fGo">Test</button></div><div id="fFb"></div>`;
+  const go=()=>{ const fn=evalF($("fIn").value); if(!fn){ $("fFb").innerHTML='<div class="fb no">Use only n, numbers, + − * / ^ ( ), C(n,k) and F(n).</div>'; return; }
+    let all=true; const cells=$("fyou").querySelectorAll("td"); ns.forEach((n,i)=>{ let v; try{v=fn(n);}catch(e){v=NaN;} const ok=Math.abs(v-F.f(n))<1e-6; if(!ok) all=false; cells[i].textContent=isFinite(v)?+v.toFixed(3):"?"; cells[i].className=ok?"ok":"no"; });
+    $("fFb").innerHTML=all?`<div class="fb ok">🔥 Formula forged! It matches all 10 cases. Now: can you prove it?</div>`:`<div class="fb no">Matches the table so far? Check the red cells: a formula must work for every n.${F.id==="chord"?" (Did you guess 2^(n−1)? The 6th value is 31, not 32!)":""}</div>`;
+    if(all&&!S.forge[F.id]){ S.forge[F.id]=true; addXP(30,`Formula forged: ${F.name}`); renderForge(); $("fFb").innerHTML='<div class="fb ok">🔥 Formula forged! +30 XP. Now: can you prove it?</div>'; } };
+  $("fGo").onclick=go; $("fIn").addEventListener("keydown",e=>{if(e.key==="Enter")go();}); }
+
+/* ---------- routing ---------- */
+const VIEWS=[["season","Season"],["plan","Training plan"],["pitches","Learn"],["labs","Labs"],["drills","Drills"],["matchday","Match day"],["trophies","Trophy room"]];
+$("sideViews").innerHTML=VIEWS.map(([id,n])=>`<button data-v="${id}">${n}</button>`).join("");
+$("sideViews").querySelectorAll("button").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.v; document.body.classList.remove("menu"); });
+function redrawLabs(){ if($("v-labs").hidden) return; drawDisc(); drawBar(); drawGoal(); drawPyr(); }
+function show(v){ if(!VIEWS.some(x=>x[0]===v)) v="season"; VIEWS.forEach(([id])=>$("v-"+id).hidden=id!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v)); document.querySelectorAll("#sideViews button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="season") renderSeason(); if(v==="plan") renderPlan(); if(v==="pitches") renderPitches(); if(v==="labs"){ renderChals(); renderForge(); redrawLabs(); }
+  if(v==="drills"){ renderDrillArea(); newDrill(); if(!shoot) renderShoot(); } if(v==="matchday"){ renderMD(); tShow(); } if(v==="trophies") renderTrophies(); }
+addEventListener("hashchange",()=>{ show(location.hash.slice(1)); scrollTo(0,0); });
+let rT; addEventListener("resize",()=>{ clearTimeout(rT); rT=setTimeout(redrawLabs,120); });
+renderHUD(); checkBadges(); show(location.hash.slice(1));
+</script>
+</body>
+</html>
