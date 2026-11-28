@@ -7,7 +7,7 @@
 | ★ | Olympiad Training Camp: 8-week gamified plan to the IrMO final (23 Jan 2027) | `olympiad-camp.html` | Done (2026-11-28) |
 | 3 | Inequalities (AM–GM, Cauchy–Schwarz, rearrangement, SOS) | | To do |
 | 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | `olympiad-number-theory.html` | Done (2026-11-28) |
-| 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | | To do |
+| 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | `olympiad-combinatorics.html` | Done (2026-11-28) |
 | 6 | Olympiad geometry (angle chasing, cyclic quads, power of a point, inversion) | | To do |
 | 7 | More past IrMO papers with worked solutions (one page per few years) | | To do |
 
@@ -29,6 +29,9 @@
 - Number theory: 9 topic cards (sport/gym/geography analogies, "why it's true" proofs), 5 labs (times-table circle;
   plate loader / Frobenius; Ulam prime spiral; CRT fixture clash; power cycles and orders), 27 drill generators with an
   unbeaten-run bonus, 21 IrMO problems 2012–2026 (14 answer-checked by computer, 7 proofs), toolkit + power tables mod n.
+- Combinatorics: 9 topic cards, 5 labs (US-states pigeonhole with real data; passing network with Königsberg and Euler
+  trails; score paths / ballot / Catalan; mutilated chessboard with matching check; Nim vs computer), 27 drill generators,
+  15 IrMO problems 2014–2026 (10 answer-checked by computer search, 5 proofs), toolkit + sequences to recognise.
 
 ## Run log
 
@@ -37,3 +40,4 @@
 | 2026-11-20 | Barycentric coordinates + Olympiad (asked for by the user) | 16% → 20% (5-hour window 43% → 70%) |
 | 2026-11-28 | Olympiad Training Camp (asked for by the user) | not checked |
 | 2026-11-28 | Number theory deep-dive (asked for by the user) | not checked |
+| 2026-11-28 | Combinatorics deep-dive + canvas-height fix on all three Olympiad pages (asked for by the user) | not checked |

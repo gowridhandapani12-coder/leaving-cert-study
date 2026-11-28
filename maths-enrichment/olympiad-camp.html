@@ -540,6 +540,7 @@ input:focus{outline:none;border-color:var(--terra)}
       <ol>
         <li class="here"><span class="mono">★</span><span>Olympiad Training Camp</span></li>
         <li class="link"><a href="olympiad-number-theory.html"><span class="mono">NT</span><span>Number theory deep-dive</span></a></li>
+        <li class="link"><a href="olympiad-combinatorics.html"><span class="mono">CO</span><span>Combinatorics deep-dive</span></a></li>
         <li class="link"><a href="olympiad.html"><span class="mono">2</span><span>The Maths Olympiad (full page)</span></a></li>
         <li class="link"><a href="olympiad-quick-review.html"><span class="mono">QR</span><span>Olympiad quick review</span></a></li>
         <li class="link"><a href="barycentric-coordinates.html"><span class="mono">1</span><span>Barycentric coordinates</span></a></li>
@@ -754,7 +755,7 @@ const pad2=n=>String(n).padStart(2,"0");
 const dkey=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function num(v){ v=String(v).trim().toLowerCase().replace(/[, ]/g,""); if(v==="yes"||v==="y")return "yes"; if(v==="no"||v==="n")return "no"; const x=Number(v); return v===""||isNaN(x)?null:x; }
-function fitCanvas(cv){ const dpr=window.devicePixelRatio||1; const w=cv.clientWidth||600; const h=+cv.getAttribute("height"); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px"; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h}; }
+function fitCanvas(cv){ const dpr=window.devicePixelRatio||1; const w=cv.clientWidth||600; const h=+(cv.dataset.h||(cv.dataset.h=cv.getAttribute("height"))); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px"; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h}; }
 
 /* ---------- game state ---------- */
 const S = Object.assign({xp:0,days:{},plan:{},solved:{},labs:{},forge:{},drill:{ok:0,n:0},shoot:0,badges:{},log:[]}, store.get("meoc-state",{}));
@@ -826,7 +827,7 @@ function buildPlan(){ const base=new Date(2026,10,30); const DN=["Mon","Tue","We
   WEEKS.forEach((w,wi)=>{ let list;
     if(wi===0) list=w.days.map((txt,i)=>({d:new Date(2026,10,28+i),txt}));
     else { const st=new Date(base); st.setDate(base.getDate()+(wi-1)*7);
-      const std=[`Learn: read the ${w.a} cards on the Learn tab${w.a==="Number theory"?" and topics 1–4 of the Number theory page":""}, then play ${w.lab}. (30 min)`,
+      const std=[`Learn: read the ${w.a} cards on the Learn tab${w.a==="Number theory"?" and topics 1–4 of the Number theory page":w.a==="Combinatorics"?" and the matching cards on the Combinatorics page":""}, then play ${w.lab}. (30 min)`,
         `Drills: 10 ${w.a} drill questions. Then start ${w.pp?w.pp.split(" and ")[0]:"a Match day problem"}. (45 min)`,
         `Deep set: 45 minutes on one problem with no hints. Write down everything you tried, even what failed.`,
         `Speed: two penalty shoot-outs, then crack one formula in the Formula forge. (30 min)`,
@@ -1024,7 +1025,7 @@ function drawGoal(){ const cv=$("cvGoal"); const {ctx,w,h}=fitCanvas(cv); const 
 ["goalW","goalD"].forEach(id=>$(id).addEventListener("input",drawGoal));
 let goalDrag=false; const gcv=$("cvGoal");
 gcv.addEventListener("pointerdown",e=>{goalDrag=true;goalMove(e);}); addEventListener("pointerup",()=>goalDrag=false); gcv.addEventListener("pointermove",e=>{ if(goalDrag) goalMove(e); });
-function goalMove(e){ const r=gcv.getBoundingClientRect(); const W=+$("goalW").value; const sc=Math.min((r.width-30)/(2*(W+6)),(+gcv.getAttribute("height")-40)/42); const D=Math.max(.5,Math.min(40,(e.clientY-r.top-24)/sc)); $("goalD").value=D.toFixed(1); drawGoal(); }
+function goalMove(e){ const r=gcv.getBoundingClientRect(); const W=+$("goalW").value; const sc=Math.min((r.width-30)/(2*(W+6)),(gcv.clientHeight-40)/42); const D=Math.max(.5,Math.min(40,(e.clientY-r.top-24)/sc)); $("goalD").value=D.toFixed(1); drawGoal(); }
 
 /* ---------- Lab 4: multinomial pyramid ---------- */
 let pyrYaw=0.6, pyrPitch=0.35, pyrPts=[], pyrSel=null, pyrDrag=null;

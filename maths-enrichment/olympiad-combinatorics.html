@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Olympiad Combinatorics</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+/* ---------- Training camp extras ---------- */
+.hud{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.hud .lvl{font-family:var(--f-display);font-size:1.05rem}
+.xpbar{height:10px;border-radius:999px;background:var(--grid);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--terra),var(--apricot));border-radius:999px;transition:width .5s}
+.hud small{color:var(--muted);font-size:.78rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.count div{background:var(--surface-2);border-radius:14px;padding:10px 14px;min-width:78px;text-align:center}
+.count b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1}
+.count span{font-size:.75rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:.9rem}
+.bar .tr{height:16px;border-radius:999px;background:var(--grid);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:999px}
+.bar .v{font-family:var(--f-mono);font-size:.85rem;text-align:right}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.week{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.week summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.week summary::-webkit-details-marker{display:none}
+.week summary .wk{font-family:var(--f-mono);font-size:.75rem;background:var(--sage);color:#3b2b21;border-radius:999px;padding:3px 10px;font-weight:700}
+.week.now{border-color:var(--terra);box-shadow:0 0 0 2px color-mix(in srgb,var(--terra) 25%,transparent)}
+.week summary h3{flex:1;min-width:180px}
+.week .wprog{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.days{display:grid;gap:4px;padding:0 12px 14px}
+.day{display:grid;grid-template-columns:auto 92px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;font-size:.92rem}
+.day:hover{background:var(--surface-2)}
+.day.today{background:color-mix(in srgb,var(--apricot) 30%,transparent)}
+.day.done .txt{color:var(--muted);text-decoration:line-through}
+.day input{width:20px;height:20px;accent-color:var(--terra);margin-top:2px}
+.day .dt{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding-top:3px}
+.day.match{background:color-mix(in srgb,var(--terra) 18%,transparent);font-weight:800}
+.pitch{display:grid;gap:14px}
+.pcard{padding:16px;display:grid;gap:8px;align-content:start}
+.pcard .an{font-size:.9rem;background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.pcard ul{margin:0;padding-left:18px;font-size:.9rem;display:grid;gap:3px}
+.pcard .mis{font-size:.85rem;color:var(--bad)}
+.pcard .ex{font-size:.86rem;border-left:3px solid var(--sage);padding-left:10px;color:var(--muted)}
+.labhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.labgrid .ctl{padding:16px;display:grid;gap:12px;align-content:start;border-left:1px solid var(--line)}
+.ctl label{font-size:.85rem;font-weight:700;display:grid;gap:4px}
+.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ro div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.ro b{display:block;font-family:var(--f-mono);font-size:1.05rem}
+.ro span{font-size:.74rem;color:var(--muted)}
+.try{font-size:.86rem;background:color-mix(in srgb,var(--sage) 45%,transparent);border-radius:12px;padding:10px 12px}
+.try b{display:block;margin-bottom:2px}
+.chal{display:grid;gap:6px;font-size:.88rem}
+.chal .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chal input,.ans input,.forge input{font:inherit;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;width:110px}
+.forge input.wide{width:100%;font-family:var(--f-mono)}
+.tick{color:var(--good);font-weight:800}
+.qbox{padding:20px;display:grid;gap:12px}
+.qbox .q{font-family:var(--f-display);font-size:1.15rem;line-height:1.4}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fb{font-size:.92rem;border-radius:12px;padding:10px 12px;background:var(--surface-2);white-space:pre-line}
+.fb.ok{border-left:4px solid var(--good)} .fb.no{border-left:4px solid var(--bad)}
+.net{display:flex;gap:8px;font-size:1.6rem}
+.net span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-size:1.2rem}
+.prob{padding:16px;display:grid;gap:8px}
+.prob .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.prob .st{font-size:.98rem}
+.prob details summary{cursor:pointer;font-weight:700;color:var(--terra-ink);font-size:.9rem}
+.prob details p{font-size:.9rem;margin-top:6px}
+.prob.solved{border-color:var(--good)}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.timer{font-family:var(--f-mono);font-size:1.6rem;font-weight:700}
+.badge{padding:14px;display:grid;gap:6px;justify-items:center;text-align:center}
+.badge svg.fl{width:84px;height:56px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.badge.locked svg.fl{filter:grayscale(1);opacity:.35}
+.badge b{font-family:var(--f-display)}
+.badge span{font-size:.8rem;color:var(--muted)}
+.ladder{display:grid;gap:6px}
+.ladder div{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ladder div.got{background:color-mix(in srgb,var(--sage) 60%,transparent);font-weight:800}
+.ladder div.cur{outline:2px solid var(--terra)}
+.log{font-size:.85rem;display:grid;gap:4px;max-height:260px;overflow:auto}
+.log div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:60;transition:transform .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.ftable{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:.85rem}
+.ftable td,.ftable th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.ftable td.ok{background:color-mix(in srgb,var(--good) 25%,transparent)} .ftable td.no{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+@media (max-width:1080px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.labgrid{grid-template-columns:minmax(0,1fr)}.labgrid .ctl{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:680px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:96px minmax(0,1fr) 44px}.day{grid-template-columns:auto minmax(0,1fr)}.day .dt{grid-column:2}.day .txt{grid-column:2}}
+</style>
+<style>
+.tcard{padding:18px;display:grid;gap:10px;align-content:start}
+.tcard details summary{cursor:pointer;font-weight:800;color:var(--terra-ink);font-size:.9rem}
+.tcard details div{font-size:.9rem;margin-top:6px;display:grid;gap:6px}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tk .panel{padding:14px;display:grid;gap:6px;align-content:start}
+.tk .formula{font-size:.88rem;display:block}
+.mt{border-collapse:collapse;font-family:var(--f-mono);font-size:.82rem}
+.mt td,.mt th{border:1px solid var(--line);padding:3px 7px;text-align:center}
+.mt th{background:var(--surface-2)}
+.hero2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.road{display:grid;gap:6px;counter-reset:r}
+.road button{justify-content:flex-start;text-align:left;border-radius:14px;display:flex;gap:10px;align-items:center;padding:10px 14px}
+.road button .mono{background:var(--sage);color:#3b2b21;border-radius:999px;padding:1px 9px;font-size:.75rem}
+@media (max-width:980px){.hero2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.6"/><circle cx="8" cy="11" r="1.6"/><circle cx="16" cy="11" r="1.6"/><circle cx="4" cy="17" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="20" cy="17" r="1.6"/></svg></div>
+        <div style="min-width:0"><b>Olympiad Combinatorics</b><span>Maths Enrichment · counting, pigeonhole, invariants, graphs, games</span></div>
+      </div>
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html" class="on" aria-current="page">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#drills" data-v="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Drills</a>
+      <a href="#problems" data-v="problems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>IrMO problems</a>
+      <a href="#toolkit" data-v="toolkit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Toolkit</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <aside class="side" id="side" aria-label="Page navigation">
+    <div class="hud" id="hud"></div>
+    <div><h4>This page</h4><div class="topiclist" id="sideViews"></div></div>
+    <div class="course"><h4>Maths Enrichment</h4>
+      <ol>
+        <li class="link"><a href="olympiad-camp.html"><span class="mono">★</span><span>Olympiad Training Camp</span></a></li>
+        <li class="link"><a href="olympiad-number-theory.html"><span class="mono">NT</span><span>Number theory</span></a></li>
+        <li class="here"><span class="mono">CO</span><span>Combinatorics</span></li>
+        <li><span class="mono">AL</span><span>Algebra &amp; inequalities <span class="soon">coming soon</span></span></li>
+        <li><span class="mono">GE</span><span>Geometry <span class="soon">coming soon</span></span></li>
+        <li class="link"><a href="olympiad.html"><span class="mono">2</span><span>The Maths Olympiad</span></a></li>
+        <li class="link"><a href="olympiad-quick-review.html"><span class="mono">QR</span><span>Olympiad quick review</span></a></li>
+        <li class="link"><a href="barycentric-coordinates.html"><span class="mono">1</span><span>Barycentric coordinates</span></a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <main id="main" style="min-width:0">
+  <section class="view" id="v-overview">
+    <div class="hero2">
+      <div>
+        <p class="eyebrow">Combinatorics · 18 of 70 recent IrMO problems</p>
+        <h1 style="margin-top:10px">Count it, colour it, <em>win it</em>.</h1>
+        <p class="lede" style="margin-top:12px;color:var(--muted);font-size:1.08rem">Combinatorics is the area that looks most like sport: tournaments, schedules, scoreboards, games between two players. It needs the fewest formulas and the most ideas. Small cases, a clever bijection, the right boxes for pigeonhole, an invariant nobody else spotted. This page trains nine of those ideas with five labs, drills and 15 real IrMO problems.</p>
+        <p style="margin-top:12px;font-size:.92rem">XP earned here counts towards your <a href="olympiad-camp.html">Training Camp</a> ladder. For the multinomial pyramid, see Lab 4 in the camp.</p>
+        <div class="cta"><button class="primary" onclick="location.hash='learn'">Start learning</button><button onclick="location.hash='labs'">Play the labs</button><button onclick="location.hash='problems'">IrMO problems</button></div>
+      </div>
+      <div class="panel pad" style="display:grid;gap:10px">
+        <p class="eyebrow">The IrMO loves sport</p>
+        <ul class="facts">
+          <li>⚽ <b>2017 #7:</b> five teams, a soccer round robin, totals are five consecutive numbers. Fewest goals?</li>
+          <li>🏀 <b>2023 #10:</b> a basketball shoot-out where Caitlin is never behind. Count the scoreboards.</li>
+          <li>🏑 <b>2019 #2:</b> Jenny's 7-day sports camp: hockey, tennis or camogie, all three in every 4 days.</li>
+          <li>🏆 <b>2022 #10:</b> a tournament where every group of 2r + 1 players meets exactly once.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel pad" style="display:grid;gap:12px">
+      <div class="head"><h2>The nine ideas</h2><p>In roughly the order to learn them. Tap one to open its card.</p></div>
+      <div class="road" id="road"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-learn" hidden>
+    <div class="head"><h2>Learn</h2><p>A picture to make it click, three key ideas, why it's true, an example and the mistake that costs marks.</p></div>
+    <div class="filt" id="learnTabs"></div>
+    <div id="learnBody" class="grid2"></div>
+  </section>
+
+  <section class="view" id="v-labs" hidden>
+    <div class="head"><h2>Labs</h2><p>Play first, then explain what you saw. Challenges are worth +20 XP each.</p></div>
+
+    <div class="panel" id="lab-ph">
+      <div class="pad labhead"><h3>🗺️ Lab 1 · Pigeonhole with the US states</h3><span class="pill">pigeonhole</span></div>
+      <div class="labgrid">
+        <canvas id="cvPh" height="380"></canvas>
+        <div class="ctl">
+          <label>Data <select id="phMode"><option value="us">The 50 US states by first letter (real)</option><option value="rand">N random pigeons in k boxes</option></select></label>
+          <label>Pigeons N = <span class="mono" id="phNv"></span><input type="range" id="phN" min="5" max="100" value="50"></label>
+          <label>Boxes k = <span class="mono" id="phKv"></span><input type="range" id="phK" min="2" max="26" value="26"></label>
+          <button id="phShuffle">Drop them again</button>
+          <div class="ro"><div><b id="phG"></b><span>guaranteed: some box has at least ⌈N/k⌉</span></div><div><b id="phM"></b><span>fullest box this time</span></div></div>
+          <div class="try"><b>Try this</b>The 50 states use only 19 different first letters, so pigeonhole guarantees ⌈50/19⌉ = 3 sharing a letter. The real record is 8 (M and N). In random mode, drop again and again: the fullest box is never below ⌈N/k⌉.</div>
+          <div class="chal" id="chal-ph"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-gr">
+      <div class="pad labhead"><h3>🥏 Lab 2 · Passing network (graphs, handshake lemma, Euler trails)</h3><span class="pill">graphs</span></div>
+      <div class="labgrid">
+        <canvas id="cvGr" height="420"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">Players are dots and passing lanes are lines. Tap one dot, then another, to add or remove a lane.</p>
+          <label>Start from <select id="grPre"><option value="k">Königsberg's seven bridges (1736)</option><option value="star">A frisbee line of 7</option><option value="empty">Empty pitch (7 players)</option></select></label>
+          <label>Tapping two players will <select id="grMode"><option value="add">add a lane</option><option value="rem">remove a lane</option></select></label>
+          <div class="ro"><div><b id="grE"></b><span>lanes (edges)</span></div><div><b id="grS"></b><span>sum of degrees</span></div><div><b id="grO"></b><span>players with odd degree</span></div><div><b id="grT"></b><span>trail using every lane once?</span></div></div>
+          <div class="try"><b>The ideas</b>Each lane has two ends, so the sum of degrees is always 2 × lanes, which is even. So the number of odd-degree players is always even (handshake lemma). A trail using every lane exactly once exists in a connected network exactly when 0 or 2 players have odd degree (Euler). Königsberg has 4: impossible.</div>
+          <div class="chal" id="chal-gr"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-lp">
+      <div class="pad labhead"><h3>⚽ Lab 3 · Score paths (lattice paths, ballot, Catalan)</h3><span class="pill">bijections</span></div>
+      <div class="labgrid">
+        <canvas id="cvLp" height="420"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">A match that ends a–b is a path of a steps right (our goals) and b steps up (theirs). Each square shows how many goal orders reach that score. Tap a square to block it ("that score never happened").</p>
+          <label>Final score: us <span class="mono" id="lpAv"></span> – them <span class="mono" id="lpBv"></span><input type="range" id="lpA" min="1" max="10" value="5"><input type="range" id="lpB" min="1" max="10" value="5"></label>
+          <label><input type="checkbox" id="lpBal"> We were never behind (ballot rule)</label>
+          <button id="lpClear">Clear blocks</button>
+          <div class="ro"><div><b id="lpN"></b><span>goal orders to the final score</span></div><div><b id="lpF"></b><span>formula</span></div></div>
+          <div class="try"><b>Try this</b>Each number is the sum of the one to its left and the one below: Pascal's triangle on its side, and C(a + b, a) at the top right. Tick "never behind" with 5–5: you get the Catalan number 42. With 6–6 it is 132.</div>
+          <div class="chal" id="chal-lp"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-dm">
+      <div class="pad labhead"><h3>♟️ Lab 4 · Mutilated chessboard (colouring invariants)</h3><span class="pill">invariants</span></div>
+      <div class="labgrid">
+        <canvas id="cvDm" height="420"></canvas>
+        <div class="ctl">
+          <label>Board size: <span class="mono" id="dmNv"></span><input type="range" id="dmN" min="2" max="8" value="8"></label>
+          <p style="font-size:.9rem">Tap squares to remove them. Can dominoes (2 × 1) still cover what is left exactly?</p>
+          <button id="dmCorner">Remove two opposite corners</button> <button id="dmReset">Reset</button>
+          <div class="ro"><div><b id="dmB"></b><span>dark squares left</span></div><div><b id="dmW"></b><span>light squares left</span></div><div><b id="dmT"></b><span>tileable?</span></div></div>
+          <div class="try"><b>The invariant</b>Every domino covers one dark and one light square, whatever you do. So equal numbers of each is <i>necessary</i>. Opposite corners are the same colour: 30 against 32, impossible. (Gomory's theorem: remove one dark and one light square from an 8 × 8 board and it is always possible.)</div>
+          <div class="chal" id="chal-dm"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="lab-nim">
+      <div class="pad labhead"><h3>🧠 Lab 5 · Nim vs the computer (games)</h3><span class="pill">winning positions</span></div>
+      <div class="labgrid">
+        <canvas id="cvNim" height="300"></canvas>
+        <div class="ctl">
+          <p style="font-size:.9rem">Three piles of cones. On your turn take any number of cones from one pile. Whoever takes the last cone wins. You go first. Tap a cone to take it and every cone above it in that pile.</p>
+          <button id="nimNew" class="primary">New game</button>
+          <label><input type="checkbox" id="nimBin"> Show the piles in binary (the secret)</label>
+          <div class="fb" id="nimMsg">Your move.</div>
+          <div class="try"><b>The theory</b>Write the pile sizes in binary and add each column without carrying (XOR). If the result is 0 the player to move loses against perfect play; otherwise there is always a move to make it 0. That is the whole game (Bouton, 1901).</div>
+          <div class="chal" id="chal-nim"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-drills" hidden>
+    <div class="head"><h2>Drills</h2><p>Whole-number answers, +10 XP each, worked answer every time. Five in a row: +25 bonus.</p></div>
+    <div class="filt" id="drillTopic"></div>
+    <div class="grid2"><div class="panel qbox" id="drillBox"></div><div class="panel qbox" id="streakBox"></div></div>
+  </section>
+
+  <section class="view" id="v-problems" hidden>
+    <div class="head"><h2>IrMO combinatorics problems</h2><p>Real IrMO problems from 2014–2026, summarised in our own words (full wording: <a href="https://maths.ucd.ie/~dukes/Irish_Maths_Olympiad_Compendium.pdf" target="_blank" rel="noopener">Mark Dukes' compendium</a>). Hints are ours; answers checked by computer search. Answer problems +40 XP, proofs +60 XP. Progress is shared with the Training Camp.</p></div>
+    <div class="filt" id="prFilt"></div>
+    <div id="prList" class="grid2"></div>
+  </section>
+
+  <section class="view" id="v-toolkit" hidden>
+    <div class="head"><h2>Toolkit</h2><p>The formulas and the first moves, on one screen.</p></div>
+    <div class="tk" id="tkCards"></div>
+    <div class="panel pad" style="display:grid;gap:10px;overflow-x:auto"><h3>Numbers worth recognising</h3><div id="seqTable"></div>
+      <p style="font-size:.85rem;color:var(--muted)">If your small cases give one of these rows, you probably know the formula already. Then find the bijection or recursion that proves it.</p></div>
+  </section>
+  </main>
+</div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+const root = document.documentElement;
+const C = {};
+function readColors(){ const cs=getComputedStyle(root); ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--good","--bad","--warn","--ray2","--img"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim()); C.fb=cs.getPropertyValue("--f-body").trim(); C.fm=cs.getPropertyValue("--f-mono").trim(); }
+let theme = store.get("me-theme","auto"), font = store.get("me-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("me-theme",theme); applyTheme(); readColors(); redrawLabs(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("me-font",font); applyFont(); readColors(); redrawLabs(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ readColors(); redrawLabs(); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fact=n=>{let r=1;for(let i=2;i<=n;i++)r*=i;return r;};
+const Cb=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);};
+const Pn=(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r;};
+const der=n=>n===0?1:n===1?0:(n-1)*(der(n-1)+der(n-2));
+const cat=n=>Cb(2*n,n)/(n+1);
+const fib=n=>{let a=1,b=1;for(let i=0;i<n;i++)[a,b]=[b,a+b];return a;};
+const fmt=n=>Number(n).toLocaleString("en-IE");
+const pad2=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function num(v){ v=String(v).trim().toLowerCase().replace(/[, ]/g,""); if(v==="yes"||v==="y")return "yes"; if(v==="no"||v==="n")return "no"; const x=Number(v); return v===""||isNaN(x)?null:x; }
+function fitCanvas(cv){ const dpr=window.devicePixelRatio||1; const w=cv.clientWidth||600; const h=+(cv.dataset.h||(cv.dataset.h=cv.getAttribute("height"))); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px"; const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h}; }
+
+/* ---------- shared XP (meoc-state) ---------- */
+function loadS(){ return Object.assign({xp:0,days:{},plan:{},solved:{},labs:{},forge:{},drill:{ok:0,n:0},shoot:0,badges:{},log:[]}, store.get("meoc-state",{})); }
+let S=loadS();
+const save=()=>store.set("meoc-state",S);
+addEventListener("storage",e=>{ if(e.key==="meoc-state"){ S=loadS(); renderHUD(); } });
+const LEVELS=[[0,"Sunday League"],[150,"Schools Cup"],[400,"League of Ireland"],[800,"Premier League"],[1400,"Champions League"],[2200,"Ireland Squad"],[3200,"IMO Team"]];
+function level(){ let i=0; while(i+1<LEVELS.length && S.xp>=LEVELS[i+1][0]) i++; return i; }
+let toastT; function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); }
+function addXP(n,why){ S=loadS(); const before=level(); S.xp+=n; const k=dkey(new Date()); S.days[k]=(S.days[k]||0)+n; S.log.unshift({t:Date.now(),n,why}); S.log=S.log.slice(0,40); save(); const after=level();
+  toast(after>before?`⬆️ Promoted to ${LEVELS[after][1]}! (+${n} XP)`:`+${n} XP · ${why}`); renderHUD(); }
+function once(bucket,id,n,why){ S=loadS(); if(S[bucket][id]) return false; S[bucket][id]=true; save(); addXP(n,why); return true; }
+function streak(){ let d=new Date(); if(!S.days[dkey(d)]) d.setDate(d.getDate()-1); let s=0; while(S.days[dkey(d)]){ s++; d.setDate(d.getDate()-1); } return s; }
+function renderHUD(){ const i=level(), lo=LEVELS[i][0], hi=LEVELS[i+1]?LEVELS[i+1][0]:lo; const pct=hi>lo?Math.min(100,(S.xp-lo)/(hi-lo)*100):100;
+  $("hud").innerHTML=`<div class="eyebrow">Ram · level ${i+1}</div><div class="lvl">${LEVELS[i][1]}</div><div class="xpbar"><i style="width:${pct}%"></i></div><small>${fmt(S.xp)} XP${LEVELS[i+1]?` · ${fmt(hi-S.xp)} to ${LEVELS[i+1][1]}`:""} · 🔥 ${streak()}-day streak · <a href="olympiad-camp.html#trophies">trophies</a></small>`; }
+
+/* ---------- learn ---------- */
+const TOP=[
+ {id:"cnt",n:"Counting: multiply, add, divide",an:"⚽ A starting XI from 16 players, then a captain from the XI: 16 choose 11, times 11. Choices made one after another multiply; separate cases add.",ideas:["Product rule: k independent choices with n₁, n₂, … options give n₁n₂… outcomes.","Order matters: n!/(n − k)!. Order doesn't: C(n, k) = n!/(k!(n − k)!).","Overcounted each thing exactly m times? Divide by m (round tables: divide by n for rotations)."],why:"Choose an ordered list of k from n: n(n − 1)…(n − k + 1) ways. Each unordered set of k appears as k! different lists, so divide by k!.",ex:"Seating 6 people round a table (rotations the same): 6!/6 = 120.",mis:"Mixing 'order matters' and 'order doesn't' in the same count.",go:"Drills: counting"},
+ {id:"bin",n:"Binomials and Pascal",an:"🔺 Pascal's triangle is the 2D slice of the multinomial pyramid. Each number = how many goal orders reach that score (Lab 3).",ideas:["C(n, k) = C(n − 1, k − 1) + C(n − 1, k): is player n picked or not?","Σₖ C(n, k) = 2ⁿ (every subset), hockey stick: C(k, k) + … + C(n, k) = C(n + 1, k + 1).","Vandermonde: Σ C(m, i)C(n, k − i) = C(m + n, k): pick k from two squads together."],why:"Double counting: count the same set two ways. For Pascal's rule, split the k-subsets of {1, …, n} by whether they contain n.",ex:"C(6, 3) = 20 orders for a 3–3 draw. Rows of the triangle add to 1, 2, 4, 8, 16, …",mis:"Off-by-one: the top of the triangle is row 0, and C(n, 0) = 1.",go:"Lab 3 · Score paths"},
+ {id:"sb",n:"Stars and bars",an:"🥅 Share 7 goals among 3 strikers: 7 stars (goals) and 2 bars (dividers). Every arrangement of 9 symbols is one sharing.",ideas:["Non-negative solutions of x₁ + … + x_k = n: C(n + k − 1, k − 1).","Each xᵢ ≥ 1? Give everyone one first: C(n − 1, k − 1).","Upper limits (xᵢ ≤ 5)? Combine with inclusion–exclusion."],why:"A row of n stars and k − 1 bars: the stars before the first bar are x₁, between bars 1 and 2 are x₂, and so on. Choosing the bar positions is choosing k − 1 places from n + k − 1.",ex:"Number of terms in (a + b + c)⁶ = solutions of i + j + k = 6 = C(8, 2) = 28: layer 6 of the pyramid.",mis:"Using stars and bars when the objects are different (then each object picks a box: kⁿ).",go:"Drills: stars and bars"},
+ {id:"ie",n:"Inclusion–exclusion",an:"🎁 Secret Santa for a squad of 5: how many draws give nobody their own name? Count all, subtract the bad ones, add back the over-subtracted…",ideas:["|A ∪ B| = |A| + |B| − |A ∩ B|; with three sets add back |A ∩ B ∩ C|.","Derangements (nobody gets their own): Dₙ = n!(1 − 1/1! + 1/2! − … ± 1/n!); D₅ = 44.","Complement first: 'at least one' is usually total minus 'none'."],why:"An element in exactly m of the sets is counted C(m, 1) − C(m, 2) + C(m, 3) − … = 1 − (1 − 1)^m = 1 time, for m ≥ 1.",ex:"Numbers 1–100 divisible by 2 or 3: 50 + 33 − 16 = 67.",mis:"Forgetting to add back the triple overlaps.",go:"Drills: inclusion–exclusion"},
+ {id:"ph",n:"Pigeonhole",an:"🗺️ 50 states, but only 19 first letters are used: at least 3 states share a letter (Lab 1).",ideas:["N objects in k boxes ⇒ some box has at least ⌈N/k⌉.","The art is choosing the boxes: remainders, pairs adding to a fixed total, parity patterns, small squares of a region.","Averaging is the same idea: some value is at least the average."],why:"If every box had at most ⌈N/k⌉ − 1, the total would be at most k(⌈N/k⌉ − 1) < N.",ex:"Choose 6 numbers from 1–10: two of them add to 11. Boxes: {1,10}, {2,9}, {3,8}, {4,7}, {5,6}.",mis:"Saying 'at least two' when the question needs a stronger count.",go:"Lab 1 · Pigeonhole"},
+ {id:"inv",n:"Invariants and colouring",an:"🥏 In ultimate the number on the field is always 7 a side, whatever happens. Find the quantity that a move can't change.",ideas:["Invariant: a sum, a parity, a total mod 3, a colour count. Different start and target values ⇒ impossible.","Monovariant: something that always goes up (or down) and is bounded ⇒ the process stops.","Colour the board (chessboard, or stripes mod 3) so that every piece covers a fixed colour pattern."],why:"If every move keeps I the same, then I(end) = I(start). So a target with a different I can never be reached.",ex:"Remove two opposite corners of a chessboard: 30 squares of one colour, 32 of the other, but each domino covers one of each. No tiling (Lab 4).",mis:"Showing one attempt fails is not a proof of impossibility. You need an invariant.",go:"Lab 4 · Mutilated chessboard"},
+ {id:"gr",n:"Graphs",an:"🌍 Countries are dots, shared borders are lines. Frisbee passing lanes, flight routes, handshakes: all graphs.",ideas:["Handshake lemma: Σ degrees = 2 × edges, so the number of odd-degree vertices is even.","Euler: a connected graph has a trail using every edge once ⇔ 0 or 2 odd vertices.","A tree with n vertices has n − 1 edges. Any 6 people contain 3 mutual friends or 3 mutual strangers (R(3,3) = 6)."],why:"R(3,3): person A has 5 others, so (pigeonhole) at least 3 are friends of A or 3 are strangers. Say friends B, C, D. If any two of B, C, D are friends, that's a triangle with A; if none are, B, C, D are 3 strangers.",ex:"A round robin of n teams is the complete graph Kₙ with C(n, 2) edges.",mis:"Forgetting the graph must be connected for Euler's condition.",go:"Lab 2 · Passing network"},
+ {id:"gm",n:"Games",an:"🧠 A game position is winning (N) if you can move to a losing one, and losing (P) if every move goes to a winning one. Work backwards from the end.",ideas:["Label small positions P/N, find the pattern, then prove it by induction.","Symmetry strategy: copy your opponent's move (mirror).","Nim: the player to move loses exactly when the XOR of the piles is 0 (Lab 5)."],why:"From a P-position every move gives an N-position, and from an N-position there is a move to a P-position. So whoever faces P keeps facing P, and eventually can't move.",ex:"Take 1, 2 or 3 stones; last stone wins. P-positions are multiples of 4. From 2026 stones, take 2.",mis:"Describing a strategy that works against one opponent move but not every move.",go:"Lab 5 · Nim"},
+ {id:"rec",n:"Recursion and bijections",an:"🏃 To count paths up a staircase taking 1 or 2 steps: the last step was a 1 or a 2, so f(n) = f(n − 1) + f(n − 2). Fibonacci.",ideas:["Condition on the first or last move to get a recursion; solve it or spot the sequence.","Bijection: match the objects with something you can count. Two sets the same size ⇔ a perfect pairing.","Catalan numbers 1, 1, 2, 5, 14, 42 count 'never behind' scoreboards, bracketings and triangulations."],why:"Ballot problem: of the C(2n, n) score orders ending n–n, the ones where we go behind once are in bijection with all paths ending (n − 1)–(n + 1) (reflect after the first time behind). So 'never behind' = C(2n, n) − C(2n, n + 1) = C(2n, n)/(n + 1).",ex:"Tilings of a 2 × n strip with dominoes: 1, 2, 3, 5, 8, … Fibonacci.",mis:"Spotting a pattern from 4 cases and not proving it (see the circle-regions trap in the camp's Formula forge).",go:"Lab 3 · Score paths"},
+];
+let learnSel="cnt";
+function renderLearn(){ $("learnTabs").innerHTML=TOP.map((t,i)=>`<button aria-pressed="${t.id===learnSel}" data-t="${t.id}">${i+1}. ${t.n}</button>`).join("");
+  $("learnTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{learnSel=b.dataset.t;renderLearn();});
+  const t=TOP.find(x=>x.id===learnSel), i=TOP.indexOf(t);
+  $("learnBody").innerHTML=`<div class="panel tcard"><h3>${esc(t.n)}</h3><div style="font-size:.95rem;background:var(--surface-2);border-radius:12px;padding:10px 12px">${esc(t.an)}</div><ul style="margin:0;padding-left:18px;display:grid;gap:4px">${t.ideas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><details><summary>Why it's true</summary><div><p>${esc(t.why)}</p></div></details><div style="color:var(--bad);font-size:.88rem">⚠️ ${esc(t.mis)}</div></div>
+   <div class="panel tcard"><b>Example</b><p style="font-size:.95rem">${esc(t.ex)}</p><b>Now train it</b><p style="font-size:.9rem">${esc(t.go)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="drillTopic='${t.id}';location.hash='drills'">10 drills on this</button><button onclick="location.hash='labs'">Labs</button></div>
+   ${i<TOP.length-1?`<button class="ghost" style="justify-self:start" onclick="learnSel='${TOP[i+1].id}';renderLearn();scrollTo(0,0)">Next: ${esc(TOP[i+1].n)} →</button>`:""}</div>`; }
+function renderRoad(){ $("road").innerHTML=TOP.map((t,i)=>`<button data-t="${t.id}"><span class="mono">${i+1}</span>${esc(t.n)}</button>`).join(""); $("road").querySelectorAll("button").forEach(b=>b.onclick=()=>{learnSel=b.dataset.t;location.hash="learn";}); }
+
+/* ---------- drills ---------- */
+const GEN={
+ cnt:[()=>{ const n=ri(12,18), k=11; return {q:`A squad has ${n} players. How many ways to pick a starting XI and then a captain from those 11?`,a:Cb(n,k)*11,sol:`C(${n}, 11) × 11 = ${fmt(Cb(n,k))} × 11 = ${fmt(Cb(n,k)*11)}.`}; },
+      ()=>{ const n=ri(4,8); return {q:`How many ways can ${n} friends sit round a circular table (rotations count as the same)?`,a:fact(n-1),sol:`${n}! orders, each rotation counted ${n} times: ${n}!/${n} = (${n} − 1)! = ${fmt(fact(n-1))}.`}; },
+      ()=>{ const n=ri(5,10), k=ri(2,4); return {q:`${n} teams. How many ways can the gold, silver and bronze${k===4?" and 4th place":k===2?" (just gold and silver)":""} places be filled?`,a:Pn(n,k),sol:`Order matters: ${[...Array(k)].map((_,i)=>n-i).join(" × ")} = ${fmt(Pn(n,k))}.`}; },
+      ()=>{ const w=pick(["NATO","IRELAND","OHIO","TEXAS","UTAH","KANSAS","ALASKA","HAWAII"]); const cnts={}; for(const c of w) cnts[c]=(cnts[c]||0)+1; const v=fact(w.length)/Object.values(cnts).reduce((p,x)=>p*fact(x),1); return {q:`How many different arrangements of the letters of ${w} are there?`,a:v,sol:`${w.length}! divided by the factorials of the repeats (${Object.entries(cnts).filter(([,x])=>x>1).map(([c,x])=>`${c}×${x}`).join(", ")||"none"}): ${fmt(v)}. A multinomial coefficient!`}; }],
+ bin:[()=>{ const a=ri(1,6), b=ri(1,6); return {q:`A match ended ${a}–${b}. In how many different orders could the ${a+b} goals have been scored?`,a:Cb(a+b,a),sol:`Choose which ${a} of the ${a+b} goals were ours: C(${a+b}, ${a}) = ${Cb(a+b,a)}.`}; },
+      ()=>{ const n=ri(4,12); return {q:`How many subsets (including the empty set) does a set of ${n} countries have?`,a:2**n,sol:`Each country is in or out: 2^${n} = ${fmt(2**n)}.`}; },
+      ()=>{ const k=ri(1,3), n=ri(k+3,12); let s=0; for(let i=k;i<=n;i++) s+=Cb(i,k); return {q:`Compute C(${k},${k}) + C(${k+1},${k}) + … + C(${n},${k}).`,a:s,sol:`Hockey stick: the sum is C(${n+1}, ${k+1}) = ${s}.`}; },
+      ()=>{ const n=ri(3,8), k=ri(1,n-1); return {q:`What is the coefficient of x^${k} in (2 + x)^${n}?`,a:Cb(n,k)*2**(n-k),sol:`Binomial theorem: C(${n}, ${k}) · 2^${n-k} = ${Cb(n,k)} × ${2**(n-k)} = ${Cb(n,k)*2**(n-k)}.`}; }],
+ sb:[()=>{ const g=ri(3,9), k=ri(2,4); return {q:`${g} goals are shared among ${k} strikers (zero allowed). How many different tallies?`,a:Cb(g+k-1,k-1),sol:`Stars and bars: C(${g}+${k}−1, ${k}−1) = C(${g+k-1}, ${k-1}) = ${Cb(g+k-1,k-1)}.`}; },
+     ()=>{ const g=ri(5,10), k=ri(2,4); return {q:`${g} goals shared among ${k} strikers, and every striker scored at least once. How many tallies?`,a:Cb(g-1,k-1),sol:`Give each striker one goal first, then share the other ${g-k}: C(${g-1}, ${k-1}) = ${Cb(g-1,k-1)}.`}; },
+     ()=>{ const n=ri(2,9), d=pick([3,4]); return {q:`How many different terms are in the expansion of (${["a","b","c","d"].slice(0,d).join(" + ")})^${n}?`,a:Cb(n+d-1,d-1),sol:`Terms ↔ exponent lists adding to ${n}: C(${n+d-1}, ${d-1}) = ${Cb(n+d-1,d-1)}. (The size of layer ${n} of the ${d}D pyramid.)`}; }],
+ ie:[()=>{ const N=ri(50,300), a=pick([2,3,5]), b=pick([3,5,7].filter(x=>x!==a)); const v=Math.floor(N/a)+Math.floor(N/b)-Math.floor(N/(a*b)); return {q:`How many of 1, 2, …, ${N} are divisible by ${a} or by ${b}?`,a:v,sol:`⌊${N}/${a}⌋ + ⌊${N}/${b}⌋ − ⌊${N}/${a*b}⌋ = ${Math.floor(N/a)} + ${Math.floor(N/b)} − ${Math.floor(N/(a*b))} = ${v}.`}; },
+     ()=>{ const n=ri(3,7); return {q:`🎁 Secret Santa with ${n} friends. In how many draws does nobody get their own name?`,a:der(n),sol:`Derangements: D₁ = 0, D₂ = 1, Dₙ = (n − 1)(Dₙ₋₁ + Dₙ₋₂). D${n} = ${der(n)}.`}; },
+     ()=>{ const n=ri(3,7); return {q:`How many ways to give ${n} different jerseys to 3 players so that every player gets at least one?`,a:3**n-3*2**n+3,sol:`All: 3^${n}. Subtract those missing a given player (3 × 2^${n}), add back those missing two (3 × 1): ${3**n} − ${3*2**n} + 3 = ${3**n-3*2**n+3}.`}; }],
+ ph:[()=>{ const c=ri(3,9), m=ri(2,5); return {q:`Kit bag with shirts in ${c} colours. How many shirts must you pull out to be sure of ${m} the same colour?`,a:c*(m-1)+1,sol:`${m-1} of each colour = ${c*(m-1)} with no ${m} alike. One more: ${c*(m-1)+1}.`}; },
+     ()=>{ const N=pick([30,50,100,150,200]), k=pick([7,12,26]); return {q:`${N} people. What is the largest number you can GUARANTEE share the same ${k===7?"day of the week of birth":k===12?"birth month":"first letter of their surname"}?`,a:Math.ceil(N/k),sol:`⌈${N}/${k}⌉ = ${Math.ceil(N/k)}.`}; },
+     ()=>{ const n=ri(5,12); return {q:`What is the fewest numbers you must choose from 1, 2, …, ${2*n} to be sure two of them add up to ${2*n+1}?`,a:n+1,sol:`Boxes: the ${n} pairs {1, ${2*n}}, {2, ${2*n-1}}, …. You can take one from each pair (${n} numbers) safely; ${n+1} forces a pair.`}; }],
+ inv:[()=>{ const n=ri(5,20); return {q:`1, 2, …, ${n} are on a board. A move replaces two numbers a, b by a + b − 1. What number is left at the end?`,a:n*(n+1)/2-(n-1),sol:`Each move lowers the total by 1. Start ${n*(n+1)/2}, ${n-1} moves: ${n*(n+1)/2-(n-1)}.`}; },
+      ()=>{ const n=ri(4,30); return {q:`1, 2, …, ${n} are on a board. A move replaces a, b by |a − b|. At the end one number is left. Is it odd? (1 = yes, 0 = no)`,a:(n*(n+1)/2)%2,sol:`|a − b| ≡ a + b (mod 2), so the parity of the total never changes. Total ${n*(n+1)/2} is ${(n*(n+1)/2)%2?"odd":"even"}.`}; },
+      ()=>{ const n=pick([4,5,6,7,8]); return {q:`An ${n} × ${n} board with two opposite corners removed. How many more squares of one colour than the other?`,a:2,sol:`Opposite corners of an n × n board are the same colour, so one colour loses 2: difference 2. So no domino tiling.`}; }],
+ gr:[()=>{ const n=ri(4,30); return {q:`A round robin with ${n} teams is the complete graph K${n}. How many edges?`,a:n*(n-1)/2,sol:`C(${n}, 2) = ${n*(n-1)/2}.`}; },
+     ()=>{ const n=ri(5,40); return {q:`A tree (connected, no cycles) has ${n} vertices. How many edges?`,a:n-1,sol:`Always n − 1 = ${n-1}.`}; },
+     ()=>{ const d=[...Array(ri(4,7))].map(()=>ri(1,6)); if(d.reduce((s,x)=>s+x,0)%2) d[0]++; const s=d.reduce((a,x)=>a+x,0); return {q:`Players in a passing network have degrees ${d.join(", ")}. How many passing lanes are there?`,a:s/2,sol:`Sum of degrees = 2 × edges: ${s}/2 = ${s/2}.`}; }],
+ gm:[()=>{ const k=ri(2,6), n=ri(20,2027); const r=n%(k+1); return {q:`${n} stones. Players take 1 to ${k} stones in turn; whoever takes the last stone wins. How many should the first player take to win? (0 if the first player loses)`,a:r,sol:`Losing positions are multiples of ${k+1}. ${n} = ${k+1}·${Math.floor(n/(k+1))} + ${r}, so ${r?`take ${r}`:"you are already in a losing position: 0"}.`}; },
+     ()=>{ const p=[ri(1,15),ri(1,15),ri(1,15)]; const x=p[0]^p[1]^p[2]; return {q:`Nim with piles ${p.join(", ")}. What is the XOR (nim-sum) of the piles?`,a:x,sol:`${p.map(v=>v.toString(2).padStart(4,"0")).join(" ⊕ ")} = ${x.toString(2).padStart(4,"0")} = ${x}. ${x?"Non-zero: the player to move wins.":"Zero: the player to move loses."}`}; }],
+ rec:[()=>{ const n=ri(3,15); return {q:`How many ways to climb ${n} steps taking 1 or 2 steps at a time?`,a:fib(n),sol:`f(n) = f(n − 1) + f(n − 2), f(1) = 1, f(2) = 2: Fibonacci, f(${n}) = ${fib(n)}.`}; },
+      ()=>{ const n=ri(2,8); return {q:`A match ends ${n}–${n} and we were never behind at any moment. How many goal orders are possible?`,a:cat(n),sol:`Catalan number C(${2*n}, ${n})/(${n}+1) = ${Cb(2*n,n)}/${n+1} = ${cat(n)}.`}; },
+      ()=>{ const n=ri(3,12); return {q:`How many binary strings of length ${n} have no two 1s next to each other?`,a:fib(n+1),sol:`Last digit 0: any good string of length n − 1; last digits 01: any good string of length n − 2. Fibonacci again: ${fib(n+1)}.`}; }],
+};
+let drillTopic="mixed", curQ=null, run=0;
+function genQ(t){ const k=t==="mixed"?pick(Object.keys(GEN)):t; const q=pick(GEN[k])(); q.t=k; return q; }
+function renderTopics(){ $("drillTopic").innerHTML=[["mixed","Mixed"],...TOP.map(t=>[t.id,t.n])].map(([id,n])=>`<button aria-pressed="${id===drillTopic}" data-t="${id}">${n}</button>`).join("");
+  $("drillTopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{drillTopic=b.dataset.t;renderTopics();newDrill();}); }
+function newDrill(){ curQ=genQ(drillTopic); const tn=TOP.find(t=>t.id===curQ.t).n;
+  $("drillBox").innerHTML=`<div class="eyebrow">Drill · ${esc(tn)}</div><div class="q">${esc(curQ.q)}</div><div class="ans"><input id="dIn" inputmode="numeric" placeholder="answer" aria-label="Your answer"><button class="primary" id="dGo">Check</button><button id="dNext">Skip</button></div><div id="dFb"></div>`;
+  const go=()=>{ const v=num($("dIn").value); if(v===null) return; const ok=v===curQ.a; S=loadS(); S.drill.n++; if(ok) S.drill.ok++; save(); run=ok?run+1:0;
+    $("dFb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!":"❌ Answer: "+fmt(curQ.a)}\n${esc(curQ.sol)}</div>`; if(ok) addXP(10,"Combinatorics drill"); if(ok&&run%5===0) addXP(25,`${run} in a row`); renderStreak(); $("dGo").disabled=true; $("dNext").textContent="Next question"; $("dNext").focus(); };
+  $("dGo").onclick=go; $("dIn").addEventListener("keydown",e=>{ if(e.key==="Enter") ($("dGo").disabled?newDrill():go()); }); $("dNext").onclick=newDrill; $("dIn").focus({preventScroll:true}); }
+function renderStreak(){ const acc=S.drill.n?Math.round(S.drill.ok/S.drill.n*100):0;
+  $("streakBox").innerHTML=`<div class="eyebrow">Unbeaten run</div><div class="q" style="font-size:2.4rem">${run} ${run>=5?"🔥":"⚽"}</div><p style="font-size:.92rem">Every 5 in a row earns a +25 XP bonus. A wrong answer resets the run.</p><p style="font-size:.85rem;color:var(--muted)">All-time drill accuracy across the camp: ${acc}% (${S.drill.n} questions).</p>`; }
+
+/* ---------- problems ---------- */
+const PR=[
+ {id:"2019-2",y:2019,n:2,st:"Jenny is at a 7-day sports camp and plays one of hockey, tennis or camogie each day. In every 4 consecutive days she must play all three sports. How many schedules are possible?",ans:240,h:"In any 4 days one sport appears twice and the others once. Count the schedules for days 1–4 first (36). Then extend one day at a time: the new day must make the last four days contain all three sports. How many choices does that leave, depending on the previous three days?"},
+ {id:"2017-7",y:2017,n:7,st:"Five teams play a soccer round robin. A win gets 5 points, a 0–0 draw 1 point each, any other draw 2 points each. The final totals are five consecutive integers. What is the smallest possible total number of goals?",ans:6,h:"10 matches. Each win needs at least 1 goal and each scoring draw at least 2; 0–0 draws cost nothing but add only 2 points in total. The five totals add to 5m + 10. Look at the total points mod 5."},
+ {id:"2014-1",y:2014,n:1,st:"On an 8 × 8 chessboard, in how many ways can you select 56 squares so that every black square is selected and each row and column has exactly 7 selected squares?",ans:576,h:"Look at the 8 squares NOT selected: one in each row and column, all white. That's a permutation. White squares in row i are in columns of a fixed parity."},
+ {id:"2020-2",y:2020,n:2,st:"A round table has 2N chairs. Choose N − 1 of them so that no two chosen chairs are side by side. How many ways? Enter the answer for N = 10.",ans:100,h:"Small cases: N = 2, 3, 4 give 4, 9, 16. To prove it, look at the N + 1 empty chairs: exactly how many gaps between chosen chairs contain two empty chairs?"},
+ {id:"2024-4",y:2024,n:4,st:"How many four-digit numbers ABCD satisfy |A − B| = |B − C| = |C − D|?",ans:187,h:"Fix the common difference d. d = 0 gives 9. For d ≥ 1 each step goes up or down by d: count zig-zag paths inside 0–9 with A ≥ 1."},
+ {id:"2021-4",y:2021,n:4,st:"A 3 × 2021 board with one corner square removed is covered with 3031 dominoes. If m is the number of ways to do this, what is the remainder when m is divided by 19?",ans:1,h:"Let a_n be the count for a 3 × (2n + 1) board minus a corner. Find a recursion by looking at how the end column can be covered (try n = 0, 1, 2: 1, 4, 15). Then work mod 19 and look for a cycle."},
+ {id:"2022-3",y:2022,n:3,st:"A “turning point” of a permutation is an entry bigger than both neighbours or smaller than both. Let q(n) be the number of permutations of 1…n with exactly one turning point. For which n ≥ 3 is q(n) a perfect square? Enter the only one.",ans:3,h:"Compute q(3), q(4), q(5): 4, 12, 28. Guess q(n) = 2ⁿ − 4 and prove it (where is n? where is 1?). Then when is 2ⁿ − 4 = 4(2ⁿ⁻² − 1) a square?"},
+ {id:"2023-10",y:2023,n:10,st:"Caitlin and Donal each take one shot per round for 10 rounds (score 1 or 0). After every round Caitlin's total is at least Donal's. How many scoreboards (full sequences of results) are possible? (The problem asks you to prove it's divisible by 4 but not 8.)",ans:352716,h:"Each round is one of four results; only (Donal scores, Caitlin misses) changes the lead downwards. Track the lead as a walk that never goes below 0. Small cases and a ballot-style reflection help."},
+ {id:"2026-5",y:2026,n:5,st:"3n points on a circle are split into n non-crossing triangles; S(n) counts the ways (S(1) = 1, S(2) = 3). The n with S(n) not a multiple of 3 begin 1, 4, 13, … What is the next one?",ans:40,h:"S(n) = C(3n, n)/(2n + 1) (a Fuss–Catalan number: condition on the triangle containing point 1). Then use Lucas' theorem or count factors of 3. The pattern 1, 4, 13 is (3^k − 1)/2."},
+ {id:"2025-10",y:2025,n:10,st:"Count the circular arrangements x₁, …, xₙ of 1, …, n (rotations the same) with |x₁ − x₃| + |x₂ − x₄| + … + |xₙ − x₂| = 2n − 4 (indices mod n). Enter the count for n = 8.",ans:64,h:"For odd n the 'skip one' cycle visits every position; for even n it splits into two cycles. A cycle through numbers with max M and min m has total at least 2(M − m). Odd n gives 0. For n = 8, work out the possible split."},
+ {id:"p2020-6",y:2020,n:6,st:"Each vertex of a pentagon is red or blue. Every hour each vertex becomes blue if its two neighbours were the same colour, red if they were different. Show some vertex is blue after the first hour and stays blue for ever.",h:"Write red = 1, blue = 0: the new colour is (left + right) mod 2. Five vertices round a cycle: an odd number, so the neighbours can't all differ (parity). Then track what happens to a blue vertex and its neighbours."},
+ {id:"p2026-8",y:2026,n:8,st:"Show that {1, 3, 5, …, 2n + 1} can never be split into groups where, in each group, one element equals the sum of the others.",h:"In such a group the total is twice the special element, so even. A sum of odd numbers is even only if there are evenly many of them, so each group has an even size ≥ 4. Compare with the total size n + 1 and the total sum (n + 1)²."},
+ {id:"p2023-7",y:2023,n:7,st:"2023 is on a page. In turn (Aisling first) a player replaces x by x + 1 or by x/p for a prime p dividing x. Whoever writes 1 wins. Who has a winning strategy?",h:"A player who receives a prime wins at once. So nobody wants to hand over a prime. Label small numbers W/L and look at 2023 = 7 × 17²."},
+ {id:"p2026-6",y:2026,n:6,st:"2026 stones in three non-empty piles (Aisling splits them). Players alternately take one stone from each of two piles, put one on the third and discard the other. Whoever can't move loses (Brendan moves first). Who wins?",h:"Each move changes every pile by ±1, so every pile flips parity and the total drops by 1. Aisling chooses the split: which parity pattern does she want?"},
+ {id:"p2014-10",y:2014,n:10,st:"Over k days (at least one baby a day) 2014 babies are born. Show that if 1014 < k ≤ 2014 there is a run of consecutive days with exactly 100 births.",h:"Let s_i be the total after day i (s₀ = 0). Look at the 2k + 2 numbers s_i and s_i + 100, all between 0 and 2114. Pigeonhole: two are equal."},
+];
+let prF="All";
+function renderPR(){ S=loadS(); $("prFilt").innerHTML=["All","Answer","Proof","Unsolved"].map(a=>`<button aria-pressed="${a===prF}" data-a="${a}">${a}</button>`).join("");
+  $("prFilt").querySelectorAll("button").forEach(b=>b.onclick=()=>{prF=b.dataset.a;renderPR();});
+  const list=PR.filter(p=>prF==="All"||(prF==="Answer"&&p.ans!==undefined)||(prF==="Proof"&&p.ans===undefined)||(prF==="Unsolved"&&!S.solved[p.id]));
+  $("prList").innerHTML=list.map(p=>`<div class="panel prob ${S.solved[p.id]?"solved":""}" data-id="${p.id}"><div class="meta"><span class="pill">IrMO ${p.y} · #${p.n}</span>${p.ans===undefined?'<span class="pill a">proof</span>':""}${S.solved[p.id]?'<span class="tick">✓ solved</span>':""}</div>
+    <div class="st">${esc(p.st)}</div><details><summary>Hint (try 20 minutes first)</summary><p>${esc(p.h)}</p></details>
+    ${p.ans!==undefined?`<div class="ans"><input placeholder="answer" aria-label="Answer"><button class="primary">Check</button><span class="r"></span></div>`
+     :`<details><summary>Self-check before you claim it</summary><p>✔ Every step follows from the one before.<br>✔ You proved it for all cases, not just examples.<br>✔ A marker who has never seen the problem could follow it.</p></details><div class="ans"><button class="primary">${S.solved[p.id]?"Proof written ✓":"I've written a full proof"}</button></div>`}</div>`).join("");
+  $("prList").querySelectorAll(".prob").forEach(el=>{ const p=PR.find(x=>x.id===el.dataset.id); const btn=el.querySelector(".ans button");
+    if(p.ans===undefined){ btn.onclick=()=>{ if(once("solved",p.id,60,`IrMO ${p.y} #${p.n} proof`)) renderPR(); }; return; }
+    const inp=el.querySelector("input"), r=el.querySelector(".r");
+    const go=()=>{ const v=num(inp.value); if(v===null) return; if(v===p.ans){ r.innerHTML='<span class="tick">✅ Correct!</span>'; if(once("solved",p.id,40,`IrMO ${p.y} #${p.n}`)) setTimeout(renderPR,900); } else r.innerHTML='<span style="color:var(--bad);font-weight:800">Not yet. Check small cases.</span>'; };
+    btn.onclick=go; inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();}); }); }
+
+/* ---------- toolkit ---------- */
+const TK=[["Arrangements","n! ; ordered k from n: n!/(n − k)!"],["Choose","C(n, k) = n!/(k!(n − k)!) = C(n, n − k)"],["Multinomial","n!/(a! b! c! …), a + b + c + … = n"],["Pascal","C(n, k) = C(n − 1, k − 1) + C(n − 1, k)"],
+ ["Hockey stick","Σᵢ₌ₖⁿ C(i, k) = C(n + 1, k + 1)"],["Vandermonde","Σ C(m, i) C(n, k − i) = C(m + n, k)"],["Stars and bars","x₁ + … + x_k = n, xᵢ ≥ 0: C(n + k − 1, k − 1)"],["Round table","(n − 1)! seatings up to rotation"],
+ ["Inclusion–exclusion","|A ∪ B ∪ C| = Σ|A| − Σ|A ∩ B| + |A ∩ B ∩ C|"],["Derangements","Dₙ = (n − 1)(Dₙ₋₁ + Dₙ₋₂) ≈ n!/e"],["Pigeonhole","N in k boxes ⇒ a box with ≥ ⌈N/k⌉"],["Handshake","Σ deg = 2|E|; #odd vertices is even"],
+ ["Euler trail","connected, 0 or 2 odd vertices"],["Trees","n vertices ⇒ n − 1 edges"],["Catalan","Cₙ = C(2n, n)/(n + 1): 1, 1, 2, 5, 14, 42, 132"],["Nim","player to move loses ⇔ XOR of piles = 0"],
+ ["First moves","small cases · table · guess · prove (induction, bijection, invariant)"],["Impossible?","look for an invariant or a colouring"],["Possible?","give an explicit construction and check it"]];
+const SEQ=[["Powers of 2","1, 2, 4, 8, 16, 32","subsets, binary choices"],["Triangular","1, 3, 6, 10, 15, 21","C(n, 2): handshakes, round robins"],["Tetrahedral","1, 4, 10, 20, 35","C(n, 3)"],["Fibonacci","1, 2, 3, 5, 8, 13","1–2 steps, domino strips, no adjacent 1s"],["Catalan","1, 2, 5, 14, 42, 132","never-behind scores, brackets, triangulations"],["Derangements","0, 1, 2, 9, 44, 265","Secret Santa"],["Factorials","1, 2, 6, 24, 120, 720","orderings"],["Squares","1, 4, 9, 16, 25","IrMO 2020 #2 seating"],["Circle regions","1, 2, 4, 8, 16, 31","the 2ⁿ trap: 1 + C(n, 2) + C(n, 4)"]];
+function renderTK(){ $("tkCards").innerHTML=TK.map(([n,f])=>`<div class="panel"><b>${esc(n)}</b><span class="formula">${esc(f)}</span></div>`).join("");
+  $("seqTable").innerHTML=`<table class="mt"><tr><th>name</th><th>starts</th><th>counts</th></tr>${SEQ.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${esc(c)}</th>`:`<td style="text-align:left">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`; }
+
+/* ---------- lab challenges ---------- */
+function chalWin(id,why){ if(once("labs",id,20,why)) renderChals(); }
+const CHAL={
+ "chal-ph":[{id:"co-ph-us",t:"Using only that 19 different letters start the 50 states, how many states must share a letter (guaranteed)?",ans:3},{id:"co-ph-nato",t:"NATO has 32 members. How many must share a day of the week for joining? (guaranteed)",ans:5}],
+ "chal-gr":[{id:"co-gr-eul",t:"Change Königsberg (add or remove ONE lane) so that a trail using every lane once becomes possible.",auto:true},{id:"co-gr-odd",t:"Can a network ever have exactly 3 players with odd degree? (yes/no)",ans:"no"}],
+ "chal-lp":[{id:"co-lp-cat",t:"How many goal orders end 6–6 with us never behind?",ans:132},{id:"co-lp-63",t:"How many goal orders lead to a 6–3 win?",ans:84}],
+ "chal-dm":[{id:"co-dm-g",t:"On the 8 × 8 board, remove one dark and one light square so the rest is still tileable.",auto:true},{id:"co-dm-q",t:"Remove two opposite corners of an 8 × 8 board. How many dark squares are left, if the corners were light?",ans:32}],
+ "chal-nim":[{id:"co-nim-win",t:"Beat the computer.",auto:true},{id:"co-nim-x",t:"Piles 3, 5, 6: what is their XOR?",ans:0}],
+};
+function renderChals(){ S=loadS(); Object.entries(CHAL).forEach(([box,list])=>{ const el=$(box); el.innerHTML="<b>Challenges · +20 XP each</b>"+list.map(c=>`<div class="row">${S.labs[c.id]?'<span class="tick">✓</span>':"○"} <span style="flex:1;min-width:160px">${esc(c.t)}</span>${c.ans!==undefined&&!S.labs[c.id]?`<input data-c="${c.id}" aria-label="Answer"><button data-c="${c.id}">Check</button>`:""}</div>`).join("");
+  el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{ const c=list.find(x=>x.id===b.dataset.c); const v=num(el.querySelector(`input[data-c="${c.id}"]`).value); if(v===c.ans) chalWin(c.id,"Combinatorics lab challenge"); else toast("Not quite. Use the lab to check."); }); }); }
+
+/* ---------- Lab 1: pigeonhole ---------- */
+const US={A:4,C:3,D:1,F:1,G:1,H:1,I:4,K:2,L:1,M:8,N:8,O:3,P:1,R:1,S:2,T:2,U:1,V:2,W:4};
+let phData=null;
+function phDrop(){ const N=+$("phN").value, k=+$("phK").value; phData=Array(k).fill(0); for(let i=0;i<N;i++) phData[Math.floor(Math.random()*k)]++; }
+function drawPh(){ const {ctx,w,h}=fitCanvas($("cvPh")); const us=$("phMode").value==="us"; $("phN").disabled=us; $("phK").disabled=us; $("phShuffle").disabled=us;
+  let labels, data, N, k;
+  if(us){ labels="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""); data=labels.map(l=>US[l]||0); N=50; k=26; $("phNv").textContent="50"; $("phKv").textContent="26 (19 used)"; }
+  else { N=+$("phN").value; k=+$("phK").value; $("phNv").textContent=N; $("phKv").textContent=k; if(!phData||phData.length!==k||phData.reduce((a,b)=>a+b,0)!==N) phDrop(); data=phData; labels=data.map((_,i)=>String(i+1)); }
+  const g=Math.ceil(N/k), mx=Math.max(...data); $("phG").textContent=us?`⌈50/19⌉ = 3`:`⌈${N}/${k}⌉ = ${g}`; $("phM").textContent=mx;
+  ctx.clearRect(0,0,w,h); const bw=(w-20)/data.length, top=Math.max(mx,g)+1, sc=(h-60)/top;
+  const gy=h-30-(us?3:g)*sc; ctx.strokeStyle=C.good; ctx.setLineDash([6,4]); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(10,gy); ctx.lineTo(w-10,gy); ctx.stroke(); ctx.setLineDash([]);
+  data.forEach((v,i)=>{ const x=10+i*bw; ctx.fillStyle=v===mx?C.terra:C.apricot; ctx.fillRect(x+2,h-30-v*sc,Math.max(2,bw-4),v*sc); ctx.fillStyle=C.ink; ctx.font=`700 ${Math.min(12,bw*0.6)}px ${C.fm}`; ctx.textAlign="center"; ctx.fillText(labels[i],x+bw/2,h-14); if(v&&bw>14) ctx.fillText(v,x+bw/2,h-34-v*sc); });
+  ctx.textAlign="left"; ctx.fillStyle=C.good; ctx.font=`700 12px ${C.fb}`; ctx.fillText(us?"Pigeonhole guarantee with 19 letters: 3":`Pigeonhole guarantee: ${g}`,12,gy-6); }
+["phMode","phN","phK"].forEach(id=>$(id).addEventListener("input",()=>{ phData=null; drawPh(); }));
+$("phShuffle").onclick=()=>{ phDrop(); drawPh(); };
+
+/* ---------- Lab 2: graph ---------- */
+let G={n:7,pos:[],E:new Set()}, grSel=null;
+const ek=(a,b)=>a<b?`${a}-${b}`:`${b}-${a}`;
+function grPreset(){ const p=$("grPre").value; G.E=new Set(); grSel=null; G.multi=null;
+  if(p==="k"){ G.n=4; G.pos=[[0.5,0.12],[0.15,0.5],[0.5,0.5],[0.5,0.88]].map(([x,y])=>[x,y]); G.multi=[[0,1],[0,1],[0,2],[1,3],[1,3],[2,3],[1,2]]; }
+  else { G.n=7; G.pos=[...Array(7)].map((_,i)=>[0.5+0.38*Math.sin(2*Math.PI*i/7),0.5-0.4*Math.cos(2*Math.PI*i/7)]); if(p==="star") for(let i=0;i<7;i++) G.E.add(ek(i,(i+1)%7)); } }
+function edges(){ return G.multi?G.multi.map(e=>e.slice()):[...G.E].map(s=>s.split("-").map(Number)); }
+function connected(E){ const adj=[...Array(G.n)].map(()=>[]); E.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a);}); const used=[...Array(G.n).keys()].filter(i=>adj[i].length); if(!used.length) return true; const seen=new Set([used[0]]), st=[used[0]]; while(st.length){ const v=st.pop(); adj[v].forEach(u=>{ if(!seen.has(u)){seen.add(u);st.push(u);} }); } return used.every(i=>seen.has(i)); }
+function drawGr(){ const {ctx,w,h}=fitCanvas($("cvGr")); const E=edges(); const deg=Array(G.n).fill(0); E.forEach(([a,b])=>{deg[a]++;deg[b]++;}); const odd=deg.filter(d=>d%2).length; const con=connected(E);
+  $("grE").textContent=E.length; $("grS").textContent=`${deg.reduce((a,b)=>a+b,0)} = 2 × ${E.length}`; $("grO").textContent=odd; $("grT").textContent=!E.length?"—":!con?"no (not connected)":(odd===0?"yes, a closed circuit":odd===2?"yes, start at an odd player":"no");
+  const P=i=>[20+G.pos[i][0]*(w-40),20+G.pos[i][1]*(h-40)];
+  ctx.clearRect(0,0,w,h); const seenPair={};
+  E.forEach(([a,b])=>{ const k=ek(a,b); const m=seenPair[k]=(seenPair[k]||0)+1; const [x1,y1]=P(a),[x2,y2]=P(b); const off=(m===1?0:(m%2===0?1:-1)*Math.ceil((m-1)/2))*22; const mx=(x1+x2)/2, my=(y1+y2)/2, nx=-(y2-y1), ny=x2-x1, L=Math.hypot(nx,ny)||1;
+    ctx.strokeStyle=C.terra; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(mx+nx/L*off*2,my+ny/L*off*2,x2,y2); ctx.stroke(); });
+  for(let i=0;i<G.n;i++){ const [x,y]=P(i); ctx.beginPath(); ctx.arc(x,y,18,0,7); ctx.fillStyle=deg[i]%2?C.apricot:C.sage; ctx.fill(); ctx.lineWidth=grSel===i?4:1.5; ctx.strokeStyle=grSel===i?C.ink:C.line; ctx.stroke();
+    ctx.fillStyle="#3b2b21"; ctx.font=`800 13px ${C.fm}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(deg[i],x,y); }
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic"; ctx.fillStyle=C.muted; ctx.font=`600 12px ${C.fb}`; ctx.fillText("Number = degree. Apricot = odd degree.",8,h-6);
+  if(G.multi&&con&&(odd===0||odd===2)&&E.length) chalWin("co-gr-eul","Fixed Königsberg"); }
+$("cvGr").addEventListener("click",e=>{ const r=e.currentTarget.getBoundingClientRect(), w=r.width, h=e.currentTarget.clientHeight; const x=e.clientX-r.left, y=e.clientY-r.top; let hit=null;
+  for(let i=0;i<G.n;i++){ const px=20+G.pos[i][0]*(w-40), py=20+G.pos[i][1]*(h-40); if(Math.hypot(px-x,py-y)<24) hit=i; }
+  if(hit===null){ grSel=null; drawGr(); return; } if(grSel===null){ grSel=hit; drawGr(); return; }
+  if(grSel!==hit){ const a=grSel,b=hit, add=$("grMode").value==="add";
+    if(G.multi){ if(add) G.multi.push([a,b]); else { const i2=G.multi.findIndex(([p,q])=>ek(p,q)===ek(a,b)); if(i2>=0) G.multi.splice(i2,1); } }
+    else { const k=ek(a,b); add?G.E.add(k):G.E.delete(k); } }
+  grSel=null; drawGr(); });
+$("grPre").addEventListener("input",()=>{ grPreset(); drawGr(); });
+
+/* ---------- Lab 3: lattice paths ---------- */
+let lpBlock=new Set(), lpCells=[];
+function drawLp(){ const {ctx,w,h}=fitCanvas($("cvLp")); const A=+$("lpA").value, B=+$("lpB").value, bal=$("lpBal").checked; $("lpAv").textContent=A; $("lpBv").textContent=B;
+  const N=[...Array(A+1)].map(()=>Array(B+1).fill(0)); for(let a=0;a<=A;a++) for(let b=0;b<=B;b++){ const ok=!lpBlock.has(`${a},${b}`)&&!(bal&&b>a); if(!ok) continue; N[a][b]=(a===0&&b===0)?1:(a>0?N[a-1][b]:0)+(b>0?N[a][b-1]:0); }
+  const v=N[A][B]; $("lpN").textContent=fmt(v); $("lpF").textContent=lpBlock.size?"blocks: use the grid":bal?(B>A?"0: we'd be behind":A===B?`Catalan: C(${2*A}, ${A})/${A+1}`:`ballot: C(${A+B}, ${B}) − C(${A+B}, ${B-1})`):`C(${A+B}, ${A})`;
+  const cs=Math.min((w-50)/(A+1),(h-50)/(B+1)); ctx.clearRect(0,0,w,h); lpCells=[];
+  for(let a=0;a<=A;a++) for(let b=0;b<=B;b++){ const x=36+a*cs, y=h-30-(b+1)*cs; const blk=lpBlock.has(`${a},${b}`), out=bal&&b>a; lpCells.push([x,y,cs,a,b]);
+    ctx.fillStyle=blk?C.bad:out?C.grid:(a===A&&b===B?C.terra:C["surface-2"]); ctx.globalAlpha=blk?0.7:1; ctx.beginPath(); ctx.roundRect(x+2,y+2,cs-4,cs-4,6); ctx.fill(); ctx.globalAlpha=1;
+    if(!blk&&!out){ ctx.fillStyle=a===A&&b===B?C.bg:C.ink; const t=fmt(N[a][b]); ctx.font=`700 ${Math.min(14,cs*0.8/Math.max(2,t.length*0.6))}px ${C.fm}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(t,x+cs/2,y+cs/2); } }
+  ctx.fillStyle=C.muted; ctx.font=`600 11px ${C.fb}`; ctx.textAlign="center"; ctx.textBaseline="alphabetic"; for(let a=0;a<=A;a++) ctx.fillText(a,36+a*cs+cs/2,h-14); ctx.textAlign="right"; for(let b=0;b<=B;b++) ctx.fillText(b,30,h-30-(b+0.5)*cs+4);
+  ctx.textAlign="left"; ctx.fillText("our goals →",36,h-1); ctx.save(); ctx.translate(12,h-40); ctx.rotate(-Math.PI/2); ctx.fillText("their goals →",0,0); ctx.restore(); }
+["lpA","lpB","lpBal"].forEach(id=>$(id).addEventListener("input",drawLp));
+$("lpClear").onclick=()=>{ lpBlock.clear(); drawLp(); };
+$("cvLp").addEventListener("click",e=>{ const r=e.currentTarget.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; const c=lpCells.find(([cx,cy,cs])=>x>=cx&&x<cx+cs&&y>=cy&&y<cy+cs); if(!c) return; const [,, ,a,b]=c; if((a===0&&b===0)) return; const k=`${a},${b}`; lpBlock.has(k)?lpBlock.delete(k):lpBlock.add(k); drawLp(); });
+
+/* ---------- Lab 4: mutilated chessboard ---------- */
+let dmRem=new Set(), dmCells=[];
+function tileable(n,rem){ // bipartite matching dark->light
+  const id=(r,c)=>r*n+c, dark=[], adj={}; for(let r=0;r<n;r++) for(let c=0;c<n;c++){ if(rem.has(id(r,c))) continue; if((r+c)%2===0){ dark.push(id(r,c)); adj[id(r,c)]=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&b>=0&&a<n&&b<n&&!rem.has(id(a,b))).map(([a,b])=>id(a,b)); } }
+  const lightN=n*n-rem.size-dark.length; if(lightN!==dark.length) return false; const match={};
+  const tryK=(u,seen)=>{ for(const v of adj[u]){ if(seen.has(v)) continue; seen.add(v); if(match[v]===undefined||tryK(match[v],seen)){ match[v]=u; return true; } } return false; };
+  return dark.every(u=>tryK(u,new Set())); }
+function drawDm(){ const {ctx,w,h}=fitCanvas($("cvDm")); const n=+$("dmN").value; $("dmNv").textContent=`${n} × ${n}`; const cs=Math.min(w-20,h-20)/n, ox=(w-cs*n)/2, oy=10; dmCells=[];
+  let bk=0, wt=0; ctx.clearRect(0,0,w,h);
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++){ const k=r*n+c, dark=(r+c)%2===0, x=ox+c*cs, y=oy+r*cs; dmCells.push([x,y,cs,k]); if(dmRem.has(k)){ ctx.strokeStyle=C.line; ctx.setLineDash([4,4]); ctx.strokeRect(x+2,y+2,cs-4,cs-4); ctx.setLineDash([]); continue; } dark?bk++:wt++; ctx.fillStyle=dark?C.olive:C.cream; ctx.fillRect(x,y,cs,cs); }
+  const t=tileable(n,dmRem); $("dmB").textContent=bk; $("dmW").textContent=wt; $("dmT").textContent=t?"yes ✓":(bk!==wt?"no: colours unequal":"no (even though colours match!)");
+  if(n===8&&dmRem.size===2&&t){ const [a,b]=[...dmRem]; const col=k=>(Math.floor(k/8)+k%8)%2; if(col(a)!==col(b)) chalWin("co-dm-g","Gomory's theorem in action"); } }
+$("cvDm").addEventListener("click",e=>{ const r=e.currentTarget.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; const c=dmCells.find(([cx,cy,cs])=>x>=cx&&x<cx+cs&&y>=cy&&y<cy+cs); if(!c) return; dmRem.has(c[3])?dmRem.delete(c[3]):dmRem.add(c[3]); drawDm(); });
+$("dmN").addEventListener("input",()=>{ dmRem.clear(); drawDm(); });
+$("dmCorner").onclick=()=>{ const n=+$("dmN").value; dmRem=new Set([0,n*n-1]); drawDm(); };
+$("dmReset").onclick=()=>{ dmRem.clear(); drawDm(); };
+
+/* ---------- Lab 5: Nim ---------- */
+let nim=null, nimCells=[];
+function nimNew(){ let p; do{ p=[ri(2,7),ri(2,7),ri(2,7)]; }while((p[0]^p[1]^p[2])===0); nim={p,turn:"you",over:false}; $("nimMsg").textContent="Your move. (The start is a winning position for you, if you find the right moves.)"; drawNim(); }
+function cpuMove(){ const p=nim.p, x=p[0]^p[1]^p[2]; let done=false; if(x){ for(let i=0;i<3&&!done;i++){ const t=p[i]^x; if(t<p[i]){ p[i]=t; done=true; } } } if(!done){ const i=p.findIndex(v=>v>0); p[i]-=1; }
+  if(p.every(v=>v===0)){ nim.over=true; $("nimMsg").textContent="The computer took the last cone. 🧤 Try again: aim to leave an XOR of 0."; } else { nim.turn="you"; $("nimMsg").textContent=`Computer moved. Piles: ${p.join(", ")}. Your move.`; } drawNim(); }
+function drawNim(){ const {ctx,w,h}=fitCanvas($("cvNim")); if(!nim) return; const bin=$("nimBin").checked; ctx.clearRect(0,0,w,h); nimCells=[]; const colW=w/3, cs=Math.min(30,(h-70)/8);
+  nim.p.forEach((v,i)=>{ const cx=colW*i+colW/2; for(let j=0;j<v;j++){ const y=h-50-(j+1)*cs; nimCells.push([cx,y,cs,i,j]); ctx.fillStyle=C.apricot; ctx.beginPath(); ctx.moveTo(cx,y+2); ctx.lineTo(cx-cs*0.45,y+cs-2); ctx.lineTo(cx+cs*0.45,y+cs-2); ctx.closePath(); ctx.fill(); ctx.strokeStyle=C.terra; ctx.stroke(); }
+    ctx.fillStyle=C.ink; ctx.font=`800 14px ${C.fm}`; ctx.textAlign="center"; ctx.fillText(bin?v.toString(2).padStart(3,"0"):v,cx,h-26); });
+  if(bin){ const x=nim.p[0]^nim.p[1]^nim.p[2]; ctx.fillStyle=x?C.terra:C.good; ctx.font=`800 13px ${C.fm}`; ctx.textAlign="center"; ctx.fillText(`XOR = ${x.toString(2).padStart(3,"0")} ${x?"(player to move can win)":"(player to move loses)"}`,w/2,h-6); } }
+$("cvNim").addEventListener("click",e=>{ if(!nim||nim.over||nim.turn!=="you") return; const r=e.currentTarget.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top; const c=nimCells.find(([cx,cy,cs])=>Math.abs(x-cx)<cs*0.6&&y>=cy&&y<cy+cs); if(!c) return; nim.p[c[3]]=c[4];
+  if(nim.p.every(v=>v===0)){ nim.over=true; $("nimMsg").textContent="🏆 You took the last cone. You beat the computer!"; drawNim(); chalWin("co-nim-win","Beat the Nim computer"); return; }
+  nim.turn="cpu"; $("nimMsg").textContent="Computer is thinking…"; drawNim(); setTimeout(cpuMove,600); });
+$("nimNew").onclick=nimNew; $("nimBin").addEventListener("input",drawNim);
+
+/* ---------- routing ---------- */
+const VIEWS=[["overview","Overview"],["learn","Learn"],["labs","Labs"],["drills","Drills"],["problems","IrMO problems"],["toolkit","Toolkit"]];
+$("sideViews").innerHTML=VIEWS.map(([id,n])=>`<button data-v="${id}">${n}</button>`).join("");
+$("sideViews").querySelectorAll("button").forEach(b=>b.onclick=()=>{ location.hash=b.dataset.v; document.body.classList.remove("menu"); });
+function redrawLabs(){ if($("v-labs").hidden) return; drawPh(); drawGr(); drawLp(); drawDm(); if(!nim) nimNew(); else drawNim(); }
+function show(v){ if(!VIEWS.some(x=>x[0]===v)) v="overview"; VIEWS.forEach(([id])=>$("v-"+id).hidden=id!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v)); document.querySelectorAll("#sideViews button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  S=loadS(); renderHUD();
+  if(v==="overview") renderRoad(); if(v==="learn") renderLearn(); if(v==="labs"){ renderChals(); redrawLabs(); } if(v==="drills"){ renderTopics(); newDrill(); renderStreak(); } if(v==="problems") renderPR(); if(v==="toolkit") renderTK(); }
+addEventListener("hashchange",()=>{ show(location.hash.slice(1)); scrollTo(0,0); });
+let rT; addEventListener("resize",()=>{ clearTimeout(rT); rT=setTimeout(redrawLabs,120); });
+grPreset(); show(location.hash.slice(1));
+</script>
+</body>
+</html>
