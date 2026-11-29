@@ -5,7 +5,7 @@
 | 1 | Barycentric coordinates (from the user's PDF) | `barycentric-coordinates.html` | Done (2026-11-20) |
 | 2 | The Maths Olympiad: pathway, four areas, past problems | `olympiad.html` | Done (2026-11-20) |
 | ★ | Olympiad Training Camp: 8-week gamified plan to the IrMO final (23 Jan 2027) | `olympiad-camp.html` | Done (2026-11-28) |
-| 3 | Inequalities (AM–GM, Cauchy–Schwarz, rearrangement, SOS) | | To do |
+| 3 | Algebra & inequalities (identities, Vieta, sequences, functional equations, AM–GM, Cauchy–Schwarz) | `olympiad-algebra.html` | Done (2026-11-29) |
 | 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | `olympiad-number-theory.html` | Done (2026-11-28) |
 | 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | `olympiad-combinatorics.html` | Done (2026-11-28) |
 | 6 | Olympiad geometry (angle chasing, cyclic quads, power of a point, centres, transformations) | `olympiad-geometry.html` | Done (2026-11-29) |
@@ -35,6 +35,10 @@
 - Geometry: 9 topic cards, 5 drag-and-play labs (inscribed angle / cyclic quad; triangle centres with Euler line,
   nine-point circle and Napoleon's triangle; bank pass off the boards (reflection); power of a point radar; Ceva with mass
   points), 32 drill generators, 16 IrMO problems 2006–2026 (8 answer-checked numerically, 8 proofs), toolkit + special triangles.
+- Algebra: 9 topic cards, 5 labs (mean ladder QM ≥ AM ≥ GM ≥ HM; Vieta with draggable roots plus the 2025 #4
+  y = k vs x³ − x² picture; cobweb iteration incl. 3x/(x + 3) from 2021 #5; linear recurrences with period detection;
+  inequality heatmaps incl. 2015 #6 and 2023 #8), 32 drill generators (fractions and negatives accepted),
+  16 IrMO problems 2015–2025 (7 answer-checked by computer, 9 proofs).
 
 ## Run log
 
@@ -45,3 +49,4 @@
 | 2026-11-28 | Number theory deep-dive (asked for by the user) | not checked |
 | 2026-11-28 | Combinatorics deep-dive + canvas-height fix on all three Olympiad pages (asked for by the user) | not checked |
 | 2026-11-29 | Geometry deep-dive + chessboard colour fix on the combinatorics page (asked for by the user) | not checked |
+| 2026-11-29 | Algebra & inequalities deep-dive (asked for by the user); all four topic deep-dives now done | not checked |
