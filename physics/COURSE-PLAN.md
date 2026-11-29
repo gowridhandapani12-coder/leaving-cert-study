@@ -23,7 +23,7 @@ Status: done / in progress / todo. Add the date and file name when a section is 
 | 16 | 3.3 Electric circuits | s3-3-circuits.html | done (2026-11-14) |
 | 17 | 3.4 Magnetic fields | s3-4-magnetic-fields.html | done (2026-11-20) |
 | 18 | 3.5 Force on a current-carrying conductor | s3-5-motor-effect.html | done (2026-11-22) |
-| 19 | 3.6 Induction & the generator | s3-6-induction.html | in progress (2026-11-25 21:46) |
+| 19 | 3.6 Induction & the generator | s3-6-induction.html | done (2026-11-29) |
 | 20 | 4.1 The electron | s4-1-electron.html | todo |
 | 21 | 4.2 Photoelectric effect & X-rays | s4-2-photoelectric.html | todo |
 | 22 | 4.3 Early models of the atom | s4-3-atom.html | todo |
@@ -250,3 +250,5 @@ to the weekly "physics-course-weekly-build" task. Skipped runs add one line to t
 - 2026-11-24 21:09 (5-hour run): 5-hour 64%, weekly 55%. 5-hour run skipped: 5-hour usage is above the 40% cap. 5-hour window resets 2026-11-25 01:30.
 - 2026-11-25 17:43 (5-hour run): 5-hour 1%, weekly 59%. 5-hour run skipped: weekly usage is just under the 60% start limit, but one page (recently 2-4% weekly) would take it past 60%, which the task forbids. Weekly resets 2026-11-26 09:00.
 - 2026-11-26 08:34 (5-hour run): 5-hour 10%, weekly 64%. 5-hour run skipped: weekly usage is above the 60% limit. Weekly resets 2026-11-26 09:00.
+- 2026-11-29 01:09 (5-hour run): 5-hour 76%, weekly 21%. 5-hour run skipped: 5-hour usage is above the 40% cap. 5-hour window resets 2026-11-29 02:40.
+- 2026-11-29 06:10-06:20 (5-hour run, 1 page): 5-hour 2%, weekly 22% at start. Physics was the oldest subject in the rotation (last Done 2026-11-22 21:35), and its 3.6 row had been "in progress" since 2026-11-25 21:46 (over 3 hours), so this run finished the saved draft: renamed s3-6-induction.draft.html to s3-6-induction.html, added the 3.6 sidebar link to every physics page and the hub STRANDS entry, ran `node tools/site.js`. preview_start "studysite" declined (unattended); checks ran with headless Edge (probe iframe at 375 px and 1280 px, clicking every view and lab tab). The checks found three bugs in the draft, now fixed: the file ended without `</script>`, so browsers never ran the script (blank page); `tname` (topic-name helper) was missing, so flashcards and the quiz threw; the default lab id was still "force" from the 3.5 page. After the fixes: scrollWidth 360/375 and 1265/1280 on every view and lab, no errors, no zero-size canvases, all six labs render with sensible readouts (E = BLv 0.16 V, V₀ = NBAω 62.8 V, rms 44.4 V, transformer 95% efficient: checked by hand); all 20 quiz answers re-checked by hand. 5-hour 2% -> 6%; weekly 22% -> 22%. Next: Physics 4.1 (s4-1-electron.html); rotation next is Applied Maths (last Done 2026-11-22).

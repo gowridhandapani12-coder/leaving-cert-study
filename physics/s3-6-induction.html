@@ -1,0 +1,1810 @@
+<title>Induction &amp; the Generator</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.predopts .btns button{min-width:92px}
+</style>
+
+<style>
+:root{--band-ink:#3b2b21}
+.homelink{display:block;font-weight:800;text-decoration:none;color:var(--terra-ink);margin:0 0 10px}
+.xlink{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);background:var(--surface)}
+.xlink:hover{border-color:var(--terra)}
+.working.wrap{white-space:normal;font-family:var(--f-body);font-size:.9rem}
+.spec-bullets{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:.92rem}
+</style>
+<style>
+.srt{display:grid;gap:8px;padding:12px 16px}
+.srt .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}
+.srt .row span{flex:1 1 220px;min-width:0}
+.srt .row.ok{border-color:var(--good)} .srt .row.no{border-color:var(--bad)}
+.srt .row small{display:block;color:var(--muted);font-size:.8rem}
+.rc-card{display:grid;gap:8px;padding:16px}
+.rc-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.rc-card .ico svg{width:24px;height:24px}
+.rc-card p{font-size:.9rem;margin:0}
+.rc-card p b{color:var(--terra)}
+</style>
+<style>
+.cases .rc-card canvas{width:100%;display:block;border-radius:12px}
+.sec td,.sec th{padding:4px 8px;text-align:right;font-family:var(--f-mono);font-size:.85rem;white-space:nowrap}
+.sec{border-collapse:collapse;width:100%}
+.sec tr+tr td{border-top:1px solid var(--line)}
+.secwrap{overflow-x:auto}
+.srt .row .btns button{padding:6px 10px;font-size:.85rem}
+.predopts .btns button{min-width:84px}
+</style>
+
+
+
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v9a6 6 0 0012 0V3"/><path d="M10 3v9a2 2 0 004 0V3"/></svg></div>
+        <div style="min-width:0"><b>Induction &amp; Generators</b><span>Leaving Cert Physics · Strand 3 · Section 3.6</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html" class="on" aria-current="page">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12M6 20h12M8 4l6 8-6 8"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <a class="homelink" href="index.html">⌂ Course home</a>
+      <details><summary>1 · Forces &amp; Motion</summary><ol><li class="link"><a href="s1-1-motion.html"><span class="mono">1.1</span>Motion in a straight line</a></li><li class="link"><a href="s1-2-forces.html"><span class="mono">1.2</span>Forces on a particle</a></li><li class="link"><a href="s1-3-hookes-law.html"><span class="mono">1.3</span>Stretching &amp; compressing</a></li><li class="link"><a href="s1-4-work-energy.html"><span class="mono">1.4</span>Work and energy</a></li><li class="link"><a href="s1-5-gravity.html"><span class="mono">1.5</span>Gravitational fields</a></li><li class="link"><a href="s1-6-circular-motion.html"><span class="mono">1.6</span>Circular motion</a></li></ol></details>
+      <details><summary>2 · Waves &amp; Energy</summary><ol><li class="link"><a href="s2-1-heat.html"><span class="mono">2.1</span>Heat &amp; temperature</a></li><li class="link"><a href="s2-2-travelling-waves.html"><span class="mono">2.2</span>Travelling waves</a></li><li class="link"><a href="refraction-lenses.html"><span class="mono">2.3</span>Refraction &amp; lenses</a></li><li class="link"><a href="s2-4-electromagnetic-energy.html"><span class="mono">2.4</span>Electromagnetic energy</a></li><li class="link"><a href="s2-5-sound-energy.html"><span class="mono">2.5</span>Sound</a></li><li class="link"><a href="s2-6-superposition.html"><span class="mono">2.6</span>Superposition</a></li><li class="link"><a href="s2-7-doppler.html"><span class="mono">2.7</span>Doppler effect</a></li></ol></details>
+      <details open><summary>3 · Electricity &amp; Magnetism</summary><ol><li class="link"><a href="s3-1-charge.html"><span class="mono">3.1</span>Charge interactions</a></li><li class="link"><a href="s3-2-electric-fields.html"><span class="mono">3.2</span>Electric fields</a></li><li class="link"><a href="s3-3-circuits.html"><span class="mono">3.3</span>Electric circuits</a></li><li class="link"><a href="s3-4-magnetic-fields.html"><span class="mono">3.4</span>Magnetic fields</a></li><li class="link"><a href="s3-5-motor-effect.html"><span class="mono">3.5</span>Force on a current</a></li><li class="here"><span class="mono">3.6</span>Induction</li></ol></details>
+      <details><summary>4 · Modern Physics</summary><ol><li><span class="mono">4.1</span>The electron</li><li><span class="mono">4.2</span>Photoelectric effect</li><li><span class="mono">4.3</span>Models of the atom</li><li><span class="mono">4.4</span>Radioactivity</li><li><span class="mono">4.5</span>E = mc²</li><li><span class="mono">4.6</span>Nuclear energy</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 3 · Section 3.6 · Induced potential difference and the generator effect</span>
+          <h1 style="margin-top:12px">Move a magnet.<br>Make a current.<br><em>Power a country.</em></h1>
+          <p class="lede">Change the magnetic flux through a coil and an emf appears. Count flux, push a magnet into a coil and watch the meter kick, find the direction with Lenz's law, measure the emf of a rod sliding across a field, spin an ac and a dc generator, and step voltages up and down with transformers to carry power across the National Grid.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="A simple ac generator: a coil turning between magnet poles with slip rings lighting a lamp"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/6</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the NCCA specification</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list">
+          <li><label><input type="checkbox" id="lo1"><span class="mono">3.6.1</span><span>investigate the relationship between a change in magnetic flux on any induced emf and subsequent current flow in a conducting coil</span></label></li>
+          <li><label><input type="checkbox" id="lo2"><span class="mono">3.6.2</span><span>model • the generator effect • ac and dc generators • transformers</span></label></li>
+          <li><label><input type="checkbox" id="lo3"><span class="mono">3.6.3</span><span>investigate the use of induced potential difference in a variety of applications using secondary sources</span></label></li>
+          <li><label><input type="checkbox" id="lo4"><span class="mono">3.6.4</span><span>solve problems involving the efficiency of transformers</span></label></li>
+          <li><label><input type="checkbox" id="lo5"><span class="mono">3.6.5</span><span>investigate transmission losses in the National grid using secondary sources</span></label></li>
+          <li><label><input type="checkbox" id="lo6"><span class="mono">3.6.6</span><span>investigate issues related to electrical generation and distribution using secondary sources</span></label></li>
+        </ul>
+        <p class="result" style="margin-top:10px">Students learn about:</p>
+        <ul class="spec-bullets"><li>magnetic flux Φ = BA</li><li>Faraday's law</li><li>Lenz's law</li><li>Mutual inductance in transformers</li><li>electrical generation; A.C and D.C generators and their components</li></ul>
+        <p class="result" style="margin-top:10px">Equations in the specification for 3.6: Φ = BA, E = −dΦ/dt, Vp/Vs = Np/Ns, IpVp = IsVs, V<sub>rms</sub> = V₀/√2 and I<sub>rms</sub> = I₀/√2. Builds on 3.4 (magnetic fields) and 3.5 (the motor effect). The extra relationships on this page (E = NΔΦ/Δt for a coil, E = BLv, Φ = BA cos θ, peak emf NBAω) come from Faraday's law and are used to model the generator effect.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Count the flux through a loop, push a magnet into a coil, test Lenz's law, measure the emf of a moving rod, spin a generator and step voltages up and down. Every number updates live.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="flux">
+        <div class="labhead"><span class="pill t">Model: magnetic flux Φ = BA</span><p class="goal">A square loop of wire in a uniform magnetic field, seen edge on. Flux measures the field passing through the loop: Φ = BA when the loop faces the field. Change the field, the size of the loop and its angle, and watch how many field lines pass through it.</p></div>
+        <div class="panel sim">
+          <canvas id="fxC" aria-label="A square loop seen edge on in a uniform magnetic field, with the field lines through it highlighted"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="fxB">Flux density B <output id="fxBo"></output></label><input type="range" id="fxB" min="0.1" max="0.4" step="0.05" value="0.2"></div>
+            <div class="ctl"><label for="fxS">Side of the square loop <output id="fxSo"></output></label><input type="range" id="fxS" min="4" max="20" step="1" value="10"></div>
+            <div class="ctl"><label for="fxT">Loop turned away from facing the field θ <output id="fxTo"></output></label><input type="range" id="fxT" min="0" max="90" step="5" value="0"></div>
+          </div>
+          <div class="readout" id="fxOut"></div>
+          <div class="working wrap" id="fxWork"></div>
+          <div class="graphbox" style="padding:0 16px 14px"><canvas id="fxG" aria-label="Graph of flux through the loop against the angle it is turned"></canvas></div>
+        </div>
+        <p class="result">Φ = BA is the specification's equation, with A the area at right angles to the field. When the loop is turned, only the area facing the field counts (A cos θ), so Φ = BA cos θ: an extension used to model generators. Flux is measured in webers: 1 Wb = 1 T m². The density of the drawn lines stands for B.</p>
+        <div class="tries"><div class="try"><b>1</b>Double the side of the loop. By what factor does the flux go up?</div><div class="try"><b>2</b>Turn the loop to 90°. Why is the flux zero, even though the field is still there?</div><div class="try"><b>3</b>Name three ways to change the flux through the loop. Each one can induce an emf.</div></div>
+      </div>
+
+      <div class="lab" data-lab="faraday" hidden>
+        <div class="labhead"><span class="pill t">Experiment: Faraday's law with a magnet and a coil</span><p class="goal">A coil is connected to a centre-zero meter. Push a bar magnet in, hold it still, then pull it out. The flux through the coil changes, so an emf is induced. Change the speed and the number of turns and watch the meter and the emf–time graph.</p></div>
+        <div class="panel sim">
+          <canvas id="fyC" aria-label="A bar magnet moving into a coil connected to a centre-zero meter"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Move the magnet</span><div class="btns"><button class="primary" id="fyIn">Push in</button><button id="fyOutB">Pull out</button><button id="fyStop">Hold still</button></div></div>
+            <div class="ctl"><label for="fySp">Speed of the magnet <output id="fySpo"></output></label><input type="range" id="fySp" min="1" max="5" step="1" value="2"></div>
+            <div class="ctl"><label for="fyN">Turns on the coil N <output id="fyNo"></output></label><input type="range" id="fyN" min="50" max="400" step="50" value="100"></div>
+            <div class="ctl"><span class="lbl">Pole facing the coil</span><div class="btns" id="fyPole"><button data-p="N" aria-pressed="true">N pole</button><button data-p="S" aria-pressed="false">S pole</button></div></div>
+          </div>
+          <div class="readout" id="fyOut"></div>
+          <div class="working wrap" id="fyWork"></div>
+          <div class="graphbox" style="padding:0 16px 14px"><canvas id="fyG" aria-label="Graph of induced emf against time for the last few seconds"></canvas></div>
+        </div>
+        <p class="result">Model: as the magnet goes fully in, the flux through each turn rises from 0 to 2.0 × 10⁻⁴ Wb. The emf is N × the rate of change of flux (E = −N dΦ/dt; the sign gives the direction). The area under the emf–time graph is NΔΦ, the same at every speed. With a data logger you can record this graph in a real lab.</p>
+        <div class="tries"><div class="try"><b>1</b>Push the magnet in slowly, then pull it out and push it in quickly. What changes? What stays the same (look at NΔΦ)?</div><div class="try"><b>2</b>Hold the magnet still inside the coil. Why does the meter read zero?</div><div class="try"><b>3</b>Double the number of turns. What happens to the emf? Now turn the magnet round.</div></div>
+      </div>
+
+      <div class="lab" data-lab="lenz" hidden>
+        <div class="labhead"><span class="pill t">Lenz's law: which way does the current flow?</span><p class="goal">The induced current always flows so as to oppose the change that causes it. Pick a move and watch which pole the near end of the coil becomes, which way the current flows, and whether the magnet is pushed back or pulled in.</p></div>
+        <div class="panel sim">
+          <canvas id="lzC" aria-label="A magnet moving towards or away from a coil, showing the induced poles of the coil"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Move</span><div class="btns" id="lzAct"><button data-p="N" data-d="1" aria-pressed="true">N pole in</button><button data-p="N" data-d="-1" aria-pressed="false">N pole out</button><button data-p="S" data-d="1" aria-pressed="false">S pole in</button><button data-p="S" data-d="-1" aria-pressed="false">S pole out</button></div></div>
+          </div>
+          <div class="readout" id="lzOut"></div>
+          <div class="working wrap" id="lzWork"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><span class="pill">True or false?</span><p class="goal">Statements about induction and Lenz's law. Sort each one.</p></div>
+          <div class="srt" id="tfList"></div>
+          <div class="readout" id="tfOut"></div>
+          <div class="btns" style="padding:0 16px 14px"><button id="tfReset">Shuffle and restart</button></div>
+        </div>
+        <p class="result">The move repeats so you can watch it; while the magnet pauses, nothing changes and the induced poles vanish. Seen from the magnet's side, a current flowing anticlockwise makes that end of the coil a N pole and clockwise makes it a S pole.</p>
+        <div class="tries"><div class="try"><b>1</b>Push the N pole in. Is the magnet repelled or attracted?</div><div class="try"><b>2</b>Pull it out. What changes, and why?</div><div class="try"><b>3</b>Suppose the coil made a S pole as the N pole came in. The magnet would be pulled in faster and faster. Why is that impossible?</div></div>
+      </div>
+
+      <div class="lab" data-lab="cut" hidden>
+        <div class="labhead"><span class="pill t">Experiment: emf in a moving rod (E = BLv)</span><p class="goal">Looking down on a metal rod sliding along two rails in a uniform field. As the rod moves, the area of the circuit, and so the flux through it, grows: an emf is induced. Set the speed, take voltmeter readings and plot emf against speed.</p></div>
+        <div class="panel sim">
+          <canvas id="rlC" aria-label="Top view of a rod sliding along two rails in a magnetic field, with the induced current shown"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="rlV">Speed of the rod v <output id="rlVo"></output></label><input type="range" id="rlV" min="0.5" max="5" step="0.5" value="2"></div>
+            <div class="ctl"><label for="rlB">Flux density B <output id="rlBo"></output></label><input type="range" id="rlB" min="0.1" max="0.8" step="0.1" value="0.4"></div>
+            <div class="ctl"><label for="rlL">Distance between the rails L <output id="rlLo"></output></label><input type="range" id="rlL" min="10" max="50" step="5" value="20"></div>
+            <div class="ctl"><span class="lbl">Field</span><div class="btns" id="rlDir"><button data-d="1" aria-pressed="true">Into the page (×)</button><button data-d="-1" aria-pressed="false">Out of the page (•)</button></div></div>
+            <div class="ctl" style="grid-column:1/-1"><div class="btns"><button class="primary" id="rlGo">Take a reading</button><button id="rlSweep">Take a full set</button><button id="rlClear">Clear table</button></div></div>
+          </div>
+          <div class="readout" id="rlOut"></div>
+          <div class="working wrap" id="rlWork"></div>
+          <div class="datapanel">
+            <div class="tablewrap"><table><thead><tr><th>v (m s⁻¹)</th><th>emf (mV)</th></tr></thead><tbody id="rlTable"></tbody></table><div class="empty" id="rlEmpty">No readings yet. Take six or more.</div></div>
+            <div class="graphbox"><canvas id="rlGraph" aria-label="Graph of induced emf against speed"></canvas><p class="result" id="rlResult"></p></div>
+          </div>
+        </div>
+        <p class="result">Simulated voltmeter readings with about ±3% scatter. The rails are joined at one end through a 2.0 Ω resistor, so a current flows; the voltmeter reads the emf. Changing B or L clears the table, so each data set changes only the speed.</p>
+        <div class="tries"><div class="try"><b>1</b>Double the speed. What happens to the emf?</div><div class="try"><b>2</b>Take a full set and use the slope of your graph to find B. Compare it with the slider.</div><div class="try"><b>3</b>The induced current feels a motor-effect force. Which way does it act on the rod? Why must it be that way?</div></div>
+      </div>
+
+      <div class="lab" data-lab="gen" hidden>
+        <div class="labhead"><span class="pill t">Model AC and DC generators</span><p class="goal">A coil turns in a magnetic field. Its sides cut across the field lines, so an emf is induced, and the emf reverses every half turn. Slip rings carry this alternating emf straight out; a split-ring commutator flips the connections every half turn so the output always has the same direction.</p></div>
+        <div class="panel sim">
+          <canvas id="gnC" aria-label="End view of a generator coil turning between magnet poles, with slip rings or a split-ring commutator and a lamp"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Connections</span><div class="btns" id="gnCom"><button data-c="slip" aria-pressed="true">Slip rings (ac generator)</button><button data-c="split" aria-pressed="false">Split-ring commutator (dc generator)</button></div></div>
+            <div class="ctl"><label for="gnA">Angle of the coil from the field <output id="gnAo"></output></label><input type="range" id="gnA" min="0" max="360" step="5" value="0"></div>
+            <div class="ctl"><label for="gnF">Frequency f <output id="gnFo"></output></label><input type="range" id="gnF" min="5" max="50" step="5" value="50"></div>
+            <div class="ctl"><label for="gnN">Turns N <output id="gnNo"></output></label><input type="range" id="gnN" min="20" max="200" step="10" value="100"></div>
+            <div class="ctl"><label for="gnB">Flux density B <output id="gnBo"></output></label><input type="range" id="gnB" min="0.05" max="0.5" step="0.05" value="0.2"></div>
+            <div class="ctl"><span class="lbl">Turning</span><div class="btns"><button class="primary" id="gnRun" aria-pressed="true">Pause</button></div></div>
+          </div>
+          <div class="readout" id="gnOut"></div>
+          <div class="working wrap" id="gnWork"></div>
+          <div class="graphbox" style="padding:0 16px 14px"><canvas id="gnG" aria-label="Graph of the generator's output emf against the angle turned"></canvas></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><span class="pill">Sort it · LO 3.6.3</span><p class="goal">Does each device work by electromagnetic induction?</p></div>
+          <div class="srt" id="usList"></div>
+          <div class="readout" id="usOut"></div>
+          <div class="btns" style="padding:0 16px 14px"><button id="usReset">Shuffle and restart</button></div>
+        </div>
+        <p class="result">Coil area 0.010 m² (10 cm × 10 cm). The peak emf comes from Faraday's law: V₀ = NBAω with ω = 2πf (beyond the spec equations, used here to model the generator). The animation is slowed right down; the graph shows two full turns.</p>
+        <div class="tries"><div class="try"><b>1</b>Pause at different angles. Where is the coil when the emf is biggest? When is it zero?</div><div class="try"><b>2</b>Switch to the split-ring commutator. What happens to the negative half of the graph? Is the emf in the coil itself still alternating?</div><div class="try"><b>3</b>Halve the frequency. What happens to the peak emf and to the period?</div></div>
+      </div>
+
+      <div class="lab" data-lab="trans" hidden>
+        <div class="labhead"><span class="pill t">Transformers and the National Grid</span><p class="goal">Two coils on one iron core. An alternating current in the primary coil makes a changing flux in the core, and the core carries this flux through the secondary coil, where it induces an emf: mutual induction. The turns ratio sets the output voltage.</p></div>
+        <div class="panel sim">
+          <canvas id="trC" aria-label="A transformer: primary and secondary coils on an iron core, with an ac supply and a lamp"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="trNp">Primary turns Np <output id="trNpo"></output></label><input type="range" id="trNp" min="100" max="1000" step="50" value="500"></div>
+            <div class="ctl"><label for="trNs">Secondary turns Ns <output id="trNso"></output></label><input type="range" id="trNs" min="20" max="1000" step="20" value="100"></div>
+            <div class="ctl"><label for="trEff">Efficiency <output id="trEffo"></output></label><input type="range" id="trEff" min="50" max="100" step="1" value="95"></div>
+            <div class="ctl"><label for="trR">Load resistance <output id="trRo"></output></label><input type="range" id="trR" min="10" max="1000" step="10" value="100"></div>
+            <div class="ctl"><span class="lbl">Primary supply</span><div class="btns" id="trVp"><button data-v="12" aria-pressed="false">12 V</button><button data-v="230" aria-pressed="true">230 V</button></div></div>
+            <div class="ctl"><span class="lbl">Type of supply</span><div class="btns" id="trAc"><button data-a="1" aria-pressed="true">ac</button><button data-a="0" aria-pressed="false">steady dc</button></div></div>
+          </div>
+          <div class="readout" id="trOut"></div>
+          <div class="working wrap" id="trWork"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><span class="pill">The National Grid · LO 3.6.5</span><p class="goal">A power station sends power along transmission lines with a total resistance of 2.0 Ω. Choose the voltage it is sent at and see how much is lost as heat.</p></div>
+          <canvas id="gdC" aria-label="Power station, step-up transformer, transmission line, step-down transformer and homes"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Transmission voltage</span><div class="btns" id="gdV"><button data-v="20" aria-pressed="false">20 kV</button><button data-v="110" aria-pressed="true">110 kV</button><button data-v="220" aria-pressed="false">220 kV</button><button data-v="400" aria-pressed="false">400 kV</button></div></div>
+            <div class="ctl"><label for="gdP">Power sent P <output id="gdPo"></output></label><input type="range" id="gdP" min="10" max="100" step="10" value="50"></div>
+          </div>
+          <div class="readout" id="gdOut"></div>
+          <div class="working wrap" id="gdWork"></div>
+        </div>
+        <p class="result">Transformer: Vp/Vs = Np/Ns. An ideal (100% efficient) transformer has IpVp = IsVs; real ones lose some energy as heat in the coils and the core. Grid model: the loss in the lines is I²R with I = P/V. Irish transmission lines run at 400 kV, 220 kV and 110 kV.</p>
+        <div class="tries"><div class="try"><b>1</b>Make Ns bigger than Np. Is it step-up or step-down? What happens to the current?</div><div class="try"><b>2</b>Switch to steady dc. Why is there no output?</div><div class="try"><b>3</b>On the grid, go from 20 kV to 400 kV. By what factor does the current fall? And the power lost?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of electromagnetic induction and generators"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Three big pictures · LO 3.6.2 and 3.6.5</p><h2>Induction at a glance</h2></div><p>Cutting field lines, getting ac or dc from the same coil, and why the grid runs at high voltage.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Faraday's law in numbers · LO 3.6.1</p><h2>How big is the emf?</h2></div><p>Typical values, worked out with E = NΔΦ/Δt or E = BLv.</p></div>
+        <div class="secwrap"><table class="sec" id="strT"></table></div>
+        <p class="result" style="margin-top:10px">Rounded values for comparison. Earth's field in Ireland is about 50 μT, with a vertical part of about 45 μT. Generators get large emfs from many turns, strong fields and fast rotation.</p>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">Induction all around you · LO 3.6.3 and 3.6.6</p><h2>Generators, transformers and more</h2></div><p>Starting points for your own research with secondary sources.</p></div>
+      <div class="around" id="around"></div>
+    </section>
+
+    <!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How the new exam works, what the question words mean, and unlimited practice with worked solutions.</p></div>
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Assessment split: 60% written exam, 40% investigation">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="218.7 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">60 / 40</text><text x="80" y="96" text-anchor="middle" class="dn2">of your grade</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Written exam · 60%</b><p>June of 6th year. Higher or Ordinary level. Covers all four strands.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Physics in Practice Investigation · 40%</b><p>One investigation from a brief set by the SEC, done in 6th year. The same task for both levels.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this chapter</h3>
+          <ol class="tips">
+            <li>Φ = <b>BA</b> with A in <b>m²</b>: 1 cm² = 10⁻⁴ m², so a 10 cm × 10 cm loop is 0.010 m².</li>
+            <li>An emf is induced only while the flux <b>changes</b>. A magnet sitting still in a coil induces nothing.</li>
+            <li>Faraday's law: emf ∝ <b>rate of change</b> of flux. For a coil, average E = NΔΦ/Δt.</li>
+            <li>Lenz's law: the induced current <b>opposes the change</b>. N pole in → N pole at the near end; N pole out → S pole. Link it to <b>conservation of energy</b>.</li>
+            <li>Generators: <b>Fleming's right-hand rule</b>. Motors: left-hand rule.</li>
+            <li>A generator's emf is <b>biggest</b> when the coil's plane is <b>along the field</b> and zero when it faces the field. Slip rings → ac; split-ring commutator → dc.</li>
+            <li>V<sub>rms</sub> = V₀/√2 and I<sub>rms</sub> = I₀/√2. Irish mains: 230 V rms, about 325 V peak, 50 Hz.</li>
+            <li>Transformers need <b>ac</b>. Vp/Vs = Np/Ns; ideal IpVp = IsVs; efficiency = power out ÷ power in × 100%. High voltage on the grid → low current → low <b>I²R</b> loss.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Command words</h2></div><p>The learning outcomes for this section use investigate, model and solve.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Unlimited practice</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="text" placeholder="e.g. 0.25 or 3e-3" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Lenz's law: which way?</h2></div></div>
+          <canvas id="predC" aria-label="A magnet and coil, or a rod on rails, for a direction question"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns" data-g="0"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">40% of your grade</p><h2>Investigation skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">The labs on this page practise the skills the Physics in Practice Investigation rewards. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Learn the definitions: "define" questions want them word for word.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: flux, Lenz, transformer, rms…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formula sheet</h2></div><p>The 3.6 equations from the specification, the direction rules, and the relationships used to model the generator effect.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill">Magnetic flux</span><span class="big">Φ = BA</span><dl><dt>Φ</dt><dd>magnetic flux, Wb</dd><dt>B</dt><dd>flux density, T</dd><dt>A</dt><dd>area at right angles to the field, m²</dd></dl><div class="ex">0.20 T through 0.010 m²: Φ = 2.0 × 10⁻³ Wb</div></div>
+        <div class="panel fcell"><span class="pill">Faraday's law</span><span class="big">E = −dΦ/dt</span><dl><dt>coil, N turns</dt><dd>E = −N dΦ/dt</dd><dt>average</dt><dd>E = NΔΦ / Δt</dd><dt>minus sign</dt><dd>Lenz's law (direction)</dd></dl><div class="ex">200 turns, ΔΦ = 3.0 mWb in 0.10 s: E = 6.0 V</div></div>
+        <div class="panel fcell"><span class="pill">Lenz's law</span><span class="big">Opposes the change</span><dl><dt>N pole in</dt><dd>near end of coil becomes N (repels)</dd><dt>N pole out</dt><dd>near end becomes S (attracts)</dd><dt>why</dt><dd>conservation of energy</dd></dl><div class="ex">Reverse the pole or the motion: current reverses</div></div>
+        <div class="panel fcell"><span class="pill">Transformer</span><span class="big">Vp / Vs = Np / Ns</span><dl><dt>Ns &gt; Np</dt><dd>step-up</dd><dt>Ns &lt; Np</dt><dd>step-down</dd><dt>supply</dt><dd>must be ac</dd></dl><div class="ex">230 V, 500 : 100 turns: Vs = 46 V</div></div>
+        <div class="panel fcell"><span class="pill">Ideal transformer</span><span class="big">IpVp = IsVs</span><dl><dt>efficiency</dt><dd>power out ÷ power in × 100%</dd><dt>real</dt><dd>IsVs = η × IpVp</dd></dl><div class="ex">230 V → 11.5 V at 2.0 A: Ip = 0.10 A</div></div>
+        <div class="panel fcell"><span class="pill">rms values</span><span class="big">V<sub>rms</sub> = V₀/√2</span><dl><dt>current</dt><dd>I<sub>rms</sub> = I₀/√2</dd><dt>meaning</dt><dd>the dc value with the same heating effect</dd></dl><div class="ex">230 V rms mains: V₀ = 325 V</div></div>
+        <div class="panel fcell"><span class="pill a">Moving rod</span><span class="big">E = BLv</span><dl><dt>from</dt><dd>ΔΦ/Δt = B × (area swept per second, Lv)</dd><dt>direction</dt><dd>Fleming's right-hand rule</dd></dl><div class="ex">0.40 T, 0.20 m, 2.0 m s⁻¹: E = 0.16 V</div></div>
+        <div class="panel fcell"><span class="pill a">Direction of induced current</span><span class="big">Right-hand rule</span><dl><dt>thuMb</dt><dd>Motion</dd><dt>First finger</dt><dd>Field (N to S)</dd><dt>seCond finger</dt><dd>induced Current</dd></dl><div class="ex">Right hand: generators · left hand: motors</div></div>
+        <div class="panel fcell"><span class="pill a">Transmission loss</span><span class="big">P = I²R</span><dl><dt>current</dt><dd>I = P / V</dd><dt>so</dt><dd>higher V → lower I → much lower loss</dd></dl><div class="ex">200 MW at 400 kV, 4.0 Ω: I = 500 A, loss = 1.0 MW</div></div>
+        <div class="panel fcell"><span class="pill a">Generator (model)</span><span class="big">V₀ = NBAω</span><dl><dt>ω</dt><dd>2πf, rad s⁻¹</dd><dt>flux</dt><dd>Φ = BA cos θ as the coil turns</dd></dl><div class="ex">80 turns, 0.12 T, 0.015 m², 50 Hz: V₀ = 45 V</div></div>
+      </div>
+      <footer>
+        <p>Built on section 3.6 of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/physics/" target="_blank" rel="noopener">Leaving Certificate Physics Specification</a> (NCCA, for introduction September 2025). Learning outcomes, content and equations are quoted from the specification. Experiment readings are simulated; device and grid values are typical rounded figures.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font (shared keys with the other pages) ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--cream","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent","--band-ink"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("rl-theme","auto"), font = store.get("rl-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("rl-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("rl-font",font); applyFont(); });
+/* ---------- icons + topics ---------- */
+const ICON = {
+  flux:'<rect x="7" y="5" width="10" height="14" rx="1"/><path d="M2 8h20M2 12h20M2 16h20"/>',
+  faraday:'<path d="M3 12h6"/><rect x="5" y="9" width="4" height="6" rx="1"/><path d="M12 7v10M15 7v10M18 7v10M12 7c1-1 2-1 3 0M15 7c1-1 2-1 3 0"/><path d="M20 20l-3-3"/>',
+  lenz:'<path d="M4 9h7v6H4z"/><path d="M14 8c2 0 2 8 0 8M17 8c2 0 2 8 0 8"/><path d="M8 5L5 3M8 5L5 7M8 5H3"/>',
+  cut:'<path d="M3 6h18M3 18h18"/><path d="M12 4v16"/><path d="M15 12h5M18 10l2 2-2 2"/>',
+  gen:'<circle cx="12" cy="12" r="8"/><path d="M5 12c2-4 3-4 4 0s2 4 3 0 2-4 3 0 2 4 4 0"/>',
+  trans:'<rect x="5" y="4" width="14" height="16" rx="2"/><rect x="9" y="8" width="6" height="8"/><path d="M3 8h4M3 11h4M3 14h4M17 9h4M17 13h4"/>',
+  wind:'<path d="M12 12v9M9 21h6"/><path d="M12 12l-1-9 2 0zM12 12l8 4-1 2zM12 12l-8 4 1 2z"/>',
+  pylon:'<path d="M12 2L7 22M12 2l5 20M8 9h8M6 14h12M9 9l6 5M15 9l-6 5"/>',
+  bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l2 8M10 8l2 8"/>',
+  hob:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5"/>',
+  phone:'<rect x="7" y="2" width="10" height="16" rx="2"/><path d="M4 21h16"/><path d="M8 20c2-1 6-1 8 0"/>',
+  car:'<path d="M3 16v-3l2-5h14l2 5v3z"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M11 9l-1 3h3l-1 3"/>',
+  guitar:'<circle cx="8" cy="16" r="5"/><path d="M11 13l9-9M18 3l3 3"/><circle cx="8" cy="16" r="1.5"/>',
+  plug:'<path d="M9 2v5M15 2v5"/><rect x="6" y="7" width="12" height="7" rx="2"/><path d="M12 14v4a3 3 0 003 3h3"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"flux", name:"Magnetic flux", short:"Flux Φ = BA measures the field passing through an area. Change B, the area or the angle and the flux changes.", tint:"var(--blush)"},
+  {id:"faraday", name:"Faraday's law", short:"A changing flux through a coil induces an emf. The faster the change, the bigger the emf: E = −N dΦ/dt.", tint:"var(--apricot)"},
+  {id:"lenz", name:"Lenz's law", short:"The induced current flows so as to oppose the change that caused it. That is conservation of energy.", tint:"var(--sage)"},
+  {id:"cut", name:"Cutting field lines", short:"A rod moving across a field has an emf E = BLv. Measure it and find B from a graph.", tint:"var(--cream)"},
+  {id:"gen", name:"AC and DC generators", short:"A coil turning in a field makes an alternating emf. Slip rings give ac; a split-ring commutator gives dc.", tint:"var(--blush)"},
+  {id:"trans", name:"Transformers & the grid", short:"Vp/Vs = Np/Ns. High voltage on the grid means a small current and small I²R losses.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const GG=9.8, TAU=2*Math.PI;
+
+/* ---------- glossary: [term, also known as, definition, topic, formula] ---------- */
+const GLOSS = [
+  ["Magnetic flux","Φ","The amount of magnetic field passing through an area: Φ = BA, where A is the area at right angles to the field.","flux","Φ = BA"],
+  ["Weber","Wb","The unit of magnetic flux. 1 Wb = 1 T m².","flux"],
+  ["Magnetic flux density","B","The strength of a magnetic field, in tesla (T). It is the flux through each square metre at right angles to the field.","flux","B = Φ / A"],
+  ["Tesla","T","The unit of magnetic flux density. 1 T = 1 Wb m⁻².","flux"],
+  ["Area","A","The area the field passes through, in m². Divide an area in cm² by 10 000 to get m².","flux"],
+  ["Angle θ","θ","The angle a loop is turned away from facing the field. Only the area facing the field counts: Φ = BA cos θ.","flux","Φ = BA cos θ"],
+  ["Electromagnetic induction","","Producing an emf in a conductor by changing the magnetic flux through it, or by moving it across a magnetic field.","faraday"],
+  ["Induced emf","E","The emf produced by a changing magnetic flux, measured in volts.","faraday","E = −N dΦ/dt"],
+  ["Electromotive force","emf","The work done per coulomb by a source driving charge round a complete circuit, in volts (section 3.3).","faraday"],
+  ["Induced current","","The current that flows when an induced emf drives charge round a closed circuit.","faraday"],
+  ["Flux linkage","NΦ","The flux through a coil multiplied by its number of turns. Faraday's law uses its rate of change.","faraday","NΦ"],
+  ["Rate of change","","How fast a quantity changes: the change divided by the time it takes.","faraday","ΔΦ / Δt"],
+  ["Faraday's law","","The size of the induced emf is proportional to the rate of change of magnetic flux (linkage).","faraday","E = −dΦ/dt"],
+  ["Centre-zero meter","galvanometer","A sensitive meter whose needle rests in the middle, so it shows the direction of a small current as well as its size.","faraday"],
+  ["Coil","","A wire wound into many turns. The same emf is induced in each turn, so the emfs add.","faraday"],
+  ["Turns","N","The number of loops of wire in a coil.","faraday"],
+  ["Data logger","","A device with sensors that records readings (such as emf) many times a second, so you can plot a graph against time.","faraday"],
+  ["Lenz's law","","The direction of the induced current is such that it opposes the change producing it.","lenz"],
+  ["Conservation of energy","","Energy cannot be created or destroyed. Lenz's law follows from it: work is done against the induced current's force, and that work becomes electrical energy.","lenz"],
+  ["Eddy currents","","Currents induced in a solid piece of metal by a changing flux. They oppose the change (Lenz's law) and heat the metal.","lenz"],
+  ["Magnetic braking","","Slowing a moving metal object with eddy currents, which oppose its motion. Used on some trains and roller coasters.","lenz"],
+  ["Relative motion","","Only the movement of the magnet and coil relative to each other matters: moving the coil towards the magnet works just like moving the magnet towards the coil.","lenz"],
+  ["Generator effect","","An emf is induced in a conductor that moves across a magnetic field (cuts field lines) or sits in a changing field.","cut"],
+  ["Cutting field lines","","Moving a conductor across a field so that it sweeps through it. The flux through the circuit changes and an emf is induced.","cut"],
+  ["Emf in a moving rod","E = BLv","A rod of length L moving at speed v at right angles to a field B has an emf BLv between its ends. It comes from Faraday's law: ΔΦ/Δt = BLv.","cut","E = BLv"],
+  ["Fleming's right-hand rule","","For the direction of an induced current: thuMb = Motion, First finger = Field, seCond finger = induced Current. Right hand for generators, left hand for motors.","cut"],
+  ["Voltmeter","","A meter connected in parallel to measure a potential difference or emf.","cut"],
+  ["Generator","dynamo","A device that turns kinetic energy into electrical energy by turning a coil in a magnetic field (or a magnet inside a coil).","gen"],
+  ["AC generator","alternator","A generator with slip rings, so its output is an alternating emf.","gen"],
+  ["DC generator","","A generator with a split-ring commutator, so its output never reverses (it rises and falls but keeps the same direction).","gen"],
+  ["Slip rings","","Two complete rings, one for each end of the coil. Each end always touches the same brush, so the output reverses when the coil's emf reverses: ac.","gen"],
+  ["Split-ring commutator","commutator","A ring cut into two halves. It swaps the connections every half turn, just as the coil's emf reverses, so the output is dc.","gen"],
+  ["Brushes","carbon brushes","Fixed carbon contacts that press on the rings and connect the turning coil to the outside circuit.","gen"],
+  ["Armature","","The coil (on its iron core) that turns in a generator or motor.","gen"],
+  ["Alternating current","ac","Current that reverses direction many times a second. The Irish mains is 230 V rms at 50 Hz.","gen"],
+  ["Direct current","dc","Current that always flows the same way.","gen"],
+  ["Peak value","V₀, I₀","The biggest value an alternating voltage or current reaches in each cycle.","gen"],
+  ["Root mean square value","rms","The steady (dc) value that gives the same heating effect as the alternating one. For a sine wave V_rms = V₀/√2 and I_rms = I₀/√2.","gen","V_rms = V₀ / √2"],
+  ["Frequency","f","The number of cycles per second, in hertz (Hz). One turn of a simple generator's coil is one cycle.","gen"],
+  ["Period","T","The time for one cycle: T = 1/f. At 50 Hz, T = 0.020 s.","gen","T = 1 / f"],
+  ["Angular velocity","ω","How fast the coil turns, in radians per second: ω = 2πf (section 1.6).","gen","ω = 2πf"],
+  ["Transformer","","Two coils wound on one iron core. An ac in the primary induces an ac in the secondary; the voltages are in the ratio of the turns.","trans","Vp / Vs = Np / Ns"],
+  ["Mutual induction","mutual inductance","A changing current in one coil induces an emf in a nearby coil, because the changing flux of the first coil links the second.","trans"],
+  ["Primary coil","","The input coil of a transformer, connected to the ac supply.","trans"],
+  ["Secondary coil","","The output coil of a transformer, connected to the load.","trans"],
+  ["Turns ratio","","Ns : Np. More turns on the secondary: step-up. Fewer: step-down.","trans"],
+  ["Step-up transformer","","More turns on the secondary than on the primary: the output voltage is higher and the current lower.","trans"],
+  ["Step-down transformer","","Fewer turns on the secondary: the output voltage is lower and the current higher. Chargers and the transformers near homes step down.","trans"],
+  ["Laminated iron core","","A core made of thin, insulated sheets of soft iron. It carries the flux from one coil to the other, and the layers cut down eddy currents.","trans"],
+  ["Efficiency","η","Useful power out ÷ power in × 100%. An ideal transformer is 100% efficient, so IpVp = IsVs. Large real ones reach about 99%.","trans","η = Ps / Pp × 100%"],
+  ["National Grid","grid","The network of power stations, transformers and lines that carries electricity around the country. In Ireland it is operated by EirGrid.","trans"],
+  ["Transmission lines","","The high-voltage lines and cables of the grid. In Ireland they run at 400 kV, 220 kV and 110 kV.","trans"],
+  ["Distribution network","","The lower-voltage network that takes electricity from the grid to homes and businesses (in Ireland run by ESB Networks), ending at 230 V.","trans"],
+  ["Transmission loss","","Power lost as heat in the resistance of the lines: P = I²R. Sending power at high voltage keeps the current, and so the loss, small.","trans","P = I²R"],
+  ["Power","P","The rate of transfer of energy, in watts: P = VI (section 3.3).","trans","P = VI"],
+];
+GLOSS.forEach((g,i)=>{ GLOSS[i]={t:g[0],aka:g[1],d:g[2],topic:g[3],f:g[4],id:"g-"+g[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")}; });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["flux","Magnetic flux"],["weber","Weber"],["Faraday's law","Faraday's law"],["Lenz's law","Lenz's law"],["eddy currents","Eddy currents"],["Fleming's right-hand rule","Fleming's right-hand rule"],["slip rings","Slip rings"],["commutator","Split-ring commutator"],["brushes","Brushes"],["mutual induction","Mutual induction"],["step-up","Step-up transformer"],["step-down","Step-down transformer"],["conservation of energy","Conservation of energy"],["National Grid","National Grid"],["alternating","Alternating current"]];
+
+
+/* ---------- glossary links + canvas helpers ---------- */
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\w*)(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function arrowHead(ctx,x,y,ang,color,size=8){ ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,-size*.5); ctx.lineTo(-size,size*.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function arrow(ctx,x1,y1,x2,y2,color,w=2.2){ line(ctx,x1,y1,x2,y2,color,w); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,9); }
+function dbl(ctx,x1,y1,x2,y2,color,w=2){ line(ctx,x1,y1,x2,y2,color,w); const a=Math.atan2(y2-y1,x2-x1); arrowHead(ctx,x2,y2,a,color,8); arrowHead(ctx,x1,y1,a+Math.PI,color,8); }
+function dimArrow(ctx,xa,xb,y,label,col){ line(ctx,xa,y,xb,y,col,1.4); arrowHead(ctx,xa,y,Math.PI,col,7); arrowHead(ctx,xb,y,0,col,7); line(ctx,xa,y-5,xa,y+5,col,1.2); line(ctx,xb,y-5,xb,y+5,col,1.2); if(label) text(ctx,label,(xa+xb)/2,y-5,col,F(12),"center"); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rrect(ctx,x,y,w,h,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.roundRect? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const s3 = x => (+x.toPrecision(3)).toString();
+const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup = n => String(n).split("").map(c=>SUP[c]||c).join("");
+function sci(x,d=3){ if(x===0) return "0"; let e=Math.floor(Math.log10(Math.abs(x))), ms=(x/Math.pow(10,e)).toFixed(d-1);
+  if(Math.abs(+ms)>=10){ e++; ms=(x/Math.pow(10,e)).toFixed(d-1); } return e===0? ms : `${ms} × 10${sup(e)}`; }
+function niceStep(r){ const p=Math.pow(10,Math.floor(Math.log10(r))); const m=r/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
+function trim(v){ return Math.abs(v)<1e-9? "0" : (+v.toPrecision(3)).toString(); }
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+function coilV(ctx,x,y1,y2,n,wd,col,lw=2){ const lead=Math.min(8,(y2-y1)*0.12), a=y1+lead, b=y2-lead, seg=(b-a)/(2*n);
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,a);
+  for(let i=0;i<2*n;i++) ctx.lineTo(x+(i%2?-1:1)*wd/2, a+seg*(i+0.5)); ctx.lineTo(x,b); ctx.lineTo(x,y2); ctx.stroke(); ctx.restore(); }
+function coilH(ctx,x1,x2,y,n,ht,col,lw=2){ const lead=Math.min(8,(x2-x1)*0.12), a=x1+lead, b=x2-lead, seg=(b-a)/(2*n);
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(a,y);
+  for(let i=0;i<2*n;i++) ctx.lineTo(a+seg*(i+0.5), y+(i%2?-1:1)*ht/2); ctx.lineTo(b,y); ctx.lineTo(x2,y); ctx.stroke(); ctx.restore(); }
+function massBlock(ctx,x,y,wd,ht,label){ rrect(ctx,x-wd/2,y,wd,ht,5,C.apricot,C.ink,1.4); text(ctx,label,x,y+ht/2+4,"#3b2b21",F(11),"center"); }
+function vdim(ctx,x,ya,yb,label,col){ line(ctx,x,ya,x,yb,col,1.4); line(ctx,x-5,ya,x+5,ya,col,1.2); line(ctx,x-5,yb,x+5,yb,col,1.2);
+  if(Math.abs(yb-ya)>16){ const d=yb>ya?1:-1; arrowHead(ctx,x,ya,-d*Math.PI/2,col,7); arrowHead(ctx,x,yb,d*Math.PI/2,col,7); }
+  if(label) text(ctx,label,x+8,(ya+yb)/2+4,col,F(12)); }
+function linfit(pts){ const n=pts.length; let sx=0,sy=0,sxx=0,sxy=0; pts.forEach(([x,y])=>{sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}); const m=(n*sxy-sx*sy)/(n*sxx-sx*sx); return [m,(sy-m*sx)/n]; }
+function linfit0(pts){ let sxx=0,sxy=0; pts.forEach(([x,y])=>{sxx+=x*x;sxy+=x*y;}); return [sxy/sxx,0]; }
+function plus(ctx,x,y,s,col,lw=2){ line(ctx,x-s,y,x+s,y,col,lw); line(ctx,x,y-s,x,y+s,col,lw); }
+function minus(ctx,x,y,s,col,lw=2.2){ line(ctx,x-s,y,x+s,y,col,lw); }
+function qsym(ctx,x,y,sg,s=4.5){ if(sg>0) plus(ctx,x,y,s,C.terra,2.2); else if(sg<0) minus(ctx,x,y,s,C.ray2,2.6); }
+function earthSym(ctx,x,y,col){ line(ctx,x-12,y,x+12,y,col,2); line(ctx,x-8,y+5,x+8,y+5,col,2); line(ctx,x-4,y+10,x+4,y+10,col,2); }
+const fq = q => (q>0?"+":q<0?"−":"")+s3(Math.abs(q));
+
+function scatter(s, pts, o){
+  const {ctx,w,h}=s; bg(ctx,w,h,o.bgc);
+  const padL=46,padR=12,padT=12,padB=34;
+  const xs=pts.map(p=>p[0]).concat(o.xr), ys=pts.map(p=>p[1]).concat(o.yr);
+  let x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  if(x1-x0<1e-9) x1+=1; if(y1-y0<1e-9) y1+=1;
+  const X=v=>padL+(v-x0)/(x1-x0)*(w-padL-padR), Y=v=>h-padB-(v-y0)/(y1-y0)*(h-padT-padB);
+  const ticks=(a,b)=>{ const st=niceStep((b-a)/4); const out=[]; for(let v=Math.ceil(a/st)*st; v<=b+1e-9; v+=st) out.push(+v.toFixed(10)); return out; };
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  ticks(x0,x1).forEach(v=>{ ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),h-padB); ctx.stroke(); text(ctx,trim(v),X(v),h-padB+14,C.muted,M(10),"center"); });
+  ticks(y0,y1).forEach(v=>{ ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(w-padR,Y(v)); ctx.stroke(); text(ctx,trim(v),padL-5,Y(v)+3,C.muted,M(10),"right"); });
+  text(ctx,o.xl,w-padR,h-6,C.ink,F(11),"right"); text(ctx,o.yl,padL+4,padT+10,C.ink,F(11));
+  if(o.fit){ const [m,c]=o.fit; ctx.save(); ctx.beginPath(); ctx.rect(padL,padT,w-padL-padR,h-padT-padB); ctx.clip(); line(ctx,X(x0),Y(m*x0+c),X(x1),Y(m*x1+c),C.olive,2,[6,4]); ctx.restore(); }
+  pts.forEach(p=>{ if(p[2]) circle(ctx,X(p[0]),Y(p[1]),4.5,null,C.olive,2); else { ctx.fillStyle=C.terra; ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),4.5,0,7); ctx.fill(); } });
+}
+/* ================= VIEWS / NAVIGATION ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "flux", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+const loIds=["lo1","lo2","lo3","lo4","lo5","lo6"]; const loState=store.get("s36-lo",{});
+loIds.forEach(id=>{ $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("s36-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=loIds.filter(id=>$(id).checked).length; $("stLO").textContent=`${lo}/${loIds.length}`; $("stLOb").style.width=(lo/loIds.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("s36-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+/* ================= LEARN ================= */
+const LEARN = {
+  flux:{ vis:[["flux",{B:0.2,side:10,th:30}]], cap:"A 10 cm × 10 cm loop in a 0.20 T field. Facing the field, Φ = BA = 0.20 × 0.010 = 2.0 × 10⁻³ Wb. Turned through 30°, fewer lines pass through it: Φ = 1.7 × 10⁻³ Wb.",
+    keys:[["Φ","Magnetic flux is the field passing through an area: Φ = BA, where A is the area at right angles to the field. Unit: the weber (Wb), 1 Wb = 1 T m²."],["B","Flux density B is the flux through each square metre, so think of B as how crowded the field lines are."],["↻","Three ways to change the flux through a loop: change B, change the area in the field, or turn the loop. Any one of them can induce an emf."]],
+    f:"Φ = BA", mistake:"Leaving the area in cm². A 10 cm × 10 cm loop has A = 0.10 × 0.10 = 0.010 m², not 100." },
+  faraday:{ vis:[["cm",{p:0.45,pole:"N",emf:0.6,moving:1,N:100}]], cap:"Pushing the N pole into a coil: the flux through the coil increases, an emf is induced and the centre-zero meter kicks. Stop the magnet and the meter drops back to zero.",
+    keys:[["⚡","An emf is induced in a coil whenever the magnetic flux through it changes: moving a magnet in or out, moving the coil, or switching a nearby current on or off."],["⏱","Faraday's law: the induced emf is proportional to the rate of change of flux. Faster movement, more turns or a stronger magnet give a bigger emf."],["0","No change, no emf. A magnet sitting still inside a coil induces nothing, however strong it is."]],
+    f:"E = −N dΦ/dt  (average: E = NΔΦ/Δt)", mistake:"Thinking a strong magnet inside a coil makes a current on its own. Only a changing flux induces an emf." },
+  lenz:{ vis:[["cm",{p:0.45,pole:"N",emf:0.6,moving:1,N:100,showPoles:true}]], cap:"N pole pushed in: the induced current makes the near end of the coil a N pole too, so the coil repels the magnet. You must do work to push it in, and that work becomes electrical energy.",
+    keys:[["⇄","Lenz's law: the induced current always flows in the direction that opposes the change causing it."],["N","Push a N pole in and the near end of the coil becomes N (repels). Pull it out and that end becomes S (attracts, holding it back)."],["E","This is conservation of energy: if the induced current helped the change, you would get energy for nothing. The minus sign in E = −dΦ/dt stands for Lenz's law."]],
+    f:"E = −dΦ/dt: the minus sign is Lenz's law", mistake:"Saying the induced current always opposes the magnet's field. It opposes the change in flux: when the magnet moves away, the coil's field tries to keep the flux, so it attracts." },
+  cut:{ vis:[["rails",{B:0.4,dir:1,vdir:1,x:0.55,v:2,force:true}]], cap:"A rod 20 cm long moving at 2.0 m s⁻¹ across a 0.40 T field: E = BLv = 0.40 × 0.20 × 2.0 = 0.16 V. The induced current flows round the circuit, and the motor-effect force on it opposes the motion.",
+    keys:[["→","A conductor moving across a field sweeps out area, so the flux through the circuit changes and an emf is induced: the generator effect."],["BLv","Each second the rod sweeps an area Lv, so ΔΦ/Δt = BLv and E = BLv. Double the speed, double the emf."],["✋","Fleming's right-hand rule gives the induced current: thuMb Motion, First finger Field, seCond finger Current. Right hand for generators, left hand for motors."]],
+    f:"E = BLv (from E = dΦ/dt)", mistake:"Forgetting that a conductor moving along the field lines (not across them) sweeps no flux and has no emf." },
+  gen:{ vis:[["gen",{a:20,com:"slip"}]], cap:"A simple ac generator: the coil turns between the poles and slip rings carry its alternating emf to the lamp through carbon brushes.",
+    keys:[["∿","As the coil turns, its sides cut the field lines first one way and then the other, so the emf reverses every half turn: it is alternating."],["max","The emf is biggest when the plane of the coil is along the field (the sides cut lines fastest) and zero when the coil faces the field (the sides move along the lines)."],["◐","Slip rings give an ac output. A split-ring commutator swaps the connections every half turn, so the output is dc: one direction, still rising and falling."]],
+    f:"V_rms = V₀/√2   I_rms = I₀/√2", mistake:"Thinking the coil of a dc generator carries dc. The emf in the coil always alternates; the commutator only flips the connections to the outside circuit." },
+  trans:{ vis:[["trans",{Np:500,Ns:100,Vp:230,ac:1,eff:100,R:100}]], cap:"A step-down transformer: 500 turns on the primary, 100 on the secondary. 230 V in gives 230 × 100 ÷ 500 = 46 V out.",
+    keys:[["∿","An alternating current in the primary makes a changing flux in the iron core. The core links it to the secondary, where it induces an emf: mutual induction."],["N","Vp/Vs = Np/Ns. More turns on the secondary: step-up. Fewer: step-down. A transformer does not work on steady dc."],["⚡","The grid sends power at 110–400 kV. For the same power P = VI, high voltage means low current, so the I²R heat lost in the lines is small."]],
+    f:"Vp/Vs = Np/Ns   IpVp = IsVs (ideal)", mistake:"Thinking a step-up transformer gives you extra energy. The voltage goes up but the current goes down: power out is never more than power in." },
+};
+
+/* ================= INFOGRAPHICS ================= */
+const CASES = [
+  ["cut","Cutting field lines","The rod sweeps out area as it moves, so the flux through the circuit grows: E = BLv. The induced current is pushed back by the motor effect, just as Lenz's law says.","cut","var(--blush)"],
+  ["acdc","Same coil, two outputs","Top: slip rings give alternating current. Bottom: a split-ring commutator flips the connections every half turn, so the output never reverses.","gen","var(--apricot)"],
+  ["grid","Why the grid uses high voltage","Step up at the power station, send the power at high voltage and low current, step down near your home. Less current means far less I²R loss.","trans","var(--sage)"],
+];
+$("cases").innerHTML = CASES.map(([k,t,p,topic,tint])=>`<div class="panel rc-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tint}">${svg(topic)}</div><h3>${t}</h3></div><canvas data-case="${k}" aria-label="${t}"></canvas><p>${p}</p><div class="btns"><button data-go="labs" data-lab="${topic}">Open the lab</button></div></div>`).join("");
+const STR = [["Magnet pushed into a 100-turn coil in 0.50 s (ΔΦ = 2.0 × 10⁻⁴ Wb per turn)","100 × 2.0 × 10⁻⁴ ÷ 0.50","0.040 V"],["Rod 20 cm long at 2.0 m s⁻¹ across a 0.40 T field","0.40 × 0.20 × 2.0","0.16 V"],["Car axle 1.5 m wide at 30 m s⁻¹ through Earth's vertical field (45 μT)","45 × 10⁻⁶ × 1.5 × 30","2.0 × 10⁻³ V"],["Aircraft wings 60 m across at 250 m s⁻¹ (vertical field 45 μT)","45 × 10⁻⁶ × 60 × 250","0.68 V"],["Mains: peak of a 230 V rms supply","230 × √2","325 V"]];
+$("strT").innerHTML = `<tr><th style="text-align:left">Situation</th><th>Working</th><th>emf</th></tr>` + STR.map(([n,wk,r])=>`<tr><td style="text-align:left;white-space:normal">${n}</td><td>${wk}</td><td>${r}</td></tr>`).join("");
+const AROUND = [
+  ["wind","Wind turbines","The blades turn a generator in the nacelle at the top of the tower. Research: how much of Ireland's electricity comes from wind, and how a turbine's output is matched to the grid's 50 Hz.",[["Generator","real"]],"var(--blush)"],
+  ["pylon","Power stations and the grid","Gas, hydro and wind stations all spin generators. Transformers step the voltage up to 110–400 kV for the transmission lines. Research: transmission losses on the Irish grid (EirGrid).",[["LO 3.6.5","real"]],"var(--apricot)"],
+  ["bike","Bicycle dynamo","A magnet spins inside a coil as the wheel turns, lighting the lamp. Research: why the light dims when you slow down.",[["Generator","real"]],"var(--sage)"],
+  ["hob","Induction hobs","A coil under the glass carries a high-frequency ac. The changing flux induces eddy currents in the iron pan, which heat it. Research: why some pans don't work on them.",[["Eddy currents","real"]],"var(--cream)"],
+  ["phone","Wireless charging","A coil in the pad and a coil in the phone act like a transformer with an air gap: mutual induction. Research: why the phone must sit in the right spot.",[["Mutual induction","real"]],"var(--blush)"],
+  ["car","Regenerative braking","Electric cars run their motors as generators when braking. The induced current slows the car (Lenz's law) and charges the battery.",[["Lenz's law","real"]],"var(--sage)"],
+  ["guitar","Electric guitar pick-ups","A steel string vibrates above a small magnet wrapped in a coil, changing the flux and inducing a tiny ac emf. Research: why nylon strings don't work.",[["Faraday's law","real"]],"var(--apricot)"],
+  ["plug","Chargers and adaptors","Plug-in chargers use a small transformer to step 230 V ac down to a few volts before turning it into dc. Research: why chargers get warm (efficiency).",[["Transformer","real"]],"var(--cream)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"flux",label:"Flux",col:"var(--blush)",leaves:[["Φ = BA","A at right angles to B."],["Weber","1 Wb = 1 T m²."],["Change it","Change B, the area or the angle."]]},
+  {id:"faraday",label:"Faraday's law",col:"var(--apricot)",leaves:[["Changing flux","Induces an emf."],["Rate","Faster change, bigger emf."],["N turns","E = NΔΦ/Δt."],["No change","No emf."]]},
+  {id:"lenz",label:"Lenz's law",col:"var(--sage)",leaves:[["Opposes","The change causing it."],["N in → N","Coil repels the magnet."],["N out → S","Coil attracts it."],["Energy","Work done becomes electrical energy."]]},
+  {id:"cut",label:"Moving rod",col:"var(--cream)",leaves:[["E = BLv","Rod moving across a field."],["Right hand","Direction of the current."],["Opposing force","Motor effect on the induced current."]]},
+  {id:"gen",label:"Generators",col:"var(--blush)",leaves:[["ac","Slip rings."],["dc","Split-ring commutator."],["Peak","Coil's plane along the field."],["rms","V₀/√2."]]},
+  {id:"trans",label:"Transformers",col:"var(--sage)",leaves:[["Turns ratio","Vp/Vs = Np/Ns."],["Step up/down","More or fewer secondary turns."],["Efficiency","Power out ÷ power in."],["Grid","High V, low I, low I²R."]]},
+];
+
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["flux","What is magnetic flux?","The amount of magnetic field passing through an area: Φ = BA, where A is the area at right angles to the field."],
+  ["flux","What is the unit of magnetic flux?","The weber (Wb). 1 Wb = 1 T m²."],
+  ["flux","A loop of area 0.020 m² faces a 0.50 T field. What is the flux through it?","Φ = BA = 0.50 × 0.020 = 0.010 Wb."],
+  ["flux","Give three ways to change the flux through a loop.","Change the field strength B, change the area in the field, or turn the loop relative to the field."],
+  ["faraday","What is electromagnetic induction?","Producing an emf in a conductor when the magnetic flux through it changes."],
+  ["faraday","State Faraday's law.","The size of the induced emf is proportional to the rate of change of magnetic flux (linkage)."],
+  ["faraday","Give three ways to increase the emf when a magnet is pushed into a coil.","Move the magnet faster, use a stronger magnet, use a coil with more turns."],
+  ["faraday","A magnet rests inside a coil. Is an emf induced?","No. The flux is not changing, so no emf is induced."],
+  ["faraday","What does the area under an emf–time graph for a coil equal?","The change in flux linkage, NΔΦ. It is the same however fast the change happens."],
+  ["faraday","Write the average form of Faraday's law for a coil of N turns.","E = NΔΦ/Δt (with a minus sign for the direction: E = −NΔΦ/Δt)."],
+  ["lenz","State Lenz's law.","The direction of the induced current is such that it opposes the change producing it."],
+  ["lenz","The N pole of a magnet is pushed into a coil. What pole forms at the near end of the coil?","A N pole, which repels the magnet."],
+  ["lenz","The N pole is pulled out of a coil. What pole forms at the near end?","A S pole, which attracts the magnet and opposes it leaving."],
+  ["lenz","Why is Lenz's law an example of conservation of energy?","Work must be done against the force from the induced current, and that work becomes electrical energy. If the current helped the motion, energy would come from nothing."],
+  ["lenz","What are eddy currents?","Currents induced in a solid piece of metal by a changing flux. By Lenz's law they oppose the change, as in magnetic braking."],
+  ["cut","Give the emf induced in a rod of length L moving at speed v at right angles to a field B.","E = BLv."],
+  ["cut","State Fleming's right-hand rule.","Thumb: Motion. First finger: Field. Second finger: induced Current. Used for generators."],
+  ["cut","A rod moves across a field in a closed circuit. Which way is the force on it from the induced current?","Opposite to its motion (Lenz's law), so you must keep pushing to keep it moving."],
+  ["gen","What does a generator do?","It turns kinetic energy into electrical energy by turning a coil in a magnetic field (electromagnetic induction)."],
+  ["gen","Name the main parts of a simple ac generator.","A coil (armature) turning between the poles of a magnet, slip rings and carbon brushes."],
+  ["gen","What is the difference between an ac and a dc generator?","An ac generator has slip rings, so the output alternates. A dc generator has a split-ring commutator, so the output always flows the same way."],
+  ["gen","Where is the coil when a generator's emf is biggest?","When its plane is parallel to the field: the sides cut across the field lines fastest."],
+  ["gen","What is the rms value of an alternating voltage?","The steady dc voltage that gives the same heating effect. V_rms = V₀/√2 for a sine wave."],
+  ["gen","The Irish mains is 230 V rms. What is its peak voltage?","V₀ = 230 × √2 ≈ 325 V."],
+  ["trans","How does a transformer work?","An ac in the primary coil makes a changing flux in the iron core; the flux links the secondary coil and induces an emf in it (mutual induction)."],
+  ["trans","Give the transformer equation.","Vp/Vs = Np/Ns."],
+  ["trans","Why does a transformer not work on a steady dc supply?","A steady current makes a steady flux. With no change in flux, no emf is induced in the secondary."],
+  ["trans","Why is electricity transmitted at high voltage?","For the same power (P = VI) the current is smaller, so the power lost as heat in the lines (I²R) is much smaller."],
+  ["trans","Why is a transformer core laminated?","Thin insulated layers cut down eddy currents in the core, so less energy is wasted as heat."],
+  ["trans","How do you find the efficiency of a transformer?","Power out ÷ power in × 100%. For an ideal (100%) transformer IpVp = IsVs."],
+];
+
+
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Induction</text><text x="${cx}" y="${cy+22}" text-anchor="middle">&amp; generators</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+
+let fcKnown = store.get("s36-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter((c,j)=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("s36-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("s36-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ shuffle(fcOrder); fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("s36-fc",fcKnown); fcBuild(); });
+fcBuild();
+/* ================= QUIZ ================= */
+const QUIZ = [
+  ["flux","A square loop with sides of 20 cm faces a 0.30 T field. The flux through it is:",["0.012 Wb","0.060 Wb","120 Wb","0.0012 Wb"],0,"A = 0.20 × 0.20 = 0.040 m², so Φ = BA = 0.30 × 0.040 = 0.012 Wb."],
+  ["flux","One weber is equal to:",["1 T m²","1 T m⁻²","1 A m","1 N m"],0,"Φ = BA, so the unit is tesla × square metre."],
+  ["flux","A loop faces a uniform field. Which change does NOT change the flux through it?",["Doubling the field","Turning the loop","Sliding the loop sideways, still inside the uniform field","Making the loop bigger"],2,"In a uniform field the same flux passes through the loop wherever it is, so no emf is induced."],
+  ["faraday","A magnet is held at rest inside a coil connected to a meter. The meter reads:",["A large current","A small current","Zero","A current that keeps reversing"],2,"No change in flux means no induced emf."],
+  ["faraday","The flux through a 200-turn coil changes by 3.0 × 10⁻³ Wb in 0.10 s. The average induced emf is:",["6.0 V","0.030 V","0.60 V","60 V"],0,"E = NΔΦ/Δt = 200 × 3.0 × 10⁻³ ÷ 0.10 = 6.0 V."],
+  ["faraday","A magnet is pushed into a coil twice as fast as before. The peak emf:",["Halves","Stays the same","Doubles","Is four times bigger"],2,"The flux changes twice as fast, so by Faraday's law the emf doubles. The area under the emf–time graph stays the same."],
+  ["faraday","Faraday's law says the induced emf is proportional to:",["The flux","The rate of change of flux","The current","The resistance of the coil"],1,"E = −dΦ/dt."],
+  ["lenz","The N pole of a magnet is pushed towards a coil. The near end of the coil becomes:",["A N pole","A S pole","Not magnetised","N and S in turn"],0,"It opposes the approach by repelling the N pole."],
+  ["lenz","Lenz's law is a consequence of the conservation of:",["Charge","Momentum","Energy","Mass"],2,"The work done against the opposing force becomes the electrical energy."],
+  ["lenz","A magnet is dropped down a long copper tube. Compared with a plastic tube, it falls:",["Faster","At the same speed","More slowly","It sticks to the copper"],2,"Eddy currents induced in the copper oppose the magnet's motion. Copper is not magnetic, so there is no other attraction."],
+  ["cut","A rod 0.50 m long moves at 4.0 m s⁻¹ at right angles to a 0.20 T field. The emf between its ends is:",["0.40 V","10 V","1.6 V","0.025 V"],0,"E = BLv = 0.20 × 0.50 × 4.0 = 0.40 V."],
+  ["cut","In Fleming's right-hand rule, the thumb points along the:",["Field","Induced current","Motion","Force on the electrons"],2,"thuMb = Motion, First finger = Field, seCond finger = induced Current."],
+  ["gen","The output of a generator with slip rings is:",["Steady dc","Alternating","Always zero","dc that rises and falls"],1,"Each end of the coil stays on the same brush, so the output reverses whenever the coil's emf reverses."],
+  ["gen","The emf of a simple generator is zero when the plane of the coil is:",["Parallel to the field","At right angles to the field","At 45° to the field","Never zero"],1,"Then the sides move along the field lines: at that instant the flux is not changing."],
+  ["gen","An alternating voltage has a peak value of 170 V. Its rms value is about:",["240 V","120 V","85 V","170 V"],1,"V_rms = V₀/√2 = 170 ÷ 1.414 = 120 V."],
+  ["gen","The split-ring commutator in a dc generator:",["Makes the emf in the coil dc","Swaps the connections every half turn so the output does not reverse","Increases the voltage","Works the same way as slip rings"],1,"The emf in the coil still alternates; the commutator flips the connections as it reverses."],
+  ["trans","A transformer has 100 turns on its primary and 2000 on its secondary. The input is 12 V ac. The output is:",["0.60 V","240 V","24 V","12 V"],1,"Vs = Vp × Ns/Np = 12 × 2000 ÷ 100 = 240 V."],
+  ["trans","Why is electricity sent along the grid at very high voltage?",["To make it travel faster","So the current, and so the I²R loss, is small","Because generators produce 400 kV","To make the lines safer"],1,"For the same power P = VI, a higher V means a smaller I, and the loss I²R falls with I²."],
+  ["trans","An ideal transformer steps 230 V down to 11.5 V. The secondary current is 2.0 A. The primary current is:",["40 A","0.10 A","2.0 A","0.20 A"],1,"IpVp = IsVs, so Ip = 11.5 × 2.0 ÷ 230 = 0.10 A."],
+  ["trans","A transformer takes 500 W from the mains and delivers 470 W. Its efficiency is:",["94%","106%","6%","47%"],0,"Efficiency = 470 ÷ 500 × 100% = 94%."],
+];
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Investigate","Observe, study or make a detailed and systematic examination to establish facts and reach new conclusions.","Investigate the relationship between a change in magnetic flux and the emf induced in a coil."],
+  ["Model","Represent a physical situation with a relationship, equation, diagram or simulation that can be used to make predictions.","Model an ac generator."],
+  ["Solve","Work out an answer by reasoning and calculation, showing the steps.","Solve problems involving the efficiency of transformers."],
+  ["Describe","Give a detailed account of the main points, using words, diagrams and examples.","Describe an experiment to demonstrate Faraday's law."],
+  ["Explain","Give a detailed account including reasons or causes.","Explain why the grid transmits electricity at high voltage."],
+  ["Calculate","Obtain a numerical answer, showing the relevant stages in the working.","Calculate the output voltage of a transformer with 50 primary turns and 1000 secondary turns on a 12 V supply."],
+  ["State","Give a short answer with no explanation needed.","State Lenz's law."],
+  ["Use","Apply knowledge or a method to a situation.","Use Lenz's law to find the direction of the induced current."],
+];
+
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = shuffle(QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic));
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("s36-best",null); if(best==null||pct>best) store.set("s36-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[0-9]/.test(g.t[0]) ? "#" : g.t[0].toUpperCase();
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("") + `<p class="result" style="grid-column:1/-1">General meanings to help you answer; always read the full question and the marks available.</p>`;
+function parseNum(s){
+  s=String(s).trim().replace(/\s+/g,"").replace(/,/g,".").replace(/[−–]/g,"-");
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,ch=>({"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"})[ch]);
+  s=s.replace(/[x×*]10\^?/i,"e");
+  return parseFloat(s);
+}
+// Calculation trainer
+const cm2m = c => s3(c/100);
+const PTYPES = {
+  phi:{ name:"Φ = BA", gen(){ const B=pick([0.05,0.1,0.2,0.25,0.4,0.5]), sd=pick([5,8,10,12,20]), A=(sd/100)**2, P=B*A;
+    return { q:`A square loop with sides of <b>${sd} cm</b> faces a uniform magnetic field of <b>${B} T</b> (the field is at right angles to the loop). Calculate the magnetic flux through the loop.`, ans:P, unit:"Wb", steps:[`A = ${cm2m(sd)} × ${cm2m(sd)} = ${s3(A)} m²`,`Φ = BA = ${B} × ${s3(A)}`,`Φ = ${sci(P)} Wb`] }; } },
+  avg:{ name:"E = NΔΦ/Δt", gen(){ const N=pick([50,100,200,500]), dP=pick([2e-4,5e-4,1e-3,3e-3,4e-3]), t=pick([0.05,0.1,0.2,0.5]), E=N*dP/t;
+    return { q:`The magnetic flux through each turn of a coil of <b>${N} turns</b> changes by <b>${sci(dP,2)} Wb</b> in <b>${t} s</b>. Calculate the average emf induced.`, ans:E, unit:"V", steps:["E = NΔΦ / Δt",`E = ${N} × ${sci(dP,2)} ÷ ${t}`,`E = ${s3(E)} V`] }; } },
+  pull:{ name:"Coil pulled out", gen(){ const N=pick([20,50,100,200]), B=pick([0.1,0.2,0.5]), sd=pick([4,5,10]), t=pick([0.1,0.2,0.25,0.5]), A=(sd/100)**2, dP=B*A, E=N*dP/t;
+    return { q:`A square coil of <b>${N} turns</b> with sides of <b>${sd} cm</b> faces a <b>${B} T</b> field. It is pulled completely out of the field in <b>${t} s</b>. Calculate the average emf induced.`, ans:E, unit:"V", steps:[`ΔΦ = BA = ${B} × ${s3(A)} = ${sci(dP)} Wb`,"E = NΔΦ / Δt",`E = ${N} × ${sci(dP)} ÷ ${t} = ${s3(E)} V`] }; } },
+  blv:{ name:"E = BLv", gen(){ const B=pick([0.1,0.2,0.4,0.5]), L=pick([10,20,25,50]), v=pick([2,3,4,5,8,10]), E=B*L/100*v;
+    return { q:`A metal rod <b>${L} cm</b> long moves at <b>${v} m s⁻¹</b> at right angles to a uniform field of <b>${B} T</b>. Calculate the emf induced between its ends.`, ans:E, unit:"V", steps:["E = BLv",`E = ${B} × ${cm2m(L)} × ${v}`,`E = ${s3(E)} V`] }; } },
+  rod:{ name:"Rod: current", gen(){ const B=pick([0.2,0.5]), L=pick([0.1,0.2,0.4]), v=pick([2,5,10]), R=pick([0.5,2,4,5]), E=B*L*v, I=E/R;
+    return { q:`A rod <b>${L} m</b> long slides at <b>${v} m s⁻¹</b> along rails at right angles to a <b>${B} T</b> field. The circuit has a total resistance of <b>${R} Ω</b>. Calculate the induced current.`, ans:I, unit:"A", steps:[`E = BLv = ${B} × ${L} × ${v} = ${s3(E)} V`,"I = E / R",`I = ${s3(E)} ÷ ${R} = ${s3(I)} A`] }; } },
+  tV:{ name:"Transformer: Vs", gen(){ let Np, Ns; do { Np=pick([50,100,200,500,1000]); Ns=pick([25,50,100,250,2000,5000]); } while(Np===Ns); const Vp=pick([6,12,24,230]), Vs=Vp*Ns/Np;
+    return { q:`A transformer has <b>${Np} turns</b> on its primary coil and <b>${Ns} turns</b> on its secondary coil. The primary is connected to a <b>${Vp} V</b> ac supply. Calculate the output voltage.`, ans:Vs, unit:"V", steps:["Vp / Vs = Np / Ns, so Vs = Vp × Ns / Np",`Vs = ${Vp} × ${Ns} ÷ ${Np}`,`Vs = ${s3(Vs)} V (${Ns>Np?"step-up":"step-down"})`] }; } },
+  tN:{ name:"Transformer: Ns", gen(){ const Np=pick([1150,2300,4600]), Vs=pick([6,9,12,23,46,115]), Ns=Np*Vs/230;
+    return { q:`A transformer with <b>${Np} turns</b> on its primary coil steps <b>230 V</b> down to <b>${Vs} V</b>. Calculate the number of turns on its secondary coil.`, ans:Ns, unit:"turns", steps:["Ns / Np = Vs / Vp, so Ns = Np × Vs / Vp",`Ns = ${Np} × ${Vs} ÷ 230`,`Ns = ${s3(Ns)} turns`] }; } },
+  tI:{ name:"Ideal: find Ip", gen(){ const Vs=pick([6,12,24]), Is=pick([0.5,1,2,5]), Ip=Vs*Is/230;
+    return { q:`An ideal transformer steps <b>230 V</b> down to <b>${Vs} V</b>. The current in the secondary is <b>${Is} A</b>. Calculate the current in the primary.`, ans:Ip, unit:"A", steps:["Ideal: IpVp = IsVs, so Ip = IsVs / Vp",`Ip = ${Is} × ${Vs} ÷ 230`,`Ip = ${s3(Ip)} A`] }; } },
+  eff:{ name:"Efficiency", gen(){ const Vs=pick([12,24,46,115]), Is=pick([2,4,5,8]), e=pick([80,85,90,95]), Po=Vs*Is, Ip=+(Po/(e/100)/230).toPrecision(3), Pi=230*Ip, eta=Po/Pi*100;
+    return { q:`A transformer takes <b>${Ip} A</b> from the <b>230 V</b> mains and delivers <b>${Is} A</b> at <b>${Vs} V</b>. Calculate its efficiency, in %.`, ans:eta, unit:"%", steps:[`Power out = VsIs = ${Vs} × ${Is} = ${s3(Po)} W`,`Power in = VpIp = 230 × ${Ip} = ${s3(Pi)} W`,`Efficiency = ${s3(Po)} ÷ ${s3(Pi)} × 100% = ${s3(eta)}%`] }; } },
+  rms:{ name:"rms and peak", gen(){ const k=pick([0,1,2]);
+    if(k===0){ const V0=pick([10,50,100,170,340]), r=V0/Math.SQRT2; return { q:`An alternating voltage has a peak value of <b>${V0} V</b>. Calculate its rms value.`, ans:r, unit:"V", steps:["V_rms = V₀ / √2",`V_rms = ${V0} ÷ 1.414`,`V_rms = ${s3(r)} V`] }; }
+    if(k===1){ const Vr=pick([6,12,110,120,230]), p=Vr*Math.SQRT2; return { q:`An ac supply is <b>${Vr} V</b> rms. Calculate its peak voltage.`, ans:p, unit:"V", steps:["V_rms = V₀ / √2, so V₀ = V_rms × √2",`V₀ = ${Vr} × 1.414`,`V₀ = ${s3(p)} V`] }; }
+    const I0=pick([0.5,2,3,5,10]), r=I0/Math.SQRT2; return { q:`An alternating current has a peak value of <b>${I0} A</b>. Calculate its rms value.`, ans:r, unit:"A", steps:["I_rms = I₀ / √2",`I_rms = ${I0} ÷ 1.414`,`I_rms = ${s3(r)} A`] }; } },
+  loss:{ name:"Grid loss", gen(){ const P=pick([10,20,50,100]), V=pick([110,220,400]), R=pick([1,2,5]), I=P*1e6/(V*1e3), L=I*I*R/1000;
+    return { q:`A power station sends <b>${P} MW</b> along transmission lines of total resistance <b>${R} Ω</b> at <b>${V} kV</b>. Calculate the power lost as heat in the lines, in kW.`, ans:L, unit:"kW", steps:[`I = P / V = ${P} × 10⁶ ÷ ${V} × 10³ = ${s3(I)} A`,"P_loss = I²R",`P_loss = ${s3(I)}² × ${R} = ${sci(L*1000)} W = ${s3(L)} kW`] }; } },
+};
+
+
+let pType="phi", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{
+  const x=parseNum($("paIn").value);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a number first, for example 0.25 or 3e-3.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= Math.abs(pCur.ans)*0.02;
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Check: convert cm to m (and cm² to m²) first, and type powers of ten as e.g. 3e-3. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+// Drill: Lenz's law, which way?
+const WOPTS = { pole:["N pole","S pole"], force:["Repelled","Attracted"], meter:["Right","Left"], rod:["Up the page","Down the page"] };
+function wwNew(){ const type=pick(["pole","force","meter","rod"]), q={type};
+  if(type!=="rod"){ q.pole=pick(["N","S"]); q.dir=pick([1,-1]); const other=q.pole==="N"?"S":"N", mv=q.dir>0?"pushed into":"pulled out of";
+    if(type==="pole"){ const near=q.dir>0?q.pole:other; q.ans=near==="N"?0:1;
+      q.txt=`The <b>${q.pole} pole</b> of a magnet is <b>${mv}</b> a coil in a closed circuit. What pole does the induced current make at the near end of the coil?`;
+      q.why=`Lenz's law: the coil opposes the change. ${q.dir>0?`It repels the approaching ${q.pole} pole by making a ${q.pole} pole`:`It attracts the departing ${q.pole} pole by making a ${other} pole`} at the near end.`; }
+    else if(type==="force"){ q.ans=q.dir>0?0:1;
+      q.txt=`The <b>${q.pole} pole</b> of a magnet is <b>${mv}</b> a coil in a closed circuit. While it moves, is the magnet repelled or attracted by the coil?`;
+      q.why=`${q.dir>0?"Moving in: the coil repels it, opposing the approach.":"Moving out: the coil attracts it, opposing it leaving."} Which pole it is doesn't matter: the induced current always opposes the motion.`; }
+    else { const sgn=(q.pole==="N"?1:-1)*q.dir; q.ans=sgn>0?0:1;
+      q.txt=`Pushing the N pole into a coil makes the meter swing <b>right</b>. Which way does it swing when the <b>${q.pole} pole</b> is <b>${mv}</b> the coil?`;
+      q.why=`Reversing the pole or reversing the motion reverses the current; reversing both leaves it the same. Here: ${q.pole==="N"?"same pole":"opposite pole"} and ${q.dir>0?"same motion":"opposite motion"}, so it swings ${sgn>0?"right":"left"}.`; } }
+  else { q.vd=pick([1,-1]); q.bd=pick([1,-1]); const up=q.vd*q.bd>0; q.ans=up?0:1;
+    q.txt=`Looking down on two rails. The field is <b>${q.bd>0?"into":"out of"}</b> the page and the rod moves to the <b>${q.vd>0?"right":"left"}</b>. Which way does the induced current flow in the rod?`;
+    q.why=`Fleming's right-hand rule: thumb to the ${q.vd>0?"right":"left"} (motion), first finger ${q.bd>0?"into":"out of"} the page (field): your second finger points ${up?"up":"down"} the page (current). Check with Lenz's law: the force on this current opposes the motion.`; }
+  return q; }
+let dq = { q:null, sel:null, shown:false, streak:0 };
+let predC=null;
+function pdNew(){ dq={...dq,q:wwNew(),sel:null,shown:false};
+  $("predQ").innerHTML=dq.q.txt;
+  $("predOpts").querySelector(".btns").innerHTML=WOPTS[dq.q.type].map((t,i)=>`<button data-a="${i}">${t}</button>`).join("");
+  $("predFb").innerHTML=""; if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||dq.shown) return; dq.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(dq.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const ok=dq.sel===dq.q.ans; dq.streak=ok?dq.streak+1:0; dq.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> Answer: <b>${WOPTS[dq.q.type][dq.q.ans]}</b>. ${dq.q.why}${ok?` Streak: ${dq.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+
+// Long questions
+const LONGQ = [
+  { title:"Investigating Faraday's law", intro:"A bar magnet is pushed into a coil of 250 turns connected to a centre-zero meter (or a data logger that records the emf).",
+    parts:[["a","Describe what the meter shows as the magnet is (i) pushed in, (ii) held still inside the coil, (iii) pulled out.",9,"(i) the needle deflects one way (3); (ii) it returns to zero (3); (iii) it deflects the opposite way (3)."],
+      ["b","State Faraday's law and use it to explain the reading in (ii).",9,"The induced emf is proportional to (3) the rate of change of magnetic flux (linkage) (3); with the magnet at rest the flux does not change, so no emf is induced (3)."],
+      ["c","The flux through each turn rises from 0 to 4.0 × 10⁻⁴ Wb in 0.20 s. Calculate the average emf induced.",6,"E = NΔΦ/Δt (3) = 250 × 4.0 × 10⁻⁴ ÷ 0.20 = 0.50 V (3)."],
+      ["d","The magnet is pushed in again in 0.10 s. What is the new average emf? What happens to the area under the emf–time graph? Explain.",9,"1.0 V (3); the area stays the same (3); it equals NΔΦ, which does not depend on the time taken (3)."],
+      ["e","State Lenz's law and use it to say whether the coil attracts or repels the magnet as its N pole is pushed in.",9,"The induced current opposes the change producing it (3); the near end of the coil becomes a N pole (3); so the coil repels the magnet (3)."]] },
+  { title:"The ac generator", intro:"A simple ac generator has a rectangular coil of 80 turns, each of area 0.015 m², turning at 50 revolutions per second in a uniform field of 0.12 T.",
+    parts:[["a","Draw a labelled diagram of a simple ac generator.",9,"Coil between the poles of a magnet (3); slip rings on the axle (3); carbon brushes connected to the external circuit (3)."],
+      ["b","Explain how the generator produces an alternating emf.",9,"As the coil turns, the flux through it changes / its sides cut the field lines (3); by Faraday's law an emf is induced (3); it reverses every half turn because each side moves across the field first one way and then the other (3)."],
+      ["c","Calculate the maximum flux through one turn of the coil.",6,"Φ = BA (3) = 0.12 × 0.015 = 1.8 × 10⁻³ Wb (3)."],
+      ["d","In a quarter of a turn the flux through each turn falls from its maximum to zero. Calculate the time for a quarter turn and the average emf in that time.",9,"T = 1/50 = 0.020 s, so a quarter turn takes 0.0050 s (3); E = NΔΦ/Δt (3) = 80 × 1.8 × 10⁻³ ÷ 0.0050 = 28.8 V ≈ 29 V (3)."],
+      ["e","The peak output is 45 V. Calculate the rms voltage, and say what change would give a dc output.",9,"V_rms = V₀/√2 (3) = 45 ÷ 1.414 = 32 V (31.8 V) (3); replace the slip rings with a split-ring commutator (3)."]] },
+  { title:"Transformers and the National Grid", intro:"A power station generates electricity at 20 kV. A transformer steps it up to 400 kV for transmission. Near a town the voltage is stepped down again.",
+    parts:[["a","Explain how a transformer works.",9,"An ac in the primary gives a changing magnetic flux in the iron core (3); the core links this flux to the secondary coil (3); the changing flux induces an emf in the secondary (mutual induction) (3)."],
+      ["b","The step-up transformer has 500 turns on its primary coil. How many turns are on its secondary coil?",6,"Ns = Np × Vs/Vp (3) = 500 × 400 ÷ 20 = 10 000 turns (3)."],
+      ["c","The station sends 200 MW. Calculate the current in the lines at 400 kV and the power lost in lines of total resistance 4.0 Ω.",9,"I = P/V = 200 × 10⁶ ÷ 400 × 10³ = 500 A (3); P = I²R (3) = 500² × 4.0 = 1.0 × 10⁶ W = 1.0 MW (3)."],
+      ["d","Calculate the power that would be lost if the same power were sent at 20 kV. Use your answers to explain why the grid uses high voltages.",9,"I = 200 × 10⁶ ÷ 20 × 10³ = 10 000 A (3); loss = 10 000² × 4.0 = 4.0 × 10⁸ W, more than the power sent (3); high voltage means low current, and the loss depends on I², so far less energy is wasted (3)."],
+      ["e","A transformer that steps 230 V down to 12 V is 92% efficient. It delivers 3.0 A at 12 V. Calculate the current in its primary coil.",9,"Power out = 12 × 3.0 = 36 W (3); power in = 36 ÷ 0.92 = 39.1 W (3); Ip = 39.1 ÷ 230 = 0.17 A (3)."]] },
+];
+const RAG = ["State what magnetic flux is and use Φ = BA","Convert areas from cm² to m²","Describe how to induce an emf in a coil","State Faraday's law and use E = NΔΦ/Δt","Explain why there is no emf when nothing changes","State Lenz's law and use it to find the direction of an induced current","Explain Lenz's law using conservation of energy","Use E = BLv and Fleming's right-hand rule","Describe an ac generator and label its parts","Explain how a dc generator differs (split-ring commutator)","Use V_rms = V₀/√2 and I_rms = I₀/√2","Explain how a transformer works and use Vp/Vs = Np/Ns","Solve problems on transformer efficiency","Explain why the grid transmits at high voltage (I²R losses)"];
+const SKILLS = [["Plan a fair test","Change one thing (speed, turns or magnet strength) and keep the others the same.","Faraday lab"],["Use a data logger","A voltage sensor records the emf many times a second, so you see the whole emf–time graph.","Faraday lab"],["Collect primary data","Take at least six readings over the whole range of speeds and repeat any that look odd.","Moving rod lab"],["Use a slope","The slope of emf against v is BL: divide by L to find B.","Moving rod lab"],["Make and test a prediction","Use Lenz's law to predict which way the meter swings before you move the magnet.","Lenz lab"],["Use a model","Explain the shape of a generator's output from the position of the coil.","Generator lab"],["Use secondary sources","Find real data on Irish grid losses and electricity generation (for example EirGrid, SEAI) and judge how reliable each source is.","Transformers lab"],["Work safely","Never open mains equipment: use low-voltage ac supplies for transformer experiments.","All labs"]];
+
+
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const ragState=store.get("s36-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("s36-rag",ragState); ragRender(); });
+ragRender();
+const skState=store.get("s36-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("s36-skills",skState); });
+function sorter(listId,outId,DATA,NAMES,S){
+  $(listId).innerHTML = S.order.map(k=>{ const [d,c,note]=DATA[k], a=S.ans[k];
+    return `<div class="row ${a==null?"":a===c?"ok":"no"}"><span>${d}${a!=null?`<small>${a===c?"✓":"✗"} ${note}</small>`:""}</span><div class="btns">${Object.keys(NAMES).map(x=>`<button data-k="${k}" data-v="${x}" ${a!=null?"disabled":""}>${NAMES[x]}</button>`).join("")}</div></div>`; }).join("");
+  const done=Object.keys(S.ans).length, right=Object.entries(S.ans).filter(([k,a])=>a===DATA[k][1]).length;
+  setReadout($(outId),[["Sorted",`${done} / ${DATA.length}`],["Correct",`${right}`],["Score",done?Math.round(right/done*100)+"%":"–"]]);
+}
+/* ================= DRAWINGS ================= */
+const noise = f => 1+(Math.random()*2-1)*f;
+const lbl = (ctx,t,x,y,col,fs,al) => text(ctx,t,x,y,col||C.ink,F(fs||12),al||"center");
+function wireSym(ctx,x,y,I,r=10){ circle(ctx,x,y,r,C.cream,C.ink,1.8); if(I>0) circle(ctx,x,y,Math.max(2,r*0.28),"#3b2b21"); else if(I<0){ const q=r*0.5; line(ctx,x-q,y-q,x+q,y+q,"#3b2b21",2); line(ctx,x-q,y+q,x+q,y-q,"#3b2b21",2); } }
+function pole(ctx,x,y,wd,ht,n,fs){ rrect(ctx,x,y,wd,ht,5,n==="N"?C.terra:C.ray2,C.ink,1.2); text(ctx,n,x+wd/2,y+ht/2,C["on-accent"],F(fs||14),"center","middle"); }
+function bigFz(ctx,x,y,r,out,col){ circle(ctx,x,y,r,C.surface,col,2.6); if(out) circle(ctx,x,y,Math.max(2.5,r*0.25),col); else { const q=r*0.55; line(ctx,x-q,y-q,x+q,y+q,col,2.6); line(ctx,x-q,y+q,x+q,y-q,col,2.6); } }
+function plotCurve(s,fn,o){ const {ctx,w,h}=s; bg(ctx,w,h,o.bgc); const padL=50,padR=12,padT=12,padB=30, [x0,x1]=o.xr, [y0,y1]=o.yr;
+  const X=v=>padL+(v-x0)/(x1-x0)*(w-padL-padR), Y=v=>h-padB-(v-y0)/(y1-y0)*(h-padT-padB);
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  o.xt.forEach(v=>{ ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),h-padB); ctx.stroke(); text(ctx,String(v),X(v),h-padB+14,C.muted,M(10),"center"); });
+  const st=niceStep((y1-y0)/4); for(let v=Math.ceil(y0/st)*st; v<=y1+1e-12; v+=st){ ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(w-padR,Y(v)); ctx.stroke(); text(ctx,trim(v),padL-5,Y(v)+3,C.muted,M(10),"right"); }
+  if(y0<0) line(ctx,padL,Y(0),w-padR,Y(0),C.muted,1.2);
+  ctx.save(); ctx.strokeStyle=C.olive; ctx.lineWidth=2.2; ctx.beginPath(); for(let k=0;k<=240;k++){ const x=x0+(x1-x0)*k/240, y=fn(x); k?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore();
+  if(o.mx!=null) circle(ctx,X(o.mx),Y(fn(o.mx)),5.5,C.terra,C.surface,2);
+  text(ctx,o.xl,w-padR,h-6,C.ink,F(11),"right"); text(ctx,o.yl,padL+4,padT+10,C.ink,F(11)); }
+
+// 1. Current balance (wire end on, N pole on the left: current out of the page is pushed up)
+function drawCoilAt(ctx,X0,Y0,w,h,o){ const cp=o.compact, pw=cp?20:30, top=Y0+(cp?6:10), bot=Y0+h-(cp?6:10), mag=o.mag||1;
+  pole(ctx,X0+3,top,pw,bot-top,mag>0?"N":"S",cp?11:15); pole(ctx,X0+w-3-pw,top,pw,bot-top,mag>0?"S":"N",cp?11:15);
+  const x0=X0+5+pw, x1=X0+w-5-pw, cx=X0+w/2, cy=(top+bot)/2, R=Math.min((x1-x0)*0.38,(bot-top)*0.36), wr=cp?7:10;
+  for(const k of [-0.8,-0.27,0.27,0.8]){ const y=cy+k*(bot-top)*0.5; line(ctx,x0,y,x1,y,C.sage,1.2,[4,5]); arrowHead(ctx,mag>0?x0+12:x1-12,y,mag>0?0:Math.PI,C.sage,6); }
+  line(ctx,cx,cy-R-14,cx,cy+R+14,C.line,1.4,[3,4]);
+  const ar=o.a*Math.PI/180, Ax=cx+R*Math.cos(ar), Ay=cy-R*Math.sin(ar), Bx=cx-R*Math.cos(ar), By=cy+R*Math.sin(ar);
+  line(ctx,Ax,Ay,Bx,By,C.apricot,cp?5:7); circle(ctx,cx,cy,cp?3:4,C.ink);
+  wireSym(ctx,Ax,Ay,o.sA||0,wr); wireSym(ctx,Bx,By,-(o.sA||0),wr);
+  if(!cp){ text(ctx,"A",Ax+(Math.cos(ar)>=0?wr+4:-wr-4),Ay-wr,C.terra,F(12),Math.cos(ar)>=0?"left":"right"); text(ctx,"B",Bx+(Math.cos(ar)>=0?-wr-4:wr+4),By-wr,C.olive,F(12),Math.cos(ar)>=0?"right":"left"); }
+  if(o.forces && o.sA){ const up=o.sA*mag>0, L=o.fl||(cp?22:36), s=up?-1:1;
+    arrow(ctx,Ax,Ay+s*wr,Ax,Ay+s*(wr+L),C.terra,2.8); arrow(ctx,Bx,By-s*wr,Bx,By-s*(wr+L),C.terra,2.8);
+    const tau=o.sA*mag*Math.cos(ar);
+    if(Math.abs(tau)>0.04){ const rr=R*0.5, acw=tau>0, a1=acw?-0.2*Math.PI:-0.8*Math.PI, a2=acw?-0.8*Math.PI:-0.2*Math.PI;
+      ctx.save(); ctx.strokeStyle=C.ray2; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(cx,cy,rr,a1,a2,acw); ctx.stroke(); ctx.restore();
+      arrowHead(ctx,cx+rr*Math.cos(a2),cy+rr*Math.sin(a2),acw?a2-Math.PI/2:a2+Math.PI/2,C.ray2,8); } } }
+function drawCoil(ctx,w,h,o){ bg(ctx,w,h,o.bgc); drawCoilAt(ctx,0,0,w,h,o); }
+
+/* ================= DRAWINGS (3.6) ================= */
+const PHI0 = 2e-4;
+// 1. Square loop seen edge on in a uniform field
+function drawFlux(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, cx=w*0.5, cy=h*0.5, top=cp?8:14, bot=h-(cp?8:14);
+  const sp=Math.max(8,3.6/o.B), th=o.th*Math.PI/180, Lp=(bot-top)*0.86*(o.side/20), ext=Lp/2*Math.cos(th);
+  let n=0, y=cy-Math.floor((cy-top)/sp)*sp;
+  for(; y<=bot+0.1; y+=sp){ const thr=Math.abs(y-cy)<ext-0.5; if(thr) n++;
+    line(ctx,8,y,w-8,y,thr?C.terra:C.sage,thr?2.2:1.2); arrowHead(ctx,w*0.86,y,0,thr?C.terra:C.sage,7); }
+  o.n=n;
+  const dx=Lp/2*Math.sin(th), dy=Lp/2*Math.cos(th);
+  line(ctx,cx+dx,cy-dy,cx-dx,cy+dy,C.apricot,cp?6:8); circle(ctx,cx+dx,cy-dy,cp?3:4,C.ink); circle(ctx,cx-dx,cy+dy,cp?3:4,C.ink);
+  const nl=cp?26:40; line(ctx,cx,cy,cx+nl*Math.cos(th),cy+nl*Math.sin(th),C.ray2,2,[4,4]); arrowHead(ctx,cx+nl*Math.cos(th),cy+nl*Math.sin(th),th,C.ray2,8);
+  if(o.th>0){ ctx.save(); ctx.strokeStyle=C.ray2; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,nl*0.6,0,th); ctx.stroke(); ctx.restore(); text(ctx,"θ",cx+nl*0.75*Math.cos(th/2)+4,cy+nl*0.75*Math.sin(th/2)+4,C.ray2,F(fs)); }
+  text(ctx,"B",w-14,top+12,C.olive,F(fs+2),"center");
+  if(!cp){ text(ctx,"loop, seen edge on",12,h-10,C.muted,F(11)); text(ctx,`${n} lines through the loop`,w-12,h-10,C.terra,F(11),"right"); text(ctx,"normal",cx+nl*Math.cos(th)+8,cy+nl*Math.sin(th)+14,C.ray2,F(11)); } }
+
+// 2. Bar magnet, coil and centre-zero meter
+function drawCoilMag(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12;
+  const cy=h*0.36, rh=Math.min(h*0.2,w*0.12), x0=w*0.52, x1=w*0.92, nL=Math.max(4,Math.min(12,Math.round((o.N||100)/30)));
+  const ml=Math.min(w*0.3,150), mh=rh*0.9, xFar=w*0.04+ml, xIn=x0+(x1-x0)*0.55, tip=xFar+(o.p||0)*(xIn-xFar), rx=Math.max(4,rh*0.28);
+  const loops=[]; for(let i=0;i<nL;i++) loops.push(x0+(x1-x0)*(i+0.5)/nL);
+  ctx.save(); ctx.strokeStyle=C.olive; ctx.lineWidth=cp?1.8:2.4; loops.forEach(x=>{ ctx.beginPath(); ctx.ellipse(x,cy,rx,rh,0,Math.PI/2,3*Math.PI/2); ctx.stroke(); }); ctx.restore();
+  const far=o.pole==="N"?"S":"N";
+  pole(ctx,tip-ml,cy-mh/2,ml/2,mh,far,cp?11:14); pole(ctx,tip-ml/2,cy-mh/2,ml/2,mh,o.pole,cp?11:14);
+  ctx.save(); ctx.strokeStyle=C.apricot; ctx.lineWidth=cp?2.6:3.4; loops.forEach(x=>{ ctx.beginPath(); ctx.ellipse(x,cy,rx,rh,0,-Math.PI/2,Math.PI/2); ctx.stroke(); }); ctx.restore();
+  if(o.moving){ const ax=tip-ml/2, ay=cy-mh/2-(cp?9:14), L=cp?16:24; arrow(ctx,ax-o.moving*L,ay,ax+o.moving*L,ay,C.ink,2.4); if(!cp) text(ctx,o.moving>0?"moving in":"moving out",ax,ay-8,C.ink,F(11),"center"); }
+  // meter
+  const mr=Math.min(h*0.17,46), mx=(x0+x1)/2, bw=2.2*mr, bh=1.2*mr, bx=mx-bw/2, by=h-(cp?6:10)-bh;
+  ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(loops[0],cy+rh); ctx.lineTo(loops[0],by+bh/2); ctx.lineTo(bx,by+bh/2);
+  ctx.moveTo(loops[nL-1],cy+rh); ctx.lineTo(loops[nL-1],by+bh/2); ctx.lineTo(bx+bw,by+bh/2); ctx.stroke(); ctx.restore();
+  rrect(ctx,bx,by,bw,bh,8,C["surface-2"],C.ink,1.6);
+  const px=mx, py=by+bh-6, nl=mr*0.95;
+  for(let a=-50;a<=50;a+=25){ const r=a*Math.PI/180; line(ctx,px+Math.sin(r)*nl*0.82,py-Math.cos(r)*nl*0.82,px+Math.sin(r)*nl*0.95,py-Math.cos(r)*nl*0.95,C.muted,1.4); }
+  const na=Math.max(-1,Math.min(1,o.emf||0))*50*Math.PI/180; line(ctx,px,py,px+Math.sin(na)*nl*0.9,py-Math.cos(na)*nl*0.9,C.terra,2.4); circle(ctx,px,py,3,C.ink);
+  text(ctx,"0",px,by+11,C.muted,F(9),"center");
+  if(!cp) text(ctx,"centre-zero meter",bx-6,by+bh-4,C.muted,F(11),"right");
+  // Lenz: induced poles, current seen from the magnet, force on the magnet
+  if(o.showPoles && o.moving){ const near=o.moving>0?o.pole:far, farEnd=near==="N"?"S":"N", br=cp?9:11;
+    const badge=(x,l)=>{ circle(ctx,x,cy-rh-br-4,br,l==="N"?C.terra:C.ray2,C.ink,1.2); text(ctx,l,x,cy-rh-br-4,C["on-accent"],F(cp?10:12),"center","middle"); };
+    badge(loops[0],near); badge(loops[nL-1],farEnd);
+    const ix=w-(cp?18:26), iy=cp?18:24, ir=cp?9:12, acw=near==="N";
+    circle(ctx,ix,iy,ir,null,C.olive,1.4); ctx.save(); ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ix,iy,ir,acw?-0.3:Math.PI+0.3,acw?-Math.PI+0.3:0.3+0.0001,acw); ctx.stroke(); ctx.restore();
+    const ea=acw?-Math.PI+0.3:0.3; arrowHead(ctx,ix+ir*Math.cos(ea),iy+ir*Math.sin(ea),acw?ea-Math.PI/2:ea+Math.PI/2,C.terra,7);
+    if(!cp) text(ctx,"current seen from the magnet",ix-ir-6,iy+4,C.muted,F(10),"right");
+    const fx=tip-ml/2, fy=cy+mh/2+(cp?10:16), FL=cp?18:28, dirF=o.moving>0?-1:1; arrow(ctx,fx,fy,fx+dirF*FL,fy,C.ray2,2.6);
+    if(!cp) text(ctx,o.moving>0?"coil repels the magnet":"coil attracts the magnet",fx,fy+16,C.ray2,F(11),"center"); } }
+
+// emf–time trace
+function drawTrace(s,o){ const {ctx,w,h}=s; bg(ctx,w,h,o.bgc); const padL=46,padR=10,padT=12,padB=24, Y=v=>padT+(h-padT-padB)*(0.5-v/(2*o.scale));
+  [-1,-0.5,0,0.5,1].forEach(k=>{ const v=k*o.scale, y=Y(v); line(ctx,padL,y,w-padR,y,k===0?C.muted:C.grid,k===0?1.2:1); text(ctx,trim(v*o.mul),padL-5,y+3,C.muted,M(10),"right"); });
+  const n=o.hist.length; if(n>1){ ctx.save(); ctx.strokeStyle=C.terra; ctx.lineWidth=2.2; ctx.beginPath(); o.hist.forEach((v,i)=>{ const x=padL+(w-padL-padR)*(i+o.len-n)/(o.len-1), y=Y(Math.max(-o.scale,Math.min(o.scale,v))); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.restore(); }
+  text(ctx,o.xl,w-padR,h-7,C.ink,F(11),"right"); text(ctx,o.yl,padL+4,padT+10,C.ink,F(11)); }
+
+// 4. Rod on rails, top view
+function drawRails(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, yT=h*0.2, yB=h*(cp?0.8:0.74), xL=cp?26:44, xR=w-8, vd=o.vdir||1, dir=o.dir||1;
+  const gs=cp?22:28; for(let x=xL+gs*0.7;x<xR;x+=gs) for(let y=yT+gs*0.5;y<yB-4;y+=gs){ if(dir>0){ const q=3.2; line(ctx,x-q,y-q,x+q,y+q,C.sage,1.4); line(ctx,x-q,y+q,x+q,y-q,C.sage,1.4); } else circle(ctx,x,y,2.4,C.sage); }
+  line(ctx,xL,yT,xR,yT,C.muted,4); line(ctx,xL,yB,xR,yB,C.muted,4); line(ctx,xL,yT,xL,yB,C.ink,2);
+  const my=(yT+yB)/2; rrect(ctx,xL-9,my-16,18,32,3,C.cream,C.ink,1.4); text(ctx,"R",xL,my+4,"#3b2b21",F(fs),"center");
+  const rx=xL+34+(xR-xL-60)*(o.x==null?0.5:o.x); line(ctx,rx,yT-10,rx,yB+10,C.apricot,cp?6:8);
+  const VL=cp?22:34; arrow(ctx,rx+vd*10,yT+(yB-yT)*0.3,rx+vd*(10+VL),yT+(yB-yT)*0.3,C.ink,2.4); text(ctx,"v",rx+vd*(16+VL),yT+(yB-yT)*0.3+4,C.ink,F(fs+1),"center");
+  if(o.showI!==false && o.v!==0){ const up=vd*dir>0, a=up?-Math.PI/2:Math.PI/2;
+    [0.38,0.68].forEach(t=>arrowHead(ctx,rx,yT+(yB-yT)*t+(up?-6:6),a,C.terra,11));
+    arrowHead(ctx,(xL+rx)/2+(up?-6:6),yT,up?Math.PI:0,C.terra,10); arrowHead(ctx,(xL+rx)/2+(up?6:-6),yB,up?0:Math.PI,C.terra,10);
+    if(o.force){ const fy=yT+(yB-yT)*0.82; arrow(ctx,rx-vd*8,fy,rx-vd*(8+VL),fy,C.ray2,2.6); if(!cp) text(ctx,"force on rod opposes v",rx-vd*(12+VL),fy+(vd>0?-8:-8),C.ray2,F(11),vd>0?"right":"left"); }
+    if(!cp) text(ctx,"induced current",rx+(rx<w*0.7?14:-14),yB-8,C.terra,F(11),rx<w*0.7?"left":"right"); }
+  text(ctx,dir>0?"B into the page (×)":"B out of the page (•)",xR,yT-8,C.olive,F(cp?10:11),"right");
+  if(!cp){ text(ctx,"rails",xR-4,yB+16,C.muted,F(11),"right"); vdim(ctx,rx+(rx<w*0.7?-16:16),yT,yB,"",C.muted); text(ctx,"L",rx+(rx<w*0.7?-28:22),my+4,C.muted,F(12),"center"); } }
+
+// 5. Generator: coil + rings + lamp
+function drawRings(ctx,X0,Y0,w,h,o){ const cp=o.compact, cx=X0+w/2, cy=Y0+h*0.4, r=Math.min(w*0.2,h*0.22), lw=cp?7:10, bw=cp?9:13, yb=Y0+h-(cp?14:22);
+  if(o.com==="split"){ const ar=-o.a*Math.PI/180, g=0.16;
+    ctx.save(); ctx.lineWidth=lw; ctx.lineCap="butt"; ctx.strokeStyle=C.terra; ctx.beginPath(); ctx.arc(cx,cy,r,ar-Math.PI/2+g,ar+Math.PI/2-g); ctx.stroke();
+    ctx.strokeStyle=C.olive; ctx.beginPath(); ctx.arc(cx,cy,r,ar+Math.PI/2+g,ar+3*Math.PI/2-g); ctx.stroke(); ctx.restore(); circle(ctx,cx,cy,2.5,C.ink);
+    const rx=cx+r+lw/2, lx=cx-r-lw/2-bw;
+    rrect(ctx,rx,cy-bw*0.7,bw,bw*1.4,2,C.muted,C.ink,1); rrect(ctx,lx,cy-bw*0.7,bw,bw*1.4,2,C.muted,C.ink,1);
+    ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(rx+bw,cy); ctx.lineTo(rx+bw+8,cy); ctx.lineTo(rx+bw+8,yb); ctx.lineTo(cx+10,yb); ctx.moveTo(lx,cy); ctx.lineTo(lx-8,cy); ctx.lineTo(lx-8,yb); ctx.lineTo(cx-10,yb); ctx.stroke(); ctx.restore();
+    if(!cp) text(ctx,"split ring + brushes",X0+6,Y0+14,C.muted,F(11)); }
+  else { const rw=r*0.42, rh=r*1.6, ax=cx-r*0.55, bxx=cx+r*0.15, rt=cy-rh/2, bt=rt+rh;
+    line(ctx,X0+8,cy,X0+w-8,cy,C.muted,2); rrect(ctx,ax,rt,rw,rh,4,C.terra,C.ink,1); rrect(ctx,bxx,rt,rw,rh,4,C.olive,C.ink,1);
+    rrect(ctx,ax+rw/2-bw/2,bt,bw,bw,2,C.muted,C.ink,1); rrect(ctx,bxx+rw/2-bw/2,bt,bw,bw,2,C.muted,C.ink,1);
+    ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(ax+rw/2,bt+bw); ctx.lineTo(ax+rw/2,yb); ctx.lineTo(cx-10,yb); ctx.moveTo(bxx+rw/2,bt+bw); ctx.lineTo(bxx+rw/2,yb); ctx.lineTo(cx+10,yb); ctx.stroke(); ctx.restore();
+    if(!cp) text(ctx,"slip rings + brushes",X0+6,Y0+14,C.muted,F(11)); }
+  const b=Math.min(1,Math.abs(o.v||0)), lr=cp?8:11;
+  ctx.save(); ctx.globalAlpha=0.25+0.75*b; circle(ctx,cx,yb,lr+6*b,C.apricot); ctx.restore(); circle(ctx,cx,yb,lr,null,C.ink,1.6);
+  line(ctx,cx-lr*0.6,yb-lr*0.6,cx+lr*0.6,yb+lr*0.6,C.ink,1.3); line(ctx,cx-lr*0.6,yb+lr*0.6,cx+lr*0.6,yb-lr*0.6,C.ink,1.3);
+  if(!cp) text(ctx,"lamp",cx+lr+8,yb+4,C.muted,F(11)); }
+function genSA(a){ const c=Math.cos(a*Math.PI/180); return Math.abs(c)<0.05?0:(c>0?-1:1); }
+function drawGen(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const c=Math.cos(o.a*Math.PI/180), v=o.com==="slip"?c:Math.abs(c), wide=w>h*1.2;
+  if(wide){ drawCoilAt(ctx,0,0,w*0.6,h,{a:o.a,sA:genSA(o.a),forces:false,compact:o.compact}); drawRings(ctx,w*0.6,0,w*0.4,h,{...o,v}); }
+  else { drawCoilAt(ctx,0,0,w,h*0.6,{a:o.a,sA:genSA(o.a),forces:false,compact:o.compact}); drawRings(ctx,0,h*0.6,w,h*0.4,{...o,v}); } }
+
+// 6. Transformer
+function drawTrans(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, cx=w/2, cy=h*0.47, cw=Math.min(w*0.44,230), ch=Math.min(h*0.66,210), t=cp?14:20;
+  const ac=!!o.ac, Vs=ac?o.Vp*o.Ns/o.Np:0, Ps=Vs*Vs/o.R;
+  rrect(ctx,cx-cw/2,cy-ch/2,cw,ch,6,C.sage,C.olive,2); rrect(ctx,cx-cw/2+t,cy-ch/2+t,cw-2*t,ch-2*t,4,o.bgc||C.surface,C.olive,1.5);
+  if(ac){ const ty=cy-ch/2+t/2, by2=cy+ch/2-t/2; line(ctx,cx-cw*0.18,ty,cx+cw*0.18,ty,C.olive,1.4,[4,4]); arrowHead(ctx,cx+cw*0.18,ty,0,C.olive,7); line(ctx,cx+cw*0.18,by2,cx-cw*0.18,by2,C.olive,1.4,[4,4]); arrowHead(ctx,cx-cw*0.18,by2,Math.PI,C.olive,7);
+    if(!cp) text(ctx,"changing flux in the iron core",cx,cy-ch/2-6,C.olive,F(11),"center"); }
+  else if(!cp) text(ctx,"steady flux: no change, no induced emf",cx,cy-ch/2-6,C.bad,F(11),"center");
+  const sc=16/Math.max(o.Np,o.Ns), kP=Math.max(1,Math.round(o.Np*sc)), kS=Math.max(1,Math.round(o.Ns*sc));
+  const y0=cy-ch/2+t+4, y1=cy+ch/2-t-4, xp=cx-cw/2+t/2, xs=cx+cw/2-t/2;
+  const turns=(x,k,col)=>{ for(let i=0;i<k;i++){ const y=y0+(y1-y0)*(i+0.5)/k; line(ctx,x-t/2-5,y-3,x+t/2+5,y+3,col,cp?2.4:3); } };
+  turns(xp,kP,C.terra); turns(xs,kS,C.apricot);
+  const sx=cx-cw/2-(cp?24:40), lx=cx+cw/2+(cp?24:40), sr=cp?9:13;
+  ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(xp-t/2-5,y0); ctx.lineTo(sx,y0); ctx.lineTo(sx,cy-sr); ctx.moveTo(sx,cy+sr); ctx.lineTo(sx,y1); ctx.lineTo(xp-t/2-5,y1);
+  ctx.moveTo(xs+t/2+5,y0); ctx.lineTo(lx,y0); ctx.lineTo(lx,cy-sr); ctx.moveTo(lx,cy+sr); ctx.lineTo(lx,y1); ctx.lineTo(xs+t/2+5,y1); ctx.stroke(); ctx.restore();
+  circle(ctx,sx,cy,sr,C.surface,C.ink,1.5); text(ctx,ac?"~":"=",sx,cy+1,C.ink,F(cp?13:17),"center","middle");
+  const b=Math.min(1,Ps/40); ctx.save(); ctx.globalAlpha=0.2+0.8*b; circle(ctx,lx,cy,sr+7*b,C.apricot); ctx.restore(); circle(ctx,lx,cy,sr,null,C.ink,1.5);
+  line(ctx,lx-sr*0.6,cy-sr*0.6,lx+sr*0.6,cy+sr*0.6,C.ink,1.3); line(ctx,lx-sr*0.6,cy+sr*0.6,lx+sr*0.6,cy-sr*0.6,C.ink,1.3);
+  const ly=cy+ch/2+(cp?13:18);
+  text(ctx,`Np = ${o.Np}`,xp,ly,C.terra,F(fs),"center"); text(ctx,`Ns = ${o.Ns}`,xs,ly,C.ink,F(fs),"center");
+  text(ctx,`${o.Vp} V`,sx,cy-sr-(cp?14:22),C.terra,F(fs),"center"); text(ctx,`${s3(Vs)} V`,lx,cy-sr-(cp?14:22),C.ink,F(fs),"center"); }
+
+// Grid: station → step up → line → step down → homes
+function drawGrid(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:11, ly=h*0.34, gy=h*0.72, I=o.P*1e6/(o.V*1e3), frac=I*I*2/(o.P*1e6);
+  rrect(ctx,6,ly-16,cp?34:46,gy-ly+16,4,C.cream,C.ink,1.4); line(ctx,6+(cp?10:14),ly-16,6+(cp?10:14),ly-30,C.ink,3); line(ctx,6+(cp?24:32),ly-16,6+(cp?24:32),ly-26,C.ink,3);
+  const tsym=(x)=>{ circle(ctx,x-5,ly,cp?7:9,null,C.ink,1.6); circle(ctx,x+5,ly,cp?7:9,null,C.ink,1.6); };
+  const xa=cp?62:84, xb=w-(cp?62:84); tsym(xa); tsym(xb);
+  line(ctx,6+(cp?34:46),ly,xa-14,ly,C.ink,2); line(ctx,xb+14,ly,w-(cp?36:48),ly,C.ink,2);
+  const glow=Math.min(1,frac*4); line(ctx,xa+14,ly,xb-14,ly,C.ink,2.4);
+  if(glow>0.01){ ctx.save(); ctx.globalAlpha=glow; line(ctx,xa+14,ly,xb-14,ly,C.terra,6); ctx.restore(); }
+  const np=Math.max(1,Math.floor((xb-xa-40)/(cp?60:80))); for(let i=1;i<=np;i++){ const px=xa+14+(xb-xa-28)*i/(np+1); line(ctx,px,ly-4,px-10,gy,C.muted,1.6); line(ctx,px,ly-4,px+10,gy,C.muted,1.6); line(ctx,px-12,ly+4,px+12,ly+4,C.muted,1.6); line(ctx,px-6,(ly+gy)/2,px+6,(ly+gy)/2,C.muted,1.2); }
+  const hx=w-(cp?34:44); ctx.save(); ctx.fillStyle=C.blush; ctx.strokeStyle=C.ink; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(hx,gy); ctx.lineTo(hx,ly+4); ctx.lineTo(hx+(cp?14:19),ly-10); ctx.lineTo(hx+(cp?28:38),ly+4); ctx.lineTo(hx+(cp?28:38),gy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  line(ctx,4,gy,w-4,gy,C.line,1.4);
+  text(ctx,`${o.V} kV, ${s3(I)} A`,(xa+xb)/2,ly-12,C.ink,F(fs+1),"center");
+  text(ctx,`lost as heat: ${frac*100<0.1?(frac*100).toFixed(2):s3(frac*100)}%`,(xa+xb)/2,gy+16,glow>0.3?C.bad:C.muted,F(fs),"center");
+  if(!cp){ text(ctx,"power station",8,gy+16,C.muted,F(10)); text(ctx,"step up",xa,ly+26,C.muted,F(10),"center"); text(ctx,"step down",xb,ly+26,C.muted,F(10),"center"); text(ctx,"230 V",w-6,gy+16,C.muted,F(10),"right"); } }
+
+function drawWhichL(ctx,w,h,o){ const q=o.q; if(!q){ bg(ctx,w,h,o.bgc); return; }
+  if(q.type==="rod"){ drawRails(ctx,w,h,{dir:q.bd,vdir:q.vd,x:0.5,v:1,compact:true,showI:o.shown,bgc:o.bgc}); return; }
+  const sgn=(q.pole==="N"?1:-1)*q.dir; drawCoilMag(ctx,w,h,{p:0.35,pole:q.pole,moving:q.dir,emf:(q.type==="meter"&&o.shown)?sgn*0.7:0,showPoles:o.shown,compact:true,N:100,bgc:o.bgc}); }
+
+/* ================= LABS ================= */
+function wireSorter(listId,S,render){ $(listId).addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b||b.disabled) return; S.ans[b.dataset.k]=b.dataset.v; render(); }); }
+const grp = id => [...$(id).querySelectorAll("button")];
+
+// 1. Flux
+const fx = { B:0.2, side:10, th:0 };
+function fxUpd(){ const A=(fx.side/100)**2, P=fx.B*A*Math.cos(fx.th*Math.PI/180);
+  $("fxBo").textContent=`${s3(fx.B)} T`; $("fxSo").textContent=`${fx.side} cm`; $("fxTo").textContent=`${fx.th}°`;
+  fxC.redraw(); fxG.redraw();
+  setReadout($("fxOut"),[["Area A",`${s3(A)} m²`],["Area facing the field",`${s3(A*Math.cos(fx.th*Math.PI/180))} m²`],["Flux Φ",P<1e-9?"0":`${sci(P)} Wb`],["Lines through the loop",String(fx.n||0)]]);
+  $("fxWork").innerHTML = `A = ${cm2m(fx.side)} × ${cm2m(fx.side)} = ${s3(A)} m². `+(fx.th===0? `The loop faces the field, so Φ = BA = ${s3(fx.B)} × ${s3(A)} = <b>${sci(fx.B*A)} Wb</b>.` : fx.th===90? "The loop is edge on to the field: no field passes through it, so <b>Φ = 0</b>." : `Turned through ${fx.th}°, only A cos θ = ${s3(A*Math.cos(fx.th*Math.PI/180))} m² faces the field, so Φ = BA cos θ = <b>${sci(P)} Wb</b>.`); }
+$("fxB").addEventListener("input",e=>{ fx.B=+e.target.value; fxUpd(); });
+$("fxS").addEventListener("input",e=>{ fx.side=+e.target.value; fxUpd(); });
+$("fxT").addEventListener("input",e=>{ fx.th=+e.target.value; fxUpd(); });
+
+// 2. Faraday: magnet and coil
+const fy = { p:0, dir:0, sp:2, N:100, pole:"N", emf:0, hist:[], peak:0, area:0, tick:0 };
+const FY_LEN=300, FY_SCALE=0.12;
+const fyRate = () => 0.2*fy.sp;
+function fyStep(dt){ let e=0;
+  if(fy.dir && dt>0){ const p0=fy.p; fy.p=Math.max(0,Math.min(1,fy.p+fy.dir*fyRate()*dt));
+    const dP=PHI0*((3*fy.p**2-2*fy.p**3)-(3*p0**2-2*p0**3)); e=(fy.pole==="N"?1:-1)*fy.N*dP/dt; fy.area+=e*dt;
+    if(fy.p<=0||fy.p>=1){ fy.dir=0; fyUpd(true); } }
+  fy.emf=e; fy.peak=Math.max(fy.peak,Math.abs(e)); fy.hist.push(e); if(fy.hist.length>FY_LEN) fy.hist.shift(); }
+function fyMove(d){ if((d>0&&fy.p>=1)||(d<0&&fy.p<=0)) return; fy.dir=d; fy.peak=0; fy.area=0; if(reduce){ fy.p=d>0?1:0; fy.dir=0; fy.area=(fy.pole==="N"?1:-1)*fy.N*PHI0*d; } fyUpd(true); fyC.redraw(); }
+function fyUpd(force){ $("fySpo").textContent=`${fy.sp} (${s3(1/fyRate())} s to go in)`; $("fyNo").textContent=String(fy.N);
+  if(!force && (++fy.tick%6)) return;
+  const avg=fy.N*PHI0*fyRate();
+  setReadout($("fyOut"),[["Emf now",`${(fy.emf*1000).toFixed(1)} mV`],["Peak this move",`${(fy.peak*1000).toFixed(1)} mV`],["NΔΦ so far (area)",`${s3(Math.abs(fy.area))} Wb`],["Magnet",fy.dir>0?"moving in":fy.dir<0?"moving out":fy.p>=1?"inside, still":"outside, still"]]);
+  $("fyWork").innerHTML = fy.dir? `The flux through each turn is changing, so an emf is induced. Average emf = NΔΦ/Δt = ${fy.N} × 2.0 × 10⁻⁴ ÷ ${s3(1/fyRate())} = <b>${s3(avg*1000)} mV</b>; the peak is about 1.5 times the average.`
+    : `The magnet is not moving, so the flux is not changing: <b>no emf</b>, and the meter reads zero. For a full move NΔΦ = ${fy.N} × 2.0 × 10⁻⁴ = ${s3(fy.N*PHI0)} Wb at any speed.`; }
+$("fyIn").addEventListener("click",()=>fyMove(1));
+$("fyOutB").addEventListener("click",()=>fyMove(-1));
+$("fyStop").addEventListener("click",()=>{ fy.dir=0; fyUpd(true); });
+$("fySp").addEventListener("input",e=>{ fy.sp=+e.target.value; fyUpd(true); });
+$("fyN").addEventListener("input",e=>{ fy.N=+e.target.value; fyUpd(true); fyC.redraw(); });
+$("fyPole").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; fy.pole=b.dataset.p; pressGroup(grp("fyPole"),b); fyUpd(true); fyC.redraw(); });
+
+// 3. Lenz
+const lz = { pole:"N", dir:1, p:0.35, t:0, moving:1 };
+function lzStep(dt){ lz.t+=dt; const ph=(lz.t%3)/3, m=ph<0.6?ph/0.6:1; lz.p=lz.dir>0?0.05+0.6*m:0.65-0.6*m; lz.moving=ph<0.6?lz.dir:0; }
+function lzUpd(){ const other=lz.pole==="N"?"S":"N", near=lz.dir>0?lz.pole:other, sgn=(lz.pole==="N"?1:-1)*lz.dir;
+  setReadout($("lzOut"),[["Near end of coil becomes",`${near} pole`],["Current seen from the magnet",near==="N"?"anticlockwise":"clockwise"],["Magnet is",lz.dir>0?"repelled":"attracted"],["Meter swings",sgn>0?"right":"left"]]);
+  $("lzWork").innerHTML = lz.dir>0? `The ${lz.pole} pole comes closer, so the flux through the coil increases. The induced current makes the near end a <b>${near} pole</b>, which repels the magnet and opposes the change. You do work pushing against it, and that work becomes electrical energy.`
+    : `The ${lz.pole} pole moves away, so the flux through the coil decreases. The induced current makes the near end a <b>${near} pole</b>, which attracts the magnet and opposes it leaving. Again you do work, and it becomes electrical energy.`; }
+$("lzAct").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; lz.pole=b.dataset.p; lz.dir=+b.dataset.d; lz.t=0; pressGroup(grp("lzAct"),b); if(reduce){ lz.p=0.35; lz.moving=lz.dir; } lzUpd(); lzC.redraw(); });
+const TF = [["Pushing a N pole into a coil makes the near end of the coil a N pole","T","True: like poles repel, so the coil opposes the magnet coming in."],["Pulling a N pole out of a coil makes the near end a N pole","F","False: it becomes a S pole, which attracts the magnet and opposes it leaving."],["A magnet held still inside a coil induces a current","F","False: no change in flux, no emf."],["The induced current always opposes the change that causes it","T","True: that is Lenz's law."],["Lenz's law follows from conservation of energy","T","True: the work done against the opposing force becomes electrical energy."],["If the coil is not part of a closed circuit, no emf is induced","F","False: the emf is still induced; only a current needs a closed circuit."],["Moving the coil towards a still magnet has the same effect as moving the magnet towards the coil","T","True: only the relative motion matters."],["A magnet falls more slowly down a copper tube than down a plastic one","T","True: eddy currents in the copper oppose its motion."],["Reversing the magnet and reversing its motion reverses the induced current","F","False: the two reversals cancel, so the current flows the same way as before."],["The faster the magnet moves, the bigger the induced emf","T","True: the flux changes faster (Faraday's law)."]];
+const TFN = {T:"True",F:"False"}, tfS={order:[],ans:{}};
+function tfRender(){ sorter("tfList","tfOut",TF,TFN,tfS); }
+function tfNew(){ tfS.order=shuffle(TF.map((s,k)=>k)); tfS.ans={}; tfRender(); }
+wireSorter("tfList",tfS,tfRender); $("tfReset").addEventListener("click",tfNew);
+
+// 4. Moving rod (data)
+const rl = { v:2, B:0.4, L:20, dir:1, x:0.3, rows:[] };
+const RL_R=2;
+const rlE = v => rl.B*rl.L/100*v;
+function rlRead(v){ const e=+(rlE(v)*noise(0.03)*1000).toFixed(1); rl.rows=rl.rows.filter(r=>Math.abs(r.v-v)>1e-9); rl.rows.push({v,e}); rl.rows.sort((a,b)=>a.v-b.v); }
+function rlTable(){ $("rlTable").innerHTML=rl.rows.map(r=>`<tr><td>${r.v}</td><td>${r.e.toFixed(1)}</td></tr>`).join(""); $("rlEmpty").hidden=rl.rows.length>0;
+  const pts=rl.rows.map(r=>[r.v,r.e]);
+  if(pts.length>=3){ const [m]=linfit0(pts), L=rl.L/100; $("rlResult").innerHTML=`Slope = ${s3(m)} mV per m s⁻¹ = ${s3(m/1000)} V s m⁻¹ = BL. So B = ${s3(m/1000)} ÷ ${s3(L)} = <b>${s3(m/1000/L)} T</b> (set value ${s3(rl.B)} T). A straight line through the origin shows E ∝ v.`; }
+  else $("rlResult").textContent="Take at least three readings to fit a line.";
+  if(typeof rlG!=="undefined") rlG.redraw(); }
+function rlUpd(){ const E=rlE(rl.v), I=E/RL_R, Fo=rl.B*I*rl.L/100, L=rl.L/100;
+  $("rlVo").textContent=`${rl.v} m s⁻¹`; $("rlBo").textContent=`${s3(rl.B)} T`; $("rlLo").textContent=`${rl.L} cm`;
+  setReadout($("rlOut"),[["Emf E = BLv",`${s3(E)} V`],["Current I = E/R",`${s3(I)} A`],["Opposing force BIL",`${sci(Fo)} N`],["Power EI",`${sci(E*I)} W`],["Current in rod",rl.dir>0?"up the page":"down the page"],["Readings",String(rl.rows.length)]]);
+  $("rlWork").innerHTML=`Each second the rod moves ${rl.v} m and sweeps an area L × v = ${s3(L)} × ${rl.v} = ${s3(L*rl.v)} m². The flux through the circuit grows by B × that area each second: ΔΦ/Δt = ${s3(rl.B)} × ${s3(L*rl.v)} = <b>${s3(E)} V</b> = E = BLv. The induced current feels a force BIL = ${sci(Fo)} N backwards (Lenz's law), so you must push with that force to keep the speed: the work you do becomes electrical energy.`; }
+$("rlV").addEventListener("input",e=>{ rl.v=+e.target.value; rlUpd(); });
+$("rlB").addEventListener("input",e=>{ rl.B=+e.target.value; rl.rows=[]; rlTable(); rlUpd(); });
+$("rlL").addEventListener("input",e=>{ rl.L=+e.target.value; rl.rows=[]; rlTable(); rlUpd(); });
+$("rlDir").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; rl.dir=+b.dataset.d; pressGroup(grp("rlDir"),b); rlUpd(); rlC.redraw(); });
+$("rlGo").addEventListener("click",()=>{ rlRead(rl.v); rlTable(); rlUpd(); });
+$("rlSweep").addEventListener("click",()=>{ for(let k=1;k<=10;k++) rlRead(k*0.5); rlTable(); rlUpd(); });
+$("rlClear").addEventListener("click",()=>{ rl.rows=[]; rlTable(); rlUpd(); });
+
+// 5. Generator
+const gn = { a:0, f:50, N:100, B:0.2, com:"slip", run:!reduce };
+const GN_A=0.01;
+const gnV0 = () => gn.N*gn.B*GN_A*TAU*gn.f;
+const gnFrac = a => { const c=Math.cos(a*Math.PI/180); return gn.com==="slip"? c : Math.abs(c); };
+let gnTick=0;
+function gnUpd(force){ if(!force && (++gnTick%6)) return; const V0=gnV0(), now=V0*gnFrac(gn.a), am=Math.round(gn.a)%360;
+  $("gnAo").textContent=`${am}°`; $("gnFo").textContent=`${gn.f} Hz`; $("gnNo").textContent=String(gn.N); $("gnBo").textContent=`${s3(gn.B)} T`; $("gnA").value=am;
+  setReadout($("gnOut"),[["Peak emf V₀ = NBAω",`${s3(V0)} V`],["rms V₀/√2",`${s3(V0/Math.SQRT2)} V`],["Output now",`${s3(Math.abs(now)<0.005*V0?0:now)} V`],["Period T = 1/f",`${s3(1/gn.f)} s`],["Emf in the coil","alternating"]]);
+  const c=Math.cos(gn.a*Math.PI/180);
+  $("gnWork").innerHTML = `Peak emf V₀ = NBAω = ${gn.N} × ${s3(gn.B)} × 0.010 × 2π × ${gn.f} = <b>${s3(V0)} V</b>; rms = ${s3(V0)} ÷ √2 = ${s3(V0/Math.SQRT2)} V. ` + (Math.abs(c)>0.95? "Right now the coil's plane is along the field: its sides cut straight across the lines, so the emf is at its biggest." : Math.abs(c)<0.1? "Right now the coil faces the field: its sides move along the lines, so the emf is zero"+(gn.com==="split"?" and the commutator halves are swapping brushes.":".") : "The emf depends on how fast the sides cut across the field lines: it rises and falls as the coil turns.") + (gn.com==="split"? " The split ring flips the connections each half turn, so the output never reverses (pulsing dc)." : " Slip rings keep each end of the coil on the same brush, so the output alternates (ac).");
+  $("gnRun").textContent=gn.run?"Pause":"Turn"; $("gnRun").setAttribute("aria-pressed",gn.run); }
+$("gnCom").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; gn.com=b.dataset.c; pressGroup(grp("gnCom"),b); gnUpd(true); gnC.redraw(); gnG.redraw(); });
+$("gnA").addEventListener("input",e=>{ gn.a=+e.target.value; gn.run=false; gnUpd(true); gnC.redraw(); gnG.redraw(); });
+["F","N","B"].forEach(k=>$("gn"+k).addEventListener("input",e=>{ gn[k.toLowerCase()==="f"?"f":k]=+e.target.value; gnUpd(true); gnG.redraw(); }));
+$("gnRun").addEventListener("click",()=>{ gn.run=!gn.run; gnUpd(true); });
+const USES = [["Power station generator","Y","Yes: a coil and a magnet turn relative to each other."],["Bicycle dynamo","Y","Yes: a magnet spins inside a coil."],["Transformer","Y","Yes: mutual induction between two coils."],["Induction hob","Y","Yes: eddy currents are induced in the pan."],["Wireless phone charger","Y","Yes: mutual induction between a coil in the pad and one in the phone."],["Electric guitar pick-up","Y","Yes: a vibrating steel string changes the flux through a coil."],["Regenerative brakes","Y","Yes: the motor runs as a generator."],["Electric motor","N","No: the motor effect (section 3.5), a force on a current in a field."],["Loudspeaker","N","No: the motor effect moves the cone."],["Electric kettle","N","No: the heating effect of a current."],["Solar panel","N","No: light frees electrons in a semiconductor (the photovoltaic effect)."],["Battery","N","No: chemical reactions."]];
+const USN = {Y:"Induction",N:"Not induction"}, usS={order:[],ans:{}};
+function usRender(){ sorter("usList","usOut",USES,USN,usS); }
+function usNew(){ usS.order=shuffle(USES.map((s,k)=>k)); usS.ans={}; usRender(); }
+wireSorter("usList",usS,usRender); $("usReset").addEventListener("click",usNew);
+
+// 6. Transformer + grid
+const tr = { Np:500, Ns:100, Vp:230, eff:95, R:100, ac:1 };
+function trUpd(){ const Vs=tr.ac? tr.Vp*tr.Ns/tr.Np : 0, Is=Vs/tr.R, Ps=Vs*Is, Pp=Ps/(tr.eff/100), Ip=Pp/tr.Vp;
+  $("trNpo").textContent=String(tr.Np); $("trNso").textContent=String(tr.Ns); $("trEffo").textContent=`${tr.eff}%`; $("trRo").textContent=`${tr.R} Ω`;
+  setReadout($("trOut"),[["Type",!tr.ac?"no output":tr.Ns>tr.Np?"step-up":tr.Ns<tr.Np?"step-down":"1 : 1"],["Output Vs",`${s3(Vs)} V`],["Is = Vs/R",`${s3(Is)} A`],["Power out",`${s3(Ps)} W`],["Power in",`${s3(Pp)} W`],["Ip",`${s3(Ip)} A`]]);
+  $("trWork").innerHTML = !tr.ac? "A steady dc in the primary makes a steady flux in the core. The flux does not change, so <b>no emf</b> is induced in the secondary (except a brief kick at switch-on)."
+    : `Vs = Vp × Ns/Np = ${tr.Vp} × ${tr.Ns} ÷ ${tr.Np} = <b>${s3(Vs)} V</b>. Power out = VsIs = ${s3(Vs)} × ${s3(Is)} = ${s3(Ps)} W. At ${tr.eff}% efficiency, power in = ${s3(Ps)} ÷ ${s3(tr.eff/100)} = ${s3(Pp)} W, so Ip = ${s3(Pp)} ÷ ${tr.Vp} = <b>${s3(Ip)} A</b>.${tr.eff<100?` ${s3(Pp-Ps)} W is wasted as heat in the coils and core.`:" Ideal: IpVp = IsVs."}`;
+  trC.redraw(); }
+["Np","Ns","Eff","R"].forEach(k=>$("tr"+k).addEventListener("input",e=>{ tr[k==="Eff"?"eff":k]=+e.target.value; trUpd(); }));
+$("trVp").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; tr.Vp=+b.dataset.v; pressGroup(grp("trVp"),b); trUpd(); });
+$("trAc").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; tr.ac=+b.dataset.a; pressGroup(grp("trAc"),b); trUpd(); });
+const gd = { V:110, P:50 };
+function gdUpd(){ const I=gd.P*1e6/(gd.V*1e3), L=I*I*2, fr=L/(gd.P*1e6);
+  $("gdPo").textContent=`${gd.P} MW`;
+  setReadout($("gdOut"),[["Current I = P/V",`${s3(I)} A`],["Loss I²R",L>=1e6?`${s3(L/1e6)} MW`:`${s3(L/1e3)} kW`],["Lost",`${fr*100<0.1?(fr*100).toFixed(3):s3(fr*100)}%`],["Delivered",`${s3(gd.P*(1-fr))} MW`]]);
+  $("gdWork").innerHTML=`I = P/V = ${gd.P} × 10⁶ ÷ ${gd.V} × 10³ = ${s3(I)} A. Loss = I²R = ${s3(I)}² × 2.0 = <b>${sci(L)} W</b>. Raising the voltage 20 times cuts the current 20 times and the loss 400 times, because the loss depends on I².`;
+  gdC.redraw(); }
+$("gdV").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; gd.V=+b.dataset.v; pressGroup(grp("gdV"),b); gdUpd(); });
+$("gdP").addEventListener("input",e=>{ gd.P=+e.target.value; gdUpd(); });
+
+/* ================= CREATE CANVASES ================= */
+const hero = makeCanvas($("heroCanvas"), 0.8, 260, s => drawGen(s.ctx,s.w,s.h,{a:reduce?20:(heroT*80)%360,com:"slip"}), 420);
+const fxC = makeCanvas($("fxC"), 0.55, 260, s => drawFlux(s.ctx,s.w,s.h,fx), 420);
+const fxG = makeCanvas($("fxG"), 0.4, 170, s => { const m=fx.B*(fx.side/100)**2; plotCurve(s, th=>m*Math.cos(th*Math.PI/180)*1000, {xr:[0,90],yr:[0,Math.max(0.2,m*1000*1.15)],xt:[0,15,30,45,60,75,90],xl:"θ (°)",yl:"Φ (mWb)",mx:fx.th}); }, 260);
+const fyC = makeCanvas($("fyC"), 0.6, 280, s => drawCoilMag(s.ctx,s.w,s.h,{p:fy.p,pole:fy.pole,emf:fy.emf/FY_SCALE,N:fy.N,moving:fy.dir}), 440);
+const fyG = makeCanvas($("fyG"), 0.4, 170, s => drawTrace(s,{hist:fy.hist,len:FY_LEN,scale:FY_SCALE,mul:1000,xl:"time (last 5 s) →",yl:"emf (mV)"}), 260);
+const lzC = makeCanvas($("lzC"), 0.6, 280, s => drawCoilMag(s.ctx,s.w,s.h,{p:lz.p,pole:lz.pole,moving:lz.moving,emf:lz.moving?(lz.pole==="N"?1:-1)*lz.dir*0.6:0,N:100,showPoles:true}), 440);
+const rlC = makeCanvas($("rlC"), 0.55, 260, s => drawRails(s.ctx,s.w,s.h,{dir:rl.dir,vdir:1,x:rl.x,v:rl.v,force:true}), 420);
+const rlG = makeCanvas($("rlGraph"), 0.62, 200, s => { const pts=rl.rows.map(r=>[r.v,r.e]); scatter(s, pts, {xr:[0,5],yr:[0],xl:"v (m s⁻¹)",yl:"E (mV)",fit:pts.length>=3?linfit0(pts):null}); }, 340);
+const gnC = makeCanvas($("gnC"), 0.6, 300, s => drawGen(s.ctx,s.w,s.h,gn), 460);
+const gnG = makeCanvas($("gnG"), 0.4, 170, s => { const V0=gnV0(); plotCurve(s, a=>V0*gnFrac(a), {xr:[0,720],yr:[-V0*1.15,V0*1.15],xt:[0,180,360,540,720],xl:"angle turned (°)",yl:"output emf (V)",mx:gn.a%720}); }, 260);
+const trC = makeCanvas($("trC"), 0.6, 280, s => drawTrans(s.ctx,s.w,s.h,tr), 440);
+const gdC = makeCanvas($("gdC"), 0.42, 200, s => drawGrid(s.ctx,s.w,s.h,gd), 320);
+predC = makeCanvas($("predC"), 0.5, 200, s => drawWhichL(s.ctx,s.w,s.h,{q:dq.q,shown:dq.shown,bgc:C["surface-2"]}), 300);
+pdNew();
+const MINI = {
+  flux:o=>s=>drawFlux(s.ctx,s.w,s.h,{...o,compact:true}),
+  cm:o=>s=>drawCoilMag(s.ctx,s.w,s.h,{...o,compact:true}),
+  rails:o=>s=>drawRails(s.ctx,s.w,s.h,{...o,compact:true}),
+  gen:o=>s=>drawGen(s.ctx,s.w,s.h,{...o,compact:true}),
+  trans:o=>s=>drawTrans(s.ctx,s.w,s.h,{...o,compact:true}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.72, 220, MINI[kind](o), 400); });
+document.querySelectorAll("canvas[data-case]").forEach(el=>{ const k=el.dataset.case, bgc=()=>C["surface-2"];
+  const d = k==="cut"? s=>drawRails(s.ctx,s.w,s.h,{dir:1,vdir:1,x:0.55,v:2,force:true,compact:true,bgc:bgc()})
+    : k==="acdc"? s=>{ const hh=s.h/2, o={xr:[0,720],yr:[-1.2,1.2],xt:[0,360,720],xl:"angle (°)",yl:"emf",bgc:bgc()}; s.ctx.save(); plotCurve({ctx:s.ctx,w:s.w,h:hh}, a=>Math.cos(a*Math.PI/180), o); s.ctx.translate(0,hh); plotCurve({ctx:s.ctx,w:s.w,h:hh}, a=>Math.abs(Math.cos(a*Math.PI/180)), o); s.ctx.restore(); text(s.ctx,"slip rings: ac",s.w-14,26,C.terra,F(11),"right"); text(s.ctx,"split ring: dc",s.w-14,hh+26,C.terra,F(11),"right"); line(s.ctx,0,hh,s.w,hh,C.line,1); }
+    : s=>{ const hh=s.h/2; s.ctx.save(); drawGrid(s.ctx,s.w,hh,{V:20,P:50,compact:true,bgc:bgc()}); s.ctx.translate(0,hh); drawGrid(s.ctx,s.w,hh,{V:400,P:50,compact:true,bgc:bgc()}); s.ctx.restore(); line(s.ctx,0,hh,s.w,hh,C.line,1); };
+  makeCanvas(el, 0.9, 260, d, 460); });
+fxUpd(); fyUpd(true); lzUpd(); tfNew(); rlUpd(); rlTable(); gnUpd(true); usNew(); trUpd(); gdUpd();
+
+/* ================= LOOP / THEME / START ================= */
+let lastT=null;
+(function loop(now){
+  const dt = lastT==null? 0 : Math.min(0.05,(now-lastT)/1000); lastT=now; heroT=now/1000;
+  if(!reduce && view==="overview" && hero.el.offsetParent) hero.redraw();
+  if(view==="labs" && lab==="faraday"){ fyStep(dt); fyUpd(); fyC.redraw(); fyG.redraw(); }
+  if(view==="labs" && lab==="lenz" && !reduce){ lzStep(dt); lzC.redraw(); }
+  if(view==="labs" && lab==="cut" && !reduce){ rl.x=(rl.x+rl.v*dt*0.08)%1; rlC.redraw(); }
+  if(view==="labs" && lab==="gen" && gn.run){ gn.a=(gn.a+80*dt)%720; gnUpd(); gnC.redraw(); gnG.redraw(); }
+  requestAnimationFrame(loop);
+})(performance.now());
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+
+
+</script>
