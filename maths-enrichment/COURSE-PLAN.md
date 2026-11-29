@@ -8,7 +8,7 @@
 | 3 | Inequalities (AM–GM, Cauchy–Schwarz, rearrangement, SOS) | | To do |
 | 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | `olympiad-number-theory.html` | Done (2026-11-28) |
 | 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | `olympiad-combinatorics.html` | Done (2026-11-28) |
-| 6 | Olympiad geometry (angle chasing, cyclic quads, power of a point, inversion) | | To do |
+| 6 | Olympiad geometry (angle chasing, cyclic quads, power of a point, centres, transformations) | `olympiad-geometry.html` | Done (2026-11-29) |
 | 7 | More past IrMO papers with worked solutions (one page per few years) | | To do |
 
 ## Contents
@@ -32,6 +32,9 @@
 - Combinatorics: 9 topic cards, 5 labs (US-states pigeonhole with real data; passing network with Königsberg and Euler
   trails; score paths / ballot / Catalan; mutilated chessboard with matching check; Nim vs computer), 27 drill generators,
   15 IrMO problems 2014–2026 (10 answer-checked by computer search, 5 proofs), toolkit + sequences to recognise.
+- Geometry: 9 topic cards, 5 drag-and-play labs (inscribed angle / cyclic quad; triangle centres with Euler line,
+  nine-point circle and Napoleon's triangle; bank pass off the boards (reflection); power of a point radar; Ceva with mass
+  points), 32 drill generators, 16 IrMO problems 2006–2026 (8 answer-checked numerically, 8 proofs), toolkit + special triangles.
 
 ## Run log
 
@@ -41,3 +44,4 @@
 | 2026-11-28 | Olympiad Training Camp (asked for by the user) | not checked |
 | 2026-11-28 | Number theory deep-dive (asked for by the user) | not checked |
 | 2026-11-28 | Combinatorics deep-dive + canvas-height fix on all three Olympiad pages (asked for by the user) | not checked |
+| 2026-11-29 | Geometry deep-dive + chessboard colour fix on the combinatorics page (asked for by the user) | not checked |
