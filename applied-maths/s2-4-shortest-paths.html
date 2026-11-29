@@ -1,0 +1,1769 @@
+<title>Shortest Paths &amp; Dynamic Programming</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.adj{border-collapse:collapse;font-family:var(--f-mono);font-size:.9rem;margin:0 auto}
+.adj th,.adj td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+.adj th{background:var(--surface-2)}
+.adj td.one{background:color-mix(in srgb,var(--apricot) 35%,var(--surface));font-weight:700}
+.replist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.replist h4{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.replist .mono{font-size:.9rem;word-break:break-word}
+@media (max-width:640px){.replist{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.matwrap{overflow-x:auto;padding:12px 16px;border-top:1px solid var(--line)}
+.adj td.tap{cursor:pointer}
+.adj td.tap:hover{outline:2px solid var(--terra);outline-offset:-2px}
+.adj td.hl{box-shadow:inset 0 0 0 2px var(--terra)}
+.adj td.hc{background:var(--terra);color:var(--on-accent)}
+.adj .sum{color:var(--muted);font-weight:700}
+.optmat{display:block;font-family:var(--f-mono);white-space:pre;line-height:1.3;text-align:left;font-size:.85rem}
+.pq .adj{font-size:.85rem}
+</style>
+<style>
+.adj.wt td{min-width:2.3em}
+.adj.wt tr.del td,.adj.wt tr.del th{opacity:.42;text-decoration:line-through}
+.adj.wt td.ncol{background:color-mix(in srgb,var(--sage) 38%,var(--surface))}
+.adj.wt td.circ span{display:inline-block;min-width:1.9em;padding:1px 4px;border:2px solid var(--terra);border-radius:999px;font-weight:700}
+.adj.wt td.oops{background:color-mix(in srgb,var(--bad) 28%,var(--surface))}
+.cnum{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-right:3px;border-radius:50%;background:var(--terra);color:var(--on-accent);font-size:.72em;vertical-align:middle}
+.sortlist{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-top:1px solid var(--line)}
+.sortlist span{font-family:var(--f-mono);font-size:.85rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.sortlist .ok{background:color-mix(in srgb,var(--good) 26%,var(--surface))}
+.sortlist .no{background:color-mix(in srgb,var(--bad) 20%,var(--surface));text-decoration:line-through}
+.sortlist .force{background:color-mix(in srgb,var(--sage) 50%,var(--surface))}
+.sortlist .skip{opacity:.45}
+.sortlist .cur{outline:2px solid var(--terra);outline-offset:1px}
+.ctl select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+</style>
+<style>
+.adj tr.cur td,.adj tr.cur th{background:color-mix(in srgb,var(--apricot) 22%,var(--surface))}
+.adj s{opacity:.55}
+.matwrap .adj td{vertical-align:middle}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <div style="min-width:0"><b>Shortest Paths &amp; DP</b><span>Leaving Cert Applied Maths · Strand 2 · 2.4</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html" class="on" aria-current="page">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details><summary>1 · Mathematical modelling</summary><ol><li class="link"><a href="s1-1-mathematical-modelling.html"><span class="mono">1.1</span>The modelling cycle</a></li></ol></details>
+      <details open><summary>2 · Networks &amp; graphs</summary><ol><li class="link"><a href="s2-1-networks.html"><span class="mono">2.1</span>Networks &amp; terminology</a></li><li class="link"><a href="s2-2-adjacency-matrices.html"><span class="mono">2.2</span>Matrices &amp; adjacency</a></li><li class="link"><a href="s2-3-minimum-spanning-trees.html"><span class="mono">2.3</span>Minimum spanning trees</a></li><li class="here"><span class="mono">2.4</span>Shortest paths &amp; dynamic programming</li><li><span class="mono">2.5</span>Comparing algorithms</li><li><span class="mono">2.6</span>Project scheduling</li></ol></details>
+      <details><summary>3 · The physical world</summary><ol><li><span class="mono">3.1</span>Motion in a straight line</li><li class="link"><a href="s3-2-vectors-projectiles.html"><span class="mono">3.2</span>Vectors &amp; projectiles</a></li><li><span class="mono">3.3</span>Forces &amp; Newton's laws</li><li><span class="mono">3.4</span>Momentum &amp; collisions</li><li><span class="mono">3.5</span>Friction, connected masses &amp; drag</li><li><span class="mono">3.6</span>Work &amp; energy</li><li><span class="mono">3.7</span>Circular motion</li><li><span class="mono">3.8</span>Dimensional analysis</li></ol></details>
+      <details><summary>4 · A changing world</summary><ol><li><span class="mono">4.1</span>Recurrence relations</li><li><span class="mono">4.2</span>Difference equations</li><li><span class="mono">4.3</span>Differential equations</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Section numbers are this course's, grouped from the spec's headings.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 2 · Networks and graphs</span>
+          <h1 style="margin-top:12px">Find the shortest route.<br>Decide one stage at a time.<br><em>Never check every path.</em></h1>
+          <p class="lede">Dynamic programming splits a big decision into stages and works backwards with Bellman's principle. Dijkstra's algorithm labels a network outwards from the start. Both find shortest routes without trying every possible path.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="A stage network from S to T with the shortest route lighting up stage by stage"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/7</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the NCCA specification</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Students should be able to… Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">Students learn about: Dynamic Programming and shortest paths as applied to multi-stage authentic problems such as stock control, routing problems, allocation of resources, equipment replacement and maintenance. Outcomes 5–7 come from the spec's "Algorithms" block (Dijkstra, Bellman, Kruskal, Prim), shared with pages 2.3 and 2.5. The spec has no sub-topic numbers; "2.4" is this course's numbering.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Choose routes stage by stage, work backwards with Bellman's principle, run Dijkstra's algorithm, trace routes back, plan machine replacements and compare methods. Every result updates live. All networks, times and costs are illustrative.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="stages">
+        <div class="labhead"><span class="pill t">Route by stages</span><p class="goal">A delivery van goes from S to T in four stages. At each stage you choose the next town (tap it). Times are in minutes. Can you find the quickest route? Then see what the greedy driver does.</p></div>
+        <div class="panel sim">
+          <canvas id="stC" aria-label="Stage network from S to T. Tap a town in the next stage to drive there."></canvas>
+          <div class="controls"><div class="ctl"><span class="lbl">Route</span><div class="btns"><button id="stClear">Start again</button><button id="stGreedy">Greedy driver</button><button id="stBest">Show the quickest</button></div></div></div>
+          <div class="readout" id="stOut"></div>
+          <div class="working" id="stWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Name the stages and the states at each stage. How many decisions does a route need?</div><div class="try"><b>2</b>Find a route of 16 minutes before you press "Show the quickest".</div><div class="try"><b>3</b>Run the greedy driver. Where does taking the shortest road first go wrong?</div></div>
+      </div>
+
+      <div class="lab" data-lab="bellman" hidden>
+        <div class="labhead"><span class="pill t">Bellman backwards</span><p class="goal">Work back from T one stage at a time. For each town, f(town) = the least time from there to T. Each new value uses only the values already found: f(x) = min { time of x→y + f(y) }.</p></div>
+        <div class="panel sim">
+          <canvas id="beC" aria-label="Stage network with the values f found so far written beside each town"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Network</span><div class="btns" id="beNet"><button data-n="v" aria-pressed="true">Delivery van</button><button data-n="r" aria-pressed="false">Random times</button></div></div>
+            <div class="ctl"><span class="lbl">Steps</span><div class="btns"><button class="primary" id="beStep">Next stage back</button><button id="beAll">Finish</button><button id="beReset">Start again</button></div></div>
+          </div>
+          <div class="matwrap" id="beTab"></div>
+          <div class="readout" id="beOut"></div>
+          <div class="working" id="beWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Before each press, work out the next f values yourself.</div><div class="try"><b>2</b>Why can you find f(A) without knowing how you got to A?</div><div class="try"><b>3</b>Read the route forwards from S using the "best next" column.</div></div>
+      </div>
+
+      <div class="lab" data-lab="dijkstra" hidden>
+        <div class="labhead"><span class="pill t">Dijkstra step by step</span><p class="goal">Each press makes the smallest working value permanent (red box), then updates the working values of its neighbours. Pick a start, and try the one-way version of the same roads.</p></div>
+        <div class="panel sim">
+          <canvas id="djC" aria-label="Weighted network with Dijkstra labels beside each vertex"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Start vertex</span><div class="btns" id="djStart"></div></div>
+            <div class="ctl"><span class="lbl">Roads</span><div class="btns" id="djDir"><button data-d="0" aria-pressed="true">Two-way</button><button data-d="1" aria-pressed="false">One-way</button><button data-d="r" aria-pressed="false">Random weights</button></div></div>
+            <div class="ctl"><span class="lbl">Steps</span><div class="btns"><button class="primary" id="djStep">Next vertex</button><button id="djAll">Finish</button><button id="djReset">Start again</button></div></div>
+          </div>
+          <div class="matwrap" id="djTab"></div>
+          <div class="readout" id="djOut"></div>
+          <div class="working" id="djWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Before each press, say which vertex becomes permanent next, and its label.</div><div class="try"><b>2</b>Watch D: its working value goes 8 → 8. Find a vertex whose working value goes down.</div><div class="try"><b>3</b>Switch to one-way roads. Why is A to G now longer?</div></div>
+      </div>
+
+      <div class="lab" data-lab="trace" hidden>
+        <div class="labhead"><span class="pill t">Trace the route back</span><p class="goal">All the final labels are found. Start at the end vertex and tap the vertex you came from. The rule: label(here) − label(previous) = weight of the edge between them.</p></div>
+        <div class="panel sim">
+          <canvas id="trC" aria-label="Network with final Dijkstra labels. Tap vertices to trace the shortest route back."></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">End vertex</span><div class="btns" id="trEnd"></div></div>
+            <div class="ctl"><span class="lbl">Roads</span><div class="btns" id="trDir"><button data-d="0" aria-pressed="true">Two-way</button><button data-d="1" aria-pressed="false">One-way</button></div></div>
+            <div class="ctl"><span class="lbl">Route</span><div class="btns"><button id="trShow">Show the route</button><button id="trReset">Start again</button></div></div>
+          </div>
+          <div class="readout" id="trOut"></div>
+          <div class="working" id="trWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Trace A to G with no wrong taps.</div><div class="try"><b>2</b>Tap a neighbour that doesn't fit the rule. What does the feedback say?</div><div class="try"><b>3</b>Compare the route to G on two-way and one-way roads.</div></div>
+      </div>
+
+      <div class="lab" data-lab="apps" hidden>
+        <div class="labhead"><span class="pill t">Replace the machine?</span><p class="goal">A firm needs a machine for 4 years. Each year it can keep the old one or sell it and buy a new one. Older machines cost more to run and sell for less. Switch the replacements on and off, then let Bellman find the cheapest plan.</p></div>
+        <div class="panel sim">
+          <canvas id="apC" aria-label="Network of years 1 to 5. Each arc means buy a new machine at the start of one year and sell it at the start of a later one."></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Buy a new machine at the start of year</span><div class="btns" id="apRep"><button data-y="2" aria-pressed="false">2</button><button data-y="3" aria-pressed="false">3</button><button data-y="4" aria-pressed="false">4</button></div></div>
+            <div class="ctl"><label for="apRise">Price rise each year <output id="apRiseO">€1 000</output></label><input type="range" id="apRise" min="0" max="3" step="0.5" value="1"></div>
+            <div class="ctl"><span class="lbl">Plan</span><div class="btns"><button id="apBest">Show the cheapest plan</button></div></div>
+          </div>
+          <div class="matwrap" id="apTab"></div>
+          <div class="readout" id="apOut"></div>
+          <div class="working" id="apWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Try all 8 plans. Which is cheapest?</div><div class="try"><b>2</b>What are the stages, the states and the policy in this problem?</div><div class="try"><b>3</b>Set the price rise to 3. Does the best plan change? Why?</div></div>
+      </div>
+
+      <div class="lab" data-lab="compare" hidden>
+        <div class="labhead"><span class="pill t">Count the work</span><p class="goal">Random stage networks with 3 towns in each middle stage. Checking every route takes more and more work. Bellman's method does one addition per road. Record networks and compare.</p></div>
+        <div class="panel sim">
+          <canvas id="cfC" aria-label="The latest random stage network with the shortest route in red and the greedy route dashed"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="cfS">Middle stages <output id="cfSO">3</output></label><input type="range" id="cfS" min="1" max="8" step="1" value="3"></div>
+            <div class="ctl"><span class="lbl">Experiment</span><div class="btns"><button class="primary" id="cfRec">Make &amp; record a network</button><button id="cfClear">Clear data</button></div></div>
+          </div>
+          <div class="datapanel">
+            <div class="tablewrap"><table><thead><tr><th>stages s</th><th>routes</th><th>check all: additions</th><th>Bellman: additions</th><th>greedy</th><th>best</th></tr></thead><tbody id="cfTable"></tbody></table></div>
+            <div class="graphbox"><canvas id="cfG" aria-label="Graph of Bellman additions against the number of middle stages, with a fitted line"></canvas><p class="result" id="cfResult"></p></div>
+          </div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Record networks with 1 to 8 middle stages. What are the gradient and intercept of the line?</div><div class="try"><b>2</b>How many times more routes are there for each extra stage?</div><div class="try"><b>3</b>How often does the greedy route match the best one?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of shortest paths and dynamic programming"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>Where shortest paths and dynamic programming are used</h2></div><p>Whenever a big decision can be split into stages, or a route must be as short, quick or cheap as possible.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Same van, three drivers</p><h2>Greedy, best route, shortest-path tree</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="g"></canvas><h3>The greedy driver</h3><p>Always takes the quickest road out of town: S→B 3 looks good, but the route costs 17 min.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="b"></canvas><h3>Bellman's best route</h3><p>Working back from T gives f(S) = 16: S→C→E→H→T. It starts with the slowest first road.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="d"></canvas><h3>Dijkstra from A</h3><p>The red edges join A to every village by its shortest route: a shortest-path tree. It is not the minimum spanning tree.</p></div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Why we need a method</p><h2>Checking every route doesn't scale</h2></div><p>A stage network with s middle stages of 3 towns, every town joined to every town in the next stage.</p></div>
+        <div style="overflow-x:auto"><table class="adj" id="workT"></table></div>
+        <p class="result" id="workRes" style="margin-top:10px"></p>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">History and technology</p><h2>From a café in Amsterdam to your sat-nav</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+
+<!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How Applied Maths is assessed, what the question words mean, and unlimited practice with worked solutions.</p></div>
+
+<div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Assessment split: 80% written exam, 20% modelling project">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="291.5 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">80 / 20</text><text x="80" y="96" text-anchor="middle" class="dn2">of your grade</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Written exam · 80%</b><p>Higher or Ordinary level, 2½ hours, set by the SEC. Covers the three contextual strands (networks, the physical world, a changing world), with modelling throughout.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Modelling project · 20%</b><p>A written report solving a real problem from a brief the SEC issues each year. Done in 6th year; the same brief for both levels, with a differentiated marking scheme. Sent to the SEC for marking.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this topic</h3>
+          <ol class="tips">
+            <li><b>Dijkstra:</b> draw a box at every vertex: <b>order of labelling</b>, <b>final label</b>, then the <b>working values</b> crossed out as they improve. Examiners look for all three.</li>
+            <li>Make permanent the <b>smallest working value anywhere</b>, not the end of the shortest edge from the last vertex.</li>
+            <li><b>Trace back</b> from the end: the previous vertex is one where label difference = edge weight. Then write the route forwards.</li>
+            <li><b>Bellman:</b> work backwards from the end, a stage at a time, in a table: state · options · f(state) · best next. Write f(T) = 0.</li>
+            <li>Give the algebra when asked to "formulate": <b>f(x) = min { c(x, y) + f(y) }</b> over the arcs x→y.</li>
+            <li>State the <b>stages, states, decisions and the optimal policy</b> in words in context (e.g. "replace the machine at the start of year 3").</li>
+            <li>One-way roads: only follow arcs <b>in the direction of the arrow</b>.</li>
+            <li>Past papers for this specification are on examinations.ie. The questions here are practice questions only.</li>
+</ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Action verbs</h2></div><p>Verbs used in this strand's learning outcomes and in shortest-path questions. The meanings are plain-English summaries, not official definitions.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Shortest-path calculations</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="decimal" placeholder="Your answer" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>What comes next?</h2></div></div>
+          <canvas id="predC" aria-label="A small network part-way through Dijkstra's algorithm or Bellman's method"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+<div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">20% of your grade</p><h2>Modelling project skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">What the spec's assessment criteria reward at a high level. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Precise words earn marks in "define" and "explain" questions.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: stage, policy, Dijkstra, label…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= FORMULAE ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formula sheet</h2></div><p>Dynamic programming, Bellman's principle and Dijkstra's algorithm, on one page.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill">Stage</span><span class="big">one decision step</span><dl><dt>State</dt><dd>where you can be at that stage</dd><dt>Policy</dt><dd>a decision for every stage</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Bellman's principle</span><span class="big">the rest of a best route is a best route</span><dl><dt>So</dt><dd>work back from the end, one stage at a time</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Recurrence</span><span class="big">f(x) = min { c(x, y) + f(y) }</span><dl><dt>Start</dt><dd>f(T) = 0</dd><dt>Answer</dt><dd>f(S)</dd></dl><div class="ex">f(E) = min{5 + 6, 3 + 4} = 7</div></div>
+        <div class="panel fcell"><span class="pill">Maximise?</span><span class="big">f(x) = max { p(x, y) + f(y) }</span><dl><dt>Use</dt><dd>profit, allocation of resources</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Dijkstra</span><span class="big">smallest working value → permanent</span><dl><dt>Then</dt><dd>update neighbours: new = label + weight, keep the smaller</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Dijkstra box</span><span class="big">order · final label · working values</span><div class="ex">A: 1 · 0 &nbsp; D: 4 · 8 (8)</div></div>
+        <div class="panel fcell"><span class="pill">Trace back</span><span class="big">label(Y) − label(X) = weight XY</span><dl><dt>Then</dt><dd>X came before Y on the route</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Count routes</span><span class="big">routes = product of choices</span><div class="ex">van: via A 2 × 2, via B 3 × 2, via C 2 × 2 → 4 + 6 + 4 = 14</div></div>
+        <div class="panel fcell"><span class="pill">Replacement arc</span><span class="big">cost = price − resale + running costs</span><div class="ex">year 1 → 3: 12 − 4 + 2 + 4 = 14</div></div>
+        <div class="panel fcell"><span class="pill a">Greedy or DP?</span><span class="big">Dijkstra, Kruskal, Prim: greedy</span><dl><dt>Bellman</dt><dd>dynamic programming</dd></dl></div>
+      </div>
+      <footer>
+        <p>Built on Strand 2 (Mathematical modelling with networks and graphs) of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/applied-mathematics/" target="_blank" rel="noopener">Leaving Certificate Applied Mathematics Specification</a> (NCCA, 2019; first examined 2023). Learning outcomes are quoted from the specification. Networks, towns, times and costs are illustrative.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("am-theme","auto"), font = store.get("am-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("am-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("am-font",font); applyFont(); });
+/* ---------- icons + topics ---------- */
+const ICON = {
+  stages:'<circle cx="3.5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20.5" cy="12" r="2"/><path d="M5.3 11l4.9-5M5.3 13l4.9 5M13.8 6l4.9 5M13.8 18l4.9-5"/><path d="M8 2v20M16 2v20" stroke-dasharray="1.5 2.5"/>',
+  bellman:'<path d="M20 12H6"/><path d="M10 8l-4 4 4 4"/><circle cx="20" cy="12" r="2"/><path d="M3 5h4M3 19h4"/>',
+  dijkstra:'<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 2.4"/><circle cx="12" cy="12" r="10" stroke-dasharray="1.5 3"/><path d="M7.4 12h9"/>',
+  trace:'<circle cx="4" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="20" cy="16" r="2"/><path d="M18.2 15l-4.8-7.4M10.6 7.6L5.4 16.4"/><path d="M17 9l1.4 4.4L22 11"/>',
+  apps:'<rect x="4" y="9" width="16" height="10" rx="2"/><path d="M8 9V6h8v3M8 14h8"/><circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/>',
+  compare:'<path d="M4 20V8M10 20V12M16 20V4M22 20H2"/><path d="M3 6l6 4 6-6 6 2"/>',
+  nav:'<path d="M12 2l7 19-7-4-7 4z"/>',
+  box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  share:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v1a4 4 0 004 4h4a4 4 0 004-4v-1M12 13.5v2"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+  cup:'<path d="M4 8h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2"/>',
+  game:'<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13.5h.01"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"stages", name:"Stages, states, policy", short:"Split a big decision into stages. At each stage you are in a state and make a decision. A policy is a plan of decisions.", tint:"var(--blush)"},
+  {id:"bellman", name:"Bellman's principle", short:"Work backwards from the end: f(x) = min { c(x, y) + f(y) }. Each value uses only values already found.", tint:"var(--apricot)"},
+  {id:"dijkstra", name:"Dijkstra's algorithm", short:"Label outwards from the start. Make the smallest working value permanent, then update its neighbours.", tint:"var(--sage)"},
+  {id:"trace", name:"Routes & one-way roads", short:"Trace the route back using label differences. On a directed network, follow the arrows only.", tint:"var(--cream)"},
+  {id:"apps", name:"Multi-stage problems", short:"Equipment replacement, stock control, allocation of resources: real problems as stage networks.", tint:"var(--blush)"},
+  {id:"compare", name:"Comparing techniques", short:"Check every route, greedy, Bellman or Dijkstra? Which are correct, which are quick, which are greedy.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["stages","use and apply dynamic programming terminology, such as stage, state, optimal policy"],
+  ["bellman","apply Bellman’s Principle of Optimality to find the shortest paths in a weighted directed acyclic network, and to be able to formulate the process algebraically"],
+  ["dijkstra","apply Dijkstra’s algorithm to find the shortest paths in a weighted undirected and directed network"],
+  ["compare","evaluate different techniques for solving shortest-route problems"],
+  ["apps","use algorithms to solve problems"],
+  ["compare","distinguish between those algorithms which are greedy and those which use dynamic programming"],
+  ["compare","justify the use of algorithms in terms of correctness and their ability to yield an optimal solution"],
+];
+const LO_HEAD = ["Dynamic Programming and shortest paths","Dynamic Programming and shortest paths","Dynamic Programming and shortest paths","Dynamic Programming and shortest paths","Algorithms","Algorithms","Algorithms"];
+
+/* ---------- glossary: [term, also known as, definition, topic, key line] ---------- */
+const GLOSS = [
+  ["Dynamic programming","DP","A method for multi-stage problems: split the problem into stages and build the best answer from the best answers to the smaller problems that follow, usually working backwards.","stages"],
+  ["Stage","","One step of a multi-stage problem, where one decision is made. The van network has 4 stages.","stages"],
+  ["State","","A situation you can be in at a stage, e.g. a town, the age of a machine, or the stock level.","stages"],
+  ["Decision","action","A choice made at a stage, which moves you from one state to a state at the next stage.","stages"],
+  ["Policy","","A rule giving the decision to make at every stage (in every state).","stages"],
+  ["Optimal policy","","A policy that gives the best total: least cost, time or distance, or the most profit.","stages"],
+  ["Multi-stage problem","","A problem solved by a sequence of decisions, one at each stage.","stages"],
+  ["Stage network","layered network","A directed network whose vertices are arranged in stages, with arcs only from one stage to the next.","stages"],
+  ["Return","stage cost, reward","The cost (or profit) of one decision: the weight of one arc.","stages"],
+  ["Greedy route","","The route found by always taking the cheapest arc out of the current vertex. It is quick but often not the shortest.","stages"],
+  ["Bellman's Principle of Optimality","principle of optimality","Whatever the first decision, the remaining decisions must form an optimal policy from the state that decision leads to. So the rest of a best route is itself a best route.","bellman"],
+  ["Value function","f(x)","f(x) = the best total (e.g. least time) from state x to the end.","bellman","f(T) = 0"],
+  ["Recurrence relation","Bellman equation","f(x) = min over arcs x→y of { c(x, y) + f(y) }. The algebraic form of Bellman's method.","bellman","f(x) = min{ c(x,y) + f(y) }"],
+  ["Backward working","backward recursion","Finding f for the last stage first, then the stage before, back to the start.","bellman"],
+  ["Directed acyclic network","DAG","A directed network with no directed cycles: you can never return to a vertex. Bellman's stage-by-stage method needs this.","bellman"],
+  ["Arc","directed edge","An edge with a direction, shown by an arrow. It can only be used one way.","trace"],
+  ["Directed network","digraph","A network in which the edges are arcs (one-way).","trace"],
+  ["Undirected network","","A network whose edges can be used in both directions.","dijkstra"],
+  ["Weight","","A number on an edge or arc: a length, time or cost.","dijkstra"],
+  ["Shortest path","shortest route","A route between two vertices with the least total weight.","dijkstra"],
+  ["Dijkstra's algorithm","","Gives every vertex its shortest distance from the start: repeatedly make the smallest working value permanent and update its neighbours.","dijkstra"],
+  ["Permanent label","final label","A vertex's shortest distance from the start, fixed by Dijkstra's algorithm. It never changes after that.","dijkstra"],
+  ["Working value","temporary label","The best distance to a vertex found so far. It can go down as more vertices become permanent.","dijkstra"],
+  ["Order of labelling","","The step at which a vertex gets its permanent label: 1 for the start, then 2, 3, …","dijkstra"],
+  ["Dijkstra box","","The box drawn at each vertex: order of labelling, final label, and the working values.","dijkstra"],
+  ["Relaxation","update","Checking whether label(u) + weight(u, v) beats v's working value, and keeping the smaller.","dijkstra","new = label(u) + w(u,v)"],
+  ["Trace back","backtrack","Finding the route from the labels: from the end, step to a vertex whose label differs by exactly the edge weight.","trace","label(Y) − label(X) = w(X,Y)"],
+  ["Shortest-path tree","","The edges used by the shortest routes from the start to every vertex. It is a tree, but usually not the minimum spanning tree.","trace"],
+  ["Negative weight","extension","A weight below zero, e.g. a refund. Dijkstra's algorithm can fail with negative weights; Bellman's method on a stage network still works.","compare"],
+  ["Equipment replacement","","A DP problem: each year, keep a machine or replace it, balancing rising running costs against the cost of a new one.","apps"],
+  ["Resale value","trade-in value","What an old machine sells for. It falls as the machine gets older.","apps"],
+  ["Running costs","maintenance costs","The yearly cost of keeping a machine working. It rises with age.","apps"],
+  ["Stock control","","A DP problem: decide how much to make or order each month to meet demand at the least cost of production plus storage.","apps"],
+  ["Allocation of resources","","A DP problem: share a limited resource (money, staff, time) between activities to get the greatest total return.","apps"],
+  ["Maintenance","","Servicing equipment to keep it working; part of the running cost in replacement problems.","apps"],
+  ["Algorithm","","A finite list of precise steps that solves a problem.","compare"],
+  ["Greedy algorithm","","An algorithm that makes the choice that looks best at each step and never goes back on it. Dijkstra's, Kruskal's and Prim's algorithms are greedy.","compare"],
+  ["Exhaustive search","brute force, complete enumeration","Listing every possible route and comparing their totals. Always correct, but the work explodes as the network grows.","compare"],
+  ["Optimal solution","","The best possible answer: here, the least total weight.","compare"],
+  ["Correctness","","An algorithm is correct if it always gives a right answer. Dijkstra's and Bellman's methods always give shortest routes (with non-negative weights for Dijkstra).","compare"],
+  ["Efficiency","","How much work an algorithm needs as the problem grows.","compare"],
+  ["Sub-problem","","A smaller version of the problem, e.g. the best route from a town part-way along. DP solves each sub-problem once and reuses the answer.","bellman"],
+  ["Source","start vertex","The vertex a shortest-path algorithm starts from (S or A here).","dijkstra"],
+  ["Sink","end vertex","The vertex the route must reach (T here).","stages"],
+  ["Infinity","∞","Used for the working value of a vertex not yet reached.","dijkstra","∞"],
+  ["A* search","extension","A faster relative of Dijkstra's algorithm that also uses an estimate of the distance still to go. Used in sat-navs and games. Not on the course.","compare"],
+];
+GLOSS.forEach((g,i)=>{ const [t,aka,d,topic,f]=g; GLOSS[i]={t,aka,d,topic,f,id:"g-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+t.length}; });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["dynamic programming","Dynamic programming"],["optimal policy","Optimal policy"],["policy","Policy"],["stages","Stage"],["stage","Stage"],["states","State"],["state","State"],["Bellman's principle","Bellman's Principle of Optimality"],["permanent","Permanent label"],["working value","Working value"],["working values","Working value"],["greedy","Greedy algorithm"],["arcs","Arc"],["arc","Arc"],["directed","Directed network"],["trace","Trace back"],["shortest path","Shortest path"],["resale","Resale value"],["running costs","Running costs"],["stock control","Stock control"],["allocation of resources","Allocation of resources"],["exhaustive search","Exhaustive search"],["sub-problem","Sub-problem"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ r=Math.min(r,h/2,w/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+
+/* ================= MODELS + DRAWINGS ================= */
+// Graph helpers. Vertices: [label, x, y] with x, y in 0..1. Edges: {a, b, w?, dir?, off?}. dir: 1 = a→b, -1 = b→a, 2 = both ways.
+function comps(n,E){ const p=[...Array(n).keys()], f=x=>p[x]===x?x:(p[x]=f(p[x])); E.forEach(e=>{ if(!e.off) p[f(e.a)]=f(e.b); }); const ids={}; return p.map((_,i)=>{ const r=f(i); if(!(r in ids)) ids[r]=Object.keys(ids).length; return ids[r]; }); }
+const ncomp = (n,E) => new Set(comps(n,E)).size;
+const bridgesOf = (n,E) => { const b=ncomp(n,E); return E.map((e,i)=>!e.off && ncomp(n,E.map((f,j)=>j===i?{...f,off:true}:f))>b); };
+const degrees = (n,E) => { const d=Array(n).fill(0); E.forEach(e=>{ if(!e.off){ d[e.a]++; d[e.b]++; } }); return d; };
+function dijkstra(n,E,s){ const d=Array(n).fill(Infinity), done=Array(n).fill(false); d[s]=0;
+  for(let k=0;k<n;k++){ let u=-1; for(let i=0;i<n;i++) if(!done[i]&&(u<0||d[i]<d[u])) u=i; if(u<0||d[u]===Infinity) break; done[u]=true;
+    E.forEach(e=>{ if(e.off) return; const v=e.a===u?e.b:e.b===u?e.a:-1; if(v>=0&&d[u]+e.w<d[v]) d[v]=d[u]+e.w; }); } return d; }
+const arcsOf = E => E.flatMap(e=> e.dir===2? [[e.a,e.b],[e.b,e.a]] : e.dir===-1? [[e.b,e.a]] : [[e.a,e.b]]);
+function reach(n,E,s){ const A=arcsOf(E), seen=new Set([s]), q=[s]; while(q.length){ const u=q.shift(); A.forEach(([a,b])=>{ if(a===u&&!seen.has(b)){ seen.add(b); q.push(b); } }); } return seen; }
+const COMPCOL = ["apricot","sage","blush","cream","olive","ray"];
+function gpos(w,h,v,cp){ const px=cp?22:38, py=cp?20:32; return [px+v[1]*(w-2*px), py+v[2]*(h-2*py-(cp?8:14))]; }
+function drawGraph(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, R=cp?10:15, P=o.V.map(v=>gpos(w,h,v,cp));
+  o.E.forEach(e=>{ const [x1,y1]=P[e.a],[x2,y2]=P[e.b], col=e.col?e.col:e.off?C.line:e.hl?C.terra:e.bridge?C.bad:C.olive;
+    line(ctx,x1,y1,x2,y2,col,e.hl?(cp?3.5:5):e.off?2:(cp?2:3),(e.off||e.dash)?[6,6]:null);
+    if(e.dir!=null&&!e.off){ const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L, s=cp?7:10;
+      if(e.dir===1||e.dir===2) arrowHead(ctx,x2-ux*(R+s),y2-uy*(R+s),ux,uy,col,s);
+      if(e.dir===-1||e.dir===2) arrowHead(ctx,x1+ux*(R+s),y1+uy*(R+s),-ux,-uy,col,s); }
+    if(e.w!=null){ const u=e.lt==null?0.5:e.lt, mx=x1+(x2-x1)*u, my=y1+(y2-y1)*u; ctx.font=M(cp?10:12); const tw=ctx.measureText(String(e.w)).width+10; rr(ctx,mx-tw/2,my-9,tw,18,6); ctx.fillStyle=C.surface; ctx.fill(); ctx.strokeStyle=e.hl?C.terra:C.line; ctx.lineWidth=1; ctx.stroke(); text(ctx,String(e.w),mx,my+1,C.ink,M(cp?10:12),"center","middle"); } });
+  if(o.dot){ const [x1,y1]=P[o.dot[0]],[x2,y2]=P[o.dot[1]], u=o.dot[2]; circle(ctx,x1+(x2-x1)*u,y1+(y2-y1)*u,cp?5:7,C.terra,C.surface,2); }
+  o.V.forEach((v,i)=>{ const [x,y]=P[i], fill=(o.vcol&&o.vcol[i])||C.apricot;
+    circle(ctx,x,y,R,fill,o.sel===i?C.terra:C.surface,o.sel===i?4:2);
+    if(v[0].length<=2) text(ctx,v[0],x,y+1,"#3b2b21",F(cp?11:14),"center","middle");
+    else text(ctx,v[0],x,y+R+(cp?11:15),C.ink,F(cp?10:12),"center");
+    if(o.deg){ const bx=x+R*0.95, by=y-R*0.95; circle(ctx,bx,by,cp?7:9,C.terra); text(ctx,String(o.deg[i]),bx,by+1,C["on-accent"]||"#fff",M(cp?9:11),"center","middle"); } });
+  return P;
+}
+function hitVertex(P,x,y,r=26){ let b=-1,bd=r; P.forEach(([px,py],i)=>{ const d=Math.hypot(px-x,py-y); if(d<bd){ bd=d; b=i; } }); return b; }
+function hitEdge(P,E,x,y,r=14){ let b=-1,bd=r; E.forEach((e,i)=>{ const [x1,y1]=P[e.a],[x2,y2]=P[e.b], dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy||1, t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/L2)), d=Math.hypot(x1+t*dx-x,y1+t*dy-y); if(d<bd){ bd=d; b=i; } }); return b; }
+function pointer(el, fn){ el.addEventListener("pointerdown", e=>{ const r=el.getBoundingClientRect(); fn(e.clientX-r.left, e.clientY-r.top); }); }
+// Fixed networks used across the page
+const TOWN = [["Home",.08,.2],["School",.45,.05],["Shop",.88,.18],["Park",.2,.72],["Pool",.55,.5],["Library",.9,.7],["Station",.5,1]];
+const TOWN_E0 = [[0,1],[1,2],[0,3],[3,4],[4,1],[4,5],[5,6]];
+const DEP = [["A",0,.5],["B",.3,.1],["C",.3,.9],["D",.55,.5],["E",.78,.1],["F",.78,.9],["G",1,.5]];
+const DEP_E = [[0,1,12],[0,2,9],[1,3,7],[2,3,10],[1,4,15],[3,4,6],[3,5,8],[2,5,14],[4,6,9],[5,6,11],[1,2,5]].map(([a,b,w])=>({a,b,w}));
+const ISL = [["1",.05,.3],["2",.3,.05],["3",.3,.6],["4",.5,.32],["5",.7,.05],["6",.7,.62],["7",.95,.32],["8",.95,.95]];
+const ISL_E = [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6],[5,7]];
+const TWN2 = [["Church",.05,.12],["Square",.5,.05],["Bank",.95,.15],["Market",.08,.88],["Hall",.5,.55],["Quay",.92,.92]];
+const TWN2_E0 = [[0,1,1],[1,2,1],[2,5,1],[5,4,1],[4,3,1],[3,0,1],[1,4,2]];
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+// Random simple graph on n vertices placed round a circle
+function randGraph(n,p){ const V=[...Array(n)].map((_,i)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return [String.fromCharCode(65+i),.5+.48*Math.cos(a),.5+.5*Math.sin(a)]; }); const E=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(Math.random()<p) E.push({a:i,b:j}); return {V,E}; }
+/* ================= MATRIX HELPERS + FIXED NETWORKS ================= */
+const matMul = (A,B) => A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s+a*B[k][j],0)));
+const matPow = (A,n) => { let R=A; for(let k=1;k<n;k++) R=matMul(R,A); return R; };
+const matAdd = (A,B) => A.map((r,i)=>r.map((x,j)=>x+B[i][j]));
+const zeros = n => [...Array(n)].map(()=>Array(n).fill(0));
+const trace = M => M.reduce((s,r,i)=>s+r[i],0);
+const rowSum = r => r.reduce((a,b)=>a+b,0);
+const colSum = (M,j) => M.reduce((a,r)=>a+r[j],0);
+function adjOf(n,E,dir){ const M=zeros(n); E.forEach(e=>{ if(e.off) return; if(dir) arcsOf([e]).forEach(([a,b])=>M[a][b]++); else { M[e.a][e.b]++; M[e.b][e.a]++; } }); return M; }
+const sameM = (A,B) => A.every((r,i)=>r.every((x,j)=>x===B[i][j]));
+function triangles(M){ const n=M.length; let t=0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) for(let k=j+1;k<n;k++) if(M[i][j]&&M[j][k]&&M[i][k]) t++; return t; }
+function walksList(M,i,j,n,cap=40){ const out=[]; (function go(p){ if(out.length>=cap) return; const u=p[p.length-1]; if(p.length===n+1){ if(u===j) out.push(p.slice()); return; } for(let v=0;v<M.length;v++) for(let c=0;c<M[u][v];c++){ p.push(v); go(p); p.pop(); } })([i]); return out; }
+function matHTML(M,o={}){ const L=o.labels;
+  const cell=(x,i,j)=>{ const c=[]; if(x) c.push("one"); if(o.hlRow===i||o.hlCol===j) c.push("hl"); if(o.hlCell&&o.hlCell[0]===i&&o.hlCell[1]===j) c.push("hc"); if(o.click) c.push("tap");
+    return `<td class="${c.join(" ")}"${o.click?` data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="row ${L[i]}, column ${L[j]}: ${x}"`:""}>${x}</td>`; };
+  let h=`<table class="adj"><tr><th>${o.corner||""}</th>${L.map(l=>`<th>${l}</th>`).join("")}${o.sums?`<th class="sum">Σ</th>`:""}</tr>`;
+  h+=M.map((r,i)=>`<tr><th>${L[i]}</th>${r.map((x,j)=>cell(x,i,j)).join("")}${o.sums?`<td class="sum">${rowSum(r)}</td>`:""}</tr>`).join("");
+  if(o.sums) h+=`<tr><th class="sum">Σ</th>${L.map((_,j)=>`<td class="sum">${colSum(M,j)}</td>`).join("")}<td class="sum">${M.reduce((a,r)=>a+rowSum(r),0)}</td></tr>`;
+  return h+"</table>"; }
+const matText = M => M.map(r=>r.map(x=>String(x).padStart(2," ")).join(" ")).join("\n");
+const V5 = [["A",.5,0],["B",.98,.38],["C",.8,1],["D",.2,1],["E",.02,.38]];
+const BM_E0 = [[0,1],[1,2],[2,3],[3,4],[4,0],[0,2]];
+const V4 = [["A",.05,.05],["B",.95,.05],["C",.95,.95],["D",.05,.95]];
+const V4_E = [[0,1],[1,2],[2,3],[3,0],[0,2]].map(([a,b])=>({a,b}));
+const V4_D = [[0,1,1],[1,2,1],[2,0,1],[2,3,1],[3,0,1]].map(([a,b,dir])=>({a,b,dir}));
+const WK_V = [["A",.08,.1],["B",.5,.02],["C",.5,.98],["D",.92,.5],["E",.08,.9]];
+const WK_E = [[0,1],[0,2],[1,2],[1,3],[2,3],[2,4]].map(([a,b])=>({a,b}));
+const PPL = [["Aoife",.5,.02],["Ben",.98,.4],["Ciara",.8,1],["Dev",.2,1],["Eva",.02,.4]];
+const PPL_L = [[0,1,1],[1,2,1],[2,3,2],[3,4,1],[4,0,-1],[0,2,1],[1,3,0],[0,3,0],[1,4,0],[2,4,0]];
+const FL = [["Dublin",.1,.12],["Cork",.03,.88],["London",.3,.32],["Paris",.6,.92],["Amsterdam",.72,.06],["Madrid",.98,.6]];
+const FL_S = ["DUB","ORK","LON","PAR","AMS","MAD"];
+const FL_E0 = [[0,2],[0,3],[0,4],[1,2],[1,4],[2,3],[3,5],[4,5]];
+const letters = n => "ABCDEFGH".slice(0,n).split("");
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+
+/* ================= MST HELPERS + FIXED NETWORKS ================= */
+const V7 = [["A",0,.5],["B",.28,.05],["C",.28,.95],["D",.55,.5],["E",.8,.08],["F",.8,.92],["G",1,.5]];
+const E7 = [[0,1,7],[0,2,5],[0,3,8],[1,3,6],[2,3,9],[1,4,10],[3,4,4],[3,5,7],[2,5,12],[4,5,11],[4,6,6],[5,6,5]].map(([a,b,w])=>({a,b,w}));
+const L7 = letters(7);
+const V6P = [[.05,.15],[.5,.02],[.95,.15],[.05,.85],[.5,.98],[.95,.85]];
+const V6C = [[0,1],[1,2],[0,3],[2,5],[3,4],[4,5],[1,4],[0,4],[2,4]];
+const TN_V = "PQRSTU".split("").map((l,i)=>[l,...V6P[i]]);
+const TN_T0 = [0,1,6,4,5];
+const ename = (e,L) => L[Math.min(e.a,e.b)]+L[Math.max(e.a,e.b)];
+const ew = (e,L) => `${ename(e,L)} (${e.w})`;
+function sortedIdx(E,L){ return E.map((e,i)=>i).filter(i=>!E[i].off).sort((i,j)=>(E[i].w||0)-(E[j].w||0) || ename(E[i],L).localeCompare(ename(E[j],L))); }
+function kruskal(n,E,L,forced=[]){ const p=[...Array(n).keys()], f=x=>p[x]===x?x:(p[x]=f(p[x])), steps=[], tree=[];
+  const tryE=(i,force)=>{ const e=E[i], ra=f(e.a), rb=f(e.b); if(ra===rb){ steps.push({i,ok:false,force}); return; } p[ra]=rb; tree.push(i); steps.push({i,ok:true,force}); };
+  forced.forEach(i=>{ if(i>=0&&E[i]&&!E[i].off) tryE(i,true); });
+  for(const i of sortedIdx(E,L)){ if(tree.length>=n-1) break; if(forced.includes(i)) continue; tryE(i,false); }
+  return {steps, tree, total:tree.reduce((s,i)=>s+(E[i].w||0),0), spans:tree.length===n-1}; }
+function primCand(E,L,inT){ const S=new Set(inT); return E.map((e,i)=>i).filter(i=>!E[i].off&&(S.has(E[i].a)!==S.has(E[i].b))).sort((i,j)=>E[i].w-E[j].w||ename(E[i],L).localeCompare(ename(E[j],L))); }
+function primRun(n,E,L,s){ const inT=[s], order=[];
+  while(inT.length<n){ const c=primCand(E,L,inT); if(!c.length) break; const i=c[0], v=inT.includes(E[i].a)?E[i].b:E[i].a; inT.push(v); order.push(i); }
+  return {order, verts:inT, total:order.reduce((a,i)=>a+E[i].w,0), spans:inT.length===n}; }
+const wMat = (n,E) => { const W=zeros(n); E.forEach(e=>{ if(!e.off){ W[e.a][e.b]=e.w; W[e.b][e.a]=e.w; } }); return W; };
+function treePath(n,E,ids,a,b){ const prev=Array(n).fill(-1), seen=new Set([a]), q=[a]; while(q.length){ const u=q.shift(); ids.forEach(i=>{ const e=E[i], v=e.a===u?e.b:e.b===u?e.a:-1; if(v>=0&&!seen.has(v)){ seen.add(v); prev[v]=u; q.push(v); } }); }
+  if(!seen.has(b)) return null; const p=[b]; while(p[0]!==a) p.unshift(prev[p[0]]); return p; }
+function wtHTML(W,L,o={}){ const del=new Set(o.del||[]), num=o.num||{}, circ=o.circ||new Set();
+  let h=`<table class="adj wt"><tr><th></th>${L.map((l,j)=>`<th>${num[j]!=null?`<span class="cnum">${num[j]}</span>`:""}${l}</th>`).join("")}</tr>`;
+  h+=W.map((r,i)=>`<tr class="${del.has(i)?"del":""}"><th>${L[i]}</th>${r.map((x,j)=>{ const c=[]; if(num[j]!=null) c.push("ncol"); if(circ.has(i+","+j)) c.push("circ"); if(o.oops&&o.oops[0]===i&&o.oops[1]===j) c.push("oops"); if(o.click&&x) c.push("tap");
+    return `<td class="${c.join(" ")}"${o.click&&x?` data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="row ${L[i]}, column ${L[j]}: ${x}"`:""}><span>${x||"–"}</span></td>`; }).join("")}</tr>`).join("");
+  return h+"</table>"; }
+// Random connected weighted graph on fixed positions Vp with candidate edges; distinct weights
+function randWG(Vp,cands,L,drop){ let E; do{ E=shuffle(cands.map((_,i)=>i)).slice(drop).map(i=>({a:cands[i][0],b:cands[i][1]})); }while(ncomp(Vp.length,E)>1);
+  const ws=shuffle([...Array(19)].map((_,i)=>i+2)); E.forEach((e,i)=>e.w=ws[i]); return {V:L.map((l,i)=>[l,...Vp[i]]), E}; }
+function randTable(n=5){ const pairs=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) pairs.push([i,j]); let E; do{ E=pairs.filter(()=>Math.random()<0.7).map(([a,b])=>({a,b})); }while(E.length<6||ncomp(n,E)>1);
+  const ws=shuffle([...Array(19)].map((_,i)=>i+2)); E.forEach((e,i)=>e.w=ws[i]); return E; }
+const V7P = V7.map(v=>[v[1],v[2]]), E7C = E7.map(e=>[e.a,e.b]);
+const MST7 = kruskal(7,E7,L7);
+const SPAN43 = [0,2,6,7,11,8];
+
+
+
+/* ================= SHORTEST-PATH MODELS + FIXED NETWORKS ================= */
+// Delivery van: a stage network S → T (times in minutes). lt = where the weight label sits along the arc.
+const SV = [["S",0,.5],["A",.25,.05],["B",.25,.5],["C",.25,.95],["D",.5,.05],["E",.5,.5],["F",.5,.95],["G",.75,.25],["H",.75,.75],["T",1,.5]];
+const SST = [0,1,1,1,2,2,2,3,3,4];
+const SL = SV.map(v=>v[0]);
+const SE = [[0,1,5],[0,2,3],[0,3,6],[1,4,4],[1,5,5,.3],[2,4,8,.3],[2,5,7],[2,6,9,.3],[3,5,3,.3],[3,6,4],[4,7,3],[4,8,6,.3],[5,7,5,.3],[5,8,3],[6,7,4,.3],[6,8,4],[7,9,6],[8,9,4]].map(([a,b,w,lt])=>({a,b,w,dir:1,lt}));
+const aname = (e,L) => L[e.a]+"→"+L[e.b];
+const aw = (e,L) => `${aname(e,L)} ${e.w}`;
+// Bellman backwards on a stage network: f(x) = min over arcs x→y of { w + f(y) }
+function bellman(n,E,st,t){ const f=Array(n).fill(Infinity), best=Array(n).fill(-1), opts=[...Array(n)].map(()=>[]); f[t]=0;
+  const order=[...Array(n).keys()].filter(i=>i!==t).sort((i,j)=>st[j]-st[i]||i-j);
+  order.forEach(x=>{ E.forEach((e,i)=>{ if(e.a!==x||f[e.b]===Infinity) return; const s=e.w+f[e.b]; opts[x].push({i,w:e.w,fy:f[e.b],s}); if(s<f[x]){ f[x]=s; best[x]=i; } }); });
+  return {f,best,opts}; }
+function routeFrom(E,best,s,t){ const r=[]; let x=s, g=0; while(x!==t&&best[x]>=0&&g++<50){ r.push(best[x]); x=E[best[x]].b; } return r; }
+function greedyRoute(E,s,t){ const r=[]; let x=s, g=0; while(x!==t&&g++<50){ let b=-1; E.forEach((e,i)=>{ if(e.a===x&&(b<0||e.w<E[b].w)) b=i; }); if(b<0) break; r.push(b); x=E[b].b; } return r; }
+const rsum = (E,r) => r.reduce((a,i)=>a+E[i].w,0);
+const rtext = (E,r,L) => r.length? [L[E[r[0]].a], ...r.map(i=>L[E[i].b])].join("→") : "";
+function countRoutes(n,E,st,t){ const c=Array(n).fill(0); c[t]=1; [...Array(n).keys()].filter(i=>i!==t).sort((i,j)=>st[j]-st[i]).forEach(x=>{ E.forEach(e=>{ if(e.a===x) c[x]+=c[e.b]; }); }); return c; }
+const VAN = bellman(10,SE,SST,9), VAN_R = routeFrom(SE,VAN.best,0,9), VAN_G = greedyRoute(SE,0,9);
+const randVan = () => SE.map(e=>({...e,w:randInt(1,9)}));
+// Dijkstra with a step limit. dir = true: arcs a→b only. Ties: lowest letter first.
+function arcsW(E,dir){ const A=[]; E.forEach((e,i)=>{ if(e.off) return; A.push([e.a,e.b,e.w,i]); if(!dir) A.push([e.b,e.a,e.w,i]); }); return A; }
+function dijk(n,E,s,dir,lim=99){ const d=Array(n).fill(Infinity), perm=Array(n).fill(0), hist=[...Array(n)].map(()=>[]), prev=Array(n).fill(-1), A=arcsW(E,dir); d[s]=0; hist[s].push(0); let last=null;
+  for(let k=1;k<=Math.min(n,lim);k++){ let u=-1; for(let i=0;i<n;i++) if(!perm[i]&&d[i]<Infinity&&(u<0||d[i]<d[u])) u=i; if(u<0) break; perm[u]=k; const upd=[];
+    A.forEach(([a,b,w,ei])=>{ if(a!==u||perm[b]) return; const nv=d[u]+w; if(nv<d[b]){ upd.push({v:b,old:d[b],nv,ei,better:true}); d[b]=nv; hist[b].push(nv); prev[b]=ei; } else upd.push({v:b,old:d[b],nv,ei,better:false}); });
+    last={u,k,upd}; }
+  return {d,perm,hist,prev,last,done:perm.filter(Boolean).length}; }
+const D7 = [[0,1,7],[0,2,5],[3,0,8],[1,3,6],[2,3,9],[1,4,10],[4,3,4],[5,3,7],[2,5,12],[4,5,11],[4,6,6],[5,6,5]].map(([a,b,w])=>({a,b,w,dir:1}));
+const treeEdges = (r) => r.prev.filter((p,i)=>p>=0&&r.perm[i]);
+function pathBack(E,r,t){ const p=[]; let x=t, g=0; while(r.prev[x]>=0&&g++<20){ const e=E[r.prev[x]]; p.unshift(r.prev[x]); x=e.a===x?e.b:e.a; } return p; }
+// Equipment replacement: buy at the start of year i, sell at the start of year j (year 5 = end of year 4). €000.
+const REP = { r:[0,6,4,3,1], m:[2,4,8,12] };
+const repM = a => REP.m.slice(0,a).reduce((s,x)=>s+x,0);
+const repP = (i,rise) => 12+rise*(i-1);
+const repC = (i,j,rise) => repP(i,rise)-REP.r[j-i]+repM(j-i);
+const RV = [["1",0,1],["2",.146,.293],["3",.5,0],["4",.854,.293],["5",1,1]];
+function repArcs(rise){ const E=[]; for(let i=1;i<5;i++) for(let j=i+1;j<=5;j++) E.push({a:i-1,b:j-1,w:repC(i,j,rise),dir:1}); return E; }
+function repBest(rise){ const f=[0,0,0,0,0], nx=[0,0,0,0,0]; f[4]=0; for(let i=4;i>=1;i--){ f[i-1]=Infinity; for(let j=i+1;j<=5;j++){ const s=repC(i,j,rise)+f[j-1]; if(s<f[i-1]){ f[i-1]=s; nx[i-1]=j; } } } return {f,nx}; }
+const planYears = rep => [1,...[2,3,4].filter(y=>rep.has(y)),5];
+const planCost = (ys,rise) => ys.slice(1).reduce((s,j,k)=>s+repC(ys[k],j,rise),0);
+// Random complete stage network: S, s middle stages of 3, T
+function randLayer(s){ const V=[["S",0,.5]], st=[0]; for(let k=1;k<=s;k++) [.06,.5,.94].forEach((y,j)=>{ V.push(["",k/(s+1),y]); st.push(k); }); V.push(["T",1,.5]); st.push(s+1);
+  const n=V.length, t=n-1, E=[], idx=k=>k===0?[0]:k===s+1?[t]:[1+3*(k-1),2+3*(k-1),3+3*(k-1)];
+  for(let k=0;k<=s;k++) idx(k).forEach(a=>idx(k+1).forEach(b=>E.push({a,b,w:randInt(1,9),dir:1})));
+  return {V,st,E,n,t}; }
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "stages", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${LO_HEAD[i]}</small></span></label></li>`).join("");
+const loState=store.get("am24-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("am24-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("am24-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+const LEARN = {
+  stages:{ vis:[["st",{stages:true,route:VAN_G,fade:true}]], cap:"The van network has 4 stages (one decision each). The states are the towns in each column. One route (red) is one policy; there are 14 routes and the best takes 16 min.",
+    keys:[["▥","A multi-stage problem is a chain of decisions. Each decision is one stage."],["●","At each stage you are in a state (a town, the age of a machine, the stock level). A decision takes you to a state at the next stage."],["★","A policy is a decision for every stage. The optimal policy gives the best total: least time or cost, or most profit."]],
+    f:"stage = decision step · state = where you are · policy = a plan of decisions", mistake:"Calling the towns stages. A stage is a step in the process (a column of decisions); the towns are the states at that stage." },
+  bellman:{ vis:[["st",{f:true,best:true}]], cap:"Working back from T: f(G) = 6, f(H) = 4, then D, E, F, then A, B, C, and last f(S) = 16. The red arcs are the best decision from each town.",
+    keys:[["↩","Bellman's principle: the rest of a best route is itself a best route, whatever the first decision was."],["f","Work backwards: f(T) = 0, and f(x) = min { c(x, y) + f(y) } over the arcs x→y. Each value uses only values already found."],["♻","Each sub-problem (best route from one town) is solved once and reused. That is dynamic programming."]],
+    f:"f(x) = min { c(x, y) + f(y) },   f(T) = 0", mistake:"Taking the cheapest arc out of each town. That is greedy, not Bellman: compare c + f for every arc out of the state, then keep the least." },
+  dijkstra:{ vis:[["dj",{E:E7,lim:4}]], cap:"Dijkstra from A after four steps: A 0, C 5, B 7, D 8 are permanent (red boxes). Working values: E 12, F 15. E is made permanent next.",
+    keys:[["0","Give the start the permanent label 0."],["+","Update each neighbour of the vertex just made permanent: label + edge weight. Keep it if it beats the old working value."],["▣","Make the smallest working value anywhere permanent. Repeat until the end vertex is permanent."]],
+    f:"working value = permanent label + weight (keep the smaller)", mistake:"Following the shortest edge from the last vertex. Make permanent the smallest working value anywhere in the network." },
+  trace:{ vis:[["dj",{E:E7,routeTo:6}],["dj",{E:D7,dir:true,routeTo:6}]], cap:"Two-way roads (top): A→D→E→G, 18. One-way roads (arrows, bottom): you can't use D→A, so the best is A→C→F→G, 22.",
+    keys:[["↶","Trace back from the end: the previous vertex X is one with label(Y) − label(X) = weight of XY."],["→","Directed network: only update along an arc in the direction of its arrow."],["🌳","The shortest routes from the start to every vertex form a shortest-path tree. It is usually not the minimum spanning tree."]],
+    f:"label(Y) − label(X) = w(X, Y)  ⇒  X comes before Y", mistake:"Reading the route from the order of labelling. Vertices are labelled in order of distance, not along the route: trace back from the end." },
+  apps:{ vis:[["rp",{best:true}]], cap:"Machine replacement as a network. Arc i→j: buy a new machine at the start of year i and sell it at the start of year j. Cheapest plan: buy new again at the start of year 3, total €30 000.",
+    keys:[["⚙","Equipment replacement: the stages are the years; the decision is keep or replace. Arc cost = price − resale + running costs."],["📦","Stock control: the state is the stock at the start of a month; the decision is how much to make; minimise production plus storage costs."],["€","Allocation of resources: the state is how much is left to share; use max instead of min to get the greatest total return."]],
+    f:"arc cost = price − resale value + running costs", mistake:"Forgetting the resale value, or charging running costs for the wrong ages. A machine costs 2, then 4, then 8 (€000) in its 1st, 2nd and 3rd years, whatever the calendar year." },
+  compare:{ vis:[["st",{route:VAN_R,dash:VAN_G,fade:true}]], cap:"Greedy (dashed): S→B→E→H→T, 17 min. Bellman's best route (red): S→C→E→H→T, 16 min.",
+    keys:[["∑","Checking every route is always correct, but the number of routes multiplies with every stage."],["⚡","Greedy methods are quick but can miss the best route. Dijkstra's algorithm is greedy, yet it is proven to give shortest routes when no weight is negative."],["DP","Bellman's method (dynamic programming) is correct on a stage network and does one addition per arc."]],
+    f:"Dijkstra, Kruskal, Prim: greedy · Bellman: dynamic programming", mistake:"Saying Dijkstra's algorithm uses dynamic programming. On this course it is greedy: it fixes the smallest label and never changes it. Bellman's method is the dynamic programming one." },
+};
+
+/* infographics */
+const CASES = [
+  ["nav","Sat-nav routes","var(--blush)",[["Vertices","junctions"],["Edges","roads (some one-way)"],["Weight","travel time"],["Method","Dijkstra-style search (A* in practice)"]]],
+  ["box","Stock control","var(--apricot)",[["Stages","months"],["State","stock at the start of the month"],["Decision","how many to make"],["Cost","production + storage"]]],
+  ["share","Allocation of resources","var(--sage)",[["Stages","projects or branches"],["State","money or staff left"],["Decision","how much to give this one"],["Goal","the greatest total return (max)"]]],
+  ["apps","Equipment replacement","var(--cream)",[["Stages","years"],["Decision","keep or replace"],["Arc cost","price − resale + running costs"],["Answer","when to replace"]]],
+  ["web","Internet routing","var(--blush)",[["Vertices","routers"],["Edges","links"],["Weight","link cost"],["Method","OSPF runs Dijkstra's algorithm"]]],
+];
+const AROUND = [
+  ["cup","Dijkstra, 1956","Edsger Dijkstra worked out his algorithm in about twenty minutes, with no pencil or paper, over coffee on a café terrace in Amsterdam. He published it in 1959.",[["Greedy","real"],["History","neutral"]],"var(--blush)"],
+  ["bellman","Bellman, 1950s","Richard Bellman gave dynamic programming its name while working at the RAND Corporation, and set out the principle of optimality in his 1957 book Dynamic Programming.",[["DP","real"]],"var(--apricot)"],
+  ["web","Internet routing","OSPF, a protocol many internet routers use, runs Dijkstra's algorithm to build a shortest-path tree to every other router in its area.",[["Dijkstra","real"],["Technology","neutral"]],"var(--sage)"],
+  ["game","A* in maps and games","A* search (1968) adds an estimate of the distance still to go, so it explores fewer vertices than Dijkstra's algorithm. Not on the course.",[["Extension","neutral"]],"var(--cream)"],
+];
+const MM = [
+  {id:"stages",label:"Stages & states",col:"var(--blush)",leaves:[["Stage","One decision step."],["State","Where you are."],["Policy","A decision per stage."],["Optimal policy","The best total."]]},
+  {id:"bellman",label:"Bellman",col:"var(--apricot)",leaves:[["Work backwards","From the end."],["f(T) = 0","Start here."],["min{c + f}","For each state."],["Reuse","Each sub-problem once."]]},
+  {id:"dijkstra",label:"Dijkstra",col:"var(--sage)",leaves:[["Label 0","At the start."],["Update","Label + weight."],["Smallest","Becomes permanent."],["Boxes","Order, label, working."]]},
+  {id:"trace",label:"Routes",col:"var(--cream)",leaves:[["Trace back","Label difference = weight."],["One-way","Follow the arrows."],["Tree","Shortest-path tree."]]},
+  {id:"apps",label:"Problems",col:"var(--blush)",leaves:[["Replacement","Keep or replace."],["Stock","How much to make."],["Allocation","Share it out (max)."],["Routing","Least time."]]},
+  {id:"compare",label:"Compare",col:"var(--sage)",leaves:[["Check all","Correct, slow."],["Greedy","Quick, can fail."],["Dijkstra","Greedy, proven."],["Bellman","Dynamic programming."]]},
+];
+
+
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Shortest paths</text><text x="${cx}" y="${cy+22}" text-anchor="middle">&amp; DP</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+const CARDS = [
+  ["stages","What is a stage in dynamic programming?","One step of a multi-stage problem, where one decision is made."],
+  ["stages","What is a state?","A situation you can be in at a stage, e.g. a town, the age of a machine or a stock level."],
+  ["stages","What is a policy?","A rule giving the decision to make at every stage."],
+  ["stages","What is an optimal policy?","A policy that gives the best total: least cost or time, or most profit."],
+  ["stages","How do you count the routes in a stage network?","Work back from the end: routes from a vertex = the sum of the routes from the vertices it leads to. If every vertex joins every vertex of the next stage, multiply the choices."],
+  ["bellman","State Bellman's Principle of Optimality.","Whatever the first decision, the remaining decisions must form an optimal policy from the state that decision leads to."],
+  ["bellman","Write Bellman's recurrence for a shortest route.","f(x) = min { c(x, y) + f(y) } over the arcs x→y, with f(T) = 0."],
+  ["bellman","What does f(x) stand for?","The least total cost (or time) from state x to the end."],
+  ["bellman","In which direction does Bellman's stage method work?","Backwards from the end, one stage at a time."],
+  ["bellman","Why is Bellman's method called dynamic programming?","It solves each smaller problem (the best route from each state) once and builds the full answer from those answers."],
+  ["bellman","What kind of network does Bellman's stage method need?","A directed network with no cycles (acyclic), such as a stage network."],
+  ["dijkstra","First step of Dijkstra's algorithm?","Give the start vertex the permanent label 0 (order of labelling 1)."],
+  ["dijkstra","How do you update a neighbour in Dijkstra's algorithm?","New value = permanent label + edge weight. Keep it only if it is smaller than the current working value."],
+  ["dijkstra","Which vertex is made permanent next?","The one with the smallest working value anywhere in the network."],
+  ["dijkstra","What goes in a Dijkstra box?","The order of labelling, the final (permanent) label, and the working values."],
+  ["dijkstra","When does Dijkstra's algorithm stop?","When the end vertex is permanent (or when every vertex is, for all the shortest distances)."],
+  ["dijkstra","Can a working value go up?","No. It stays the same or goes down."],
+  ["trace","How do you trace the shortest route back?","From the end Y, step to a vertex X with label(Y) − label(X) = weight of XY. Repeat until you reach the start."],
+  ["trace","What changes on a directed network?","Only update along arcs in the direction of the arrow."],
+  ["trace","Is the shortest-path tree the same as the minimum spanning tree?","Usually not. The MST has the least total weight; the shortest-path tree gives each vertex its shortest route from one start."],
+  ["apps","Arc cost in an equipment replacement problem?","Price of the new machine − resale value + running costs for the years it is kept."],
+  ["apps","Stages, states and decisions in equipment replacement?","Stages: the years. State: the machine's age (or the year it was bought). Decision: keep or replace."],
+  ["apps","What changes when the goal is the most profit?","Use max instead of min in the recurrence."],
+  ["apps","Name four kinds of multi-stage problem in the spec.","Stock control, routing problems, allocation of resources, and equipment replacement and maintenance."],
+  ["compare","Is Dijkstra's algorithm greedy or dynamic programming?","Greedy: it makes the smallest working value permanent and never changes it."],
+  ["compare","Is Bellman's method greedy or dynamic programming?","Dynamic programming."],
+  ["compare","What is wrong with checking every route?","Nothing about the answer, but the number of routes multiplies at every stage, so the work explodes."],
+  ["compare","Why can a greedy route be wrong?","A cheap first step can lead to expensive steps later. Greedy never goes back to compare."],
+  ["compare","When can Dijkstra's algorithm fail?","When some weights are negative (extension: not needed for the exam's networks)."],
+  ["compare","Why can you trust Dijkstra's and Bellman's methods?","They always finish, and they are proven to give a shortest route (for Dijkstra, with no negative weights)."],
+];
+
+
+let fcKnown = store.get("am24-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("am24-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("am24-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("am24-fc",fcKnown); fcBuild(); });
+fcBuild();
+const QUIZ = [
+  ["stages","In dynamic programming, a stage is:",["a town in the network","one step at which a decision is made","the total cost","the final answer"],1,"A stage is a decision step; the towns are the states at each stage."],
+  ["stages","The optimal policy is:",["the first decision","the set of decisions that gives the best total","the cheapest arc","the last stage"],1,"A policy gives a decision for every stage; the optimal one has the best total."],
+  ["stages","How many stages does the van network have from S to T?",["3","4","5","10"],1,"S→(A, B, C)→(D, E, F)→(G, H)→T: four decisions, so four stages."],
+  ["stages","A stage network has 2 choices at stage 1, then 3 from each of those, then 2 from each, then 1 to T. How many routes are there?",["8","12","7","6"],1,"Multiply the choices: 2 × 3 × 2 × 1 = 12."],
+  ["bellman","Bellman's method on a stage network works:",["forwards, always taking the cheapest arc","backwards from the end, stage by stage","by checking every route","outwards from the start in order of distance"],1,"Start with f(T) = 0 and work back to f(S)."],
+  ["bellman","From state X there are arcs to Y (cost 4) and Z (cost 7), with f(Y) = 9 and f(Z) = 5. f(X) =",["13","12","4","5"],1,"f(X) = min{4 + 9, 7 + 5} = min{13, 12} = 12, via Z. The cheaper arc is not the better choice."],
+  ["bellman","Bellman's Principle of Optimality says:",["the cheapest first decision is always best","whatever the first decision, the remaining decisions must be optimal from the state it leads to","every route must be checked","the shortest route uses the fewest arcs"],1,"So the rest of a best route is itself a best route."],
+  ["bellman","Bellman's stage method needs the network to be:",["undirected","directed with no cycles","complete","a tree"],1,"Working stage by stage only makes sense if you can never come back to a state."],
+  ["dijkstra","In Dijkstra's algorithm, which vertex is made permanent next?",["the end of the shortest edge from the last permanent vertex","the one with the smallest working value","the one with the most edges","the next one in the alphabet"],1,"Look at every working value in the network and pick the smallest."],
+  ["dijkstra","B has permanent label 7. Edge BE has weight 10, and E's working value is 12. After updating from B, E's working value is:",["17","12","10","7"],1,"7 + 10 = 17 is bigger than 12, so the working value stays 12."],
+  ["dijkstra","In a Dijkstra box you write:",["order of labelling, final label, working values","degree, weight, colour","start, end, total","stage, state, policy"],0,"Examiners look for all three parts."],
+  ["dijkstra","Dijkstra's algorithm can be used on:",["undirected networks only","directed networks only","both undirected and directed networks","trees only"],2,"On a directed network you only update along the arrows."],
+  ["trace","Final labels: D 8 and E 12. Edge DE has weight 4. This shows:",["a shortest route to E can end with DE","DE is never used","E was labelled before D","the network is directed"],0,"12 − 8 = 4 = the weight of DE, so D can come just before E on a shortest route."],
+  ["trace","On a directed network, an arc X→Y can be used to update:",["the working value of Y from X","the working value of X from Y","both","neither"],0,"You can only travel from X to Y."],
+  ["apps","A machine costs €12 000 new and sells for €4 000 after 2 years. It costs €2 000 then €4 000 to run in years 1 and 2. Buying it and selling it after 2 years costs:",["€14 000","€18 000","€22 000","€10 000"],0,"12 000 − 4 000 + 2 000 + 4 000 = €14 000."],
+  ["apps","In a stock-control problem, the state at each stage is usually:",["the stock level at the start of the period","the total profit","the number of months","the price"],0,"The decision (how much to make) moves you to a new stock level."],
+  ["compare","Which of these uses dynamic programming?",["Dijkstra's algorithm","Kruskal's algorithm","Bellman's method","Prim's algorithm"],2,"The other three are greedy."],
+  ["compare","Why not simply check every route?",["It can give a wrong answer","The number of routes multiplies at every stage, so the work explodes","It only works on trees","It needs negative weights"],1,"It is always correct, but far too slow for big networks."],
+  ["compare","The greedy driver takes S→B 3, B→E 7, E→H 3, H→T 4. The best route takes 16 min. The greedy route is:",["optimal","1 min longer","3 min shorter","2 min longer"],1,"3 + 7 + 3 + 4 = 17 min: 1 min more than the best."],
+];
+
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("am24-best",null); if(best==null||pct>best) store.set("am24-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[A-Za-z]/.test(g.t[0]) ? g.t[0].toUpperCase() : "#";
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Use","Carry out a method correctly, showing the steps.","Use Dijkstra's algorithm to find the shortest route from A to G."],
+  ["Apply","Use a method in a new situation.","Apply Bellman's principle to find the cheapest replacement policy."],
+  ["Formulate","Write the problem or method in mathematical form.","Formulate the process algebraically."],
+  ["Find","Work out an answer, showing the method.","Find the minimum time from S to T."],
+  ["State","Give a short answer, no working needed.","State the optimal policy."],
+  ["Explain","Give reasons for how or why.","Explain how the route is found from the labels."],
+  ["Distinguish","Say what makes two things different.","Distinguish between a greedy algorithm and dynamic programming."],
+  ["Evaluate","Weigh up strengths and weaknesses, then judge.","Evaluate checking every route as a method for this problem."],
+  ["Justify","Support an answer or decision with evidence.","Justify the use of an algorithm rather than checking every route."],
+  ["Interpret","Explain what a result means in context.","Interpret f(B) = 14 in the context of the journey."],
+];
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+
+// Calculation trainer
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const L5T = letters(5);
+const tableQ = E => `<span style="display:inline-block;margin:6px 0;max-width:100%;overflow-x:auto">${wtHTML(wMat(5,E),L5T)}</span>`;
+const vroute = (E,p,s,L) => { let x=s; const out=[L[s]]; p.forEach(i=>{ const e=E[i]; x=e.a===x?e.b:e.a; out.push(L[x]); }); return out.join("→"); };
+const arcList = E => [1,2,3,4].map(k=>E.filter(e=>SST[e.a]===k-1).map(e=>aw(e,SL)).join(", ")).join("; ");
+function bellSteps(E){ const B=bellman(10,E,SST,9), out=["f(T) = 0"];
+  [3,2,1,0].forEach(k=>{ out.push(SV.map((v,i)=>i).filter(i=>SST[i]===k).map(x=>`f(${SL[x]}) = ${B.opts[x].length>1?`min{${B.opts[x].map(o=>`${o.w} + ${o.fy}`).join(", ")}}`:`${B.opts[x][0].w} + ${B.opts[x][0].fy}`} = ${B.f[x]}`).join(" · ")); });
+  return {B, out}; }
+function repData(){ const P=rnd(10,16), r1=rnd(5,7), r2=r1-rnd(1,2), r3=Math.max(0,r2-rnd(1,2)), m1=rnd(1,3), m2=m1+rnd(1,3), m3=m2+rnd(2,4);
+  const r=[0,r1,r2,r3], m=[m1,m2,m3], M=a=>m.slice(0,a).reduce((s,x)=>s+x,0), c=(i,j)=>P-r[j-i]+M(j-i), cs=(i,j)=>`c(${i}, ${j}) = ${P} − ${r[j-i]} + ${m.slice(0,j-i).join(" + ")} = ${c(i,j)}`;
+  const txt=`A new machine costs <b>€${P} 000</b>. Running costs are €${m1} 000, €${m2} 000 and €${m3} 000 in its 1st, 2nd and 3rd years. Resale values after 1, 2 and 3 years are €${r1} 000, €${r2} 000 and €${r3} 000. The firm needs a machine for 3 years and sells it at the end of year 3.`;
+  return {P,r,m,c,cs,txt}; }
+const PTYPES = {
+  dist:{ name:"Shortest distance (Dijkstra)", gen(){ const E=randTable(), r=dijk(5,E,0,false), p=pathBack(E,r,4), ord=[0,1,2,3,4].sort((a,b)=>r.perm[a]-r.perm[b]);
+      return { q:`The table shows the lengths (km) of roads between five towns. Use Dijkstra's algorithm to find the length of the shortest route from <b>A</b> to <b>E</b>.<br>${tableQ(E)}`, ans:r.d[4], unit:"km",
+        steps:[`Permanent labels in order: ${ord.map(v=>`${L5T[v]} ${r.d[v]}`).join(", ")}`,`Trace back from E: ${vroute(E,p,0,L5T)}`,`Shortest distance A to E = ${r.d[4]} km`] }; } },
+  bell:{ name:"Bellman: f(S)", gen(){ const E=randVan(), {B,out}=bellSteps(E);
+      return { q:`A stage network has arcs (times in minutes): ${arcList(E)}. Use Bellman's principle, working backwards from T, to find the least time from S to T.`, ans:B.f[0], unit:"min",
+        steps:[...out, `Best route: ${rtext(E,routeFrom(E,B.best,0,9),SL)}, ${B.f[0]} min`] }; } },
+  fval:{ name:"One Bellman step", gen(){ const k=rnd(2,3), ys="PQR".slice(0,k).split(""), w=ys.map(()=>rnd(2,9)), f=ys.map(()=>rnd(5,20)), s=w.map((x,i)=>x+f[i]), m=Math.min(...s);
+      return { q:`From state X there are arcs ${ys.map((y,i)=>`X→${y} (cost ${w[i]})`).join(", ")}. You already know ${ys.map((y,i)=>`f(${y}) = ${f[i]}`).join(", ")}. Find f(X).`, ans:m, unit:"",
+        steps:[`f(X) = min{${s.map((x,i)=>`${w[i]} + ${f[i]}`).join(", ")}}`,`= min{${s.join(", ")}} = ${m}, via ${ys[s.indexOf(m)]}`] }; } },
+  greedy:{ name:"Greedy v best", gen(){ let E; do{ E=randVan(); }while(greedyRoute(E,0,9).some(i=>E.filter(e=>e.a===E[i].a&&e.w===E[i].w).length>1)); const {B,out}=bellSteps(E), g=greedyRoute(E,0,9), gt=rsum(E,g);
+      return { q:`Arcs (minutes): ${arcList(E)}. A driver always takes the quickest road out of each town. How many minutes longer is the driver's route than the best route? (Answer 0 if it is the same length.)`, ans:gt-B.f[0], unit:"min",
+        steps:[`Greedy: ${rtext(E,g,SL)} = ${g.map(i=>E[i].w).join(" + ")} = ${gt} min`, ...out, `Difference: ${gt} − ${B.f[0]} = ${gt-B.f[0]} min`] }; } },
+  routes:{ name:"Count the routes", gen(){ const k=rnd(2,4), ws=[...Array(k)].map(()=>rnd(2,4)), p=ws.reduce((a,b)=>a*b,1);
+      return { q:`A stage network has ${k} middle stages with ${ws.join(", ")} towns. S joins every town of the first stage, every town joins every town of the next stage, and every town of the last stage joins T. How many routes are there from S to T?`, ans:p, unit:"routes",
+        steps:[`One choice at each stage: ${ws.join(" × ")} = ${p}`] }; } },
+  plan:{ name:"Cost of a plan", gen(){ const D=repData(), plans=[[1,4],[1,2,4],[1,3,4],[1,2,3,4]], names=["keep the same machine for all 3 years","replace it at the start of year 2","replace it at the start of year 3","replace it at the start of years 2 and 3"], k=rnd(0,3), ys=plans[k], arcs=ys.slice(1).map((j,i)=>[ys[i],j]), tot=arcs.reduce((s,[i,j])=>s+D.c(i,j),0);
+      return { q:`${D.txt} Find the total cost (€000) if the firm decides to <b>${names[k]}</b>.`, ans:tot, unit:"€000",
+        steps:[...arcs.map(([i,j])=>D.cs(i,j)),`Total = ${arcs.map(([i,j])=>D.c(i,j)).join(" + ")} = ${tot} (€${nf(tot*1000)})`] }; } },
+  rep:{ name:"Cheapest replacement plan", gen(){ const D=repData(), c=D.c, f4=0, f3=c(3,4), f2=Math.min(c(2,3)+f3,c(2,4)), f1=Math.min(c(1,2)+f2,c(1,3)+f3,c(1,4));
+      return { q:`${D.txt} Use Bellman's principle to find the least total cost (€000) over the 3 years.`, ans:f1, unit:"€000",
+        steps:[[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]].map(([i,j])=>D.cs(i,j)).join(" · "),`f(4) = 0 · f(3) = c(3, 4) = ${f3}`,`f(2) = min{${c(2,3)} + ${f3}, ${c(2,4)}} = ${f2}`,`f(1) = min{${c(1,2)} + ${f2}, ${c(1,3)} + ${f3}, ${c(1,4)}} = ${f1}`,`Least cost €${nf(f1*1000)}`] }; } },
+};
+
+let pType="dist", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{
+  const raw=$("paIn").value.replace(/[^\d.,\-]/g,"").replace(/,(?=\d{3}(\D|$))/g,"").replace(",",".");
+  const x=parseFloat(raw);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a number first, for example 16 or 30.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= Math.max(0.051, Math.abs(pCur.ans)*0.005);
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Dijkstra: make the smallest working value permanent each time. Bellman: work back from the end and compare c + f for every arc. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+
+// What comes next? Dijkstra part-way, or one Bellman step
+let pd = { k:null, shown:false, sel:null, streak:0 };
+let predC=null;
+const L6 = letters(6);
+function pdGen(){
+  if(Math.random()<0.55){ const G=randWG(V6P,V6C,L6,rnd(0,2)), E=G.E, t=rnd(1,3), r=dijk(6,E,0,false,t), nx=dijk(6,E,0,false,t+1).last, free=[...Array(6).keys()].filter(v=>!r.perm[v]), mn=Math.min(...free.map(v=>r.d[v]));
+    if(mn===Infinity||free.filter(v=>r.d[v]===mn).length>1) return pdGen();
+    const ans=`${L6[nx.u]} (${r.d[nx.u]})`;
+    const opts=[ans]; [...Array(6).keys()].filter(v=>!r.perm[v]&&r.d[v]<Infinity&&v!==nx.u).sort((a,b)=>r.d[a]-r.d[b]).forEach(v=>opts.push(`${L6[v]} (${r.d[v]})`));
+    const lu=r.last.u; let bi=-1; E.forEach((e,i)=>{ const v=e.a===lu?e.b:e.b===lu?e.a:-1; if(v>=0&&!r.perm[v]&&(bi<0||e.w<E[bi].w)) bi=i; });
+    if(bi>=0){ const e=E[bi], v=e.a===lu?e.b:e.a, s=`${L6[v]} (${e.w})`; if(!opts.includes(s)) opts.splice(1,0,s); }
+    const o=[...new Set(opts)].slice(0,4), ord=shuffle(o.map((_,i)=>i));
+    return { type:"d", G, r, t, nx, lu, opts:ord.map(i=>o[i]), ansIdx:ord.indexOf(0) }; }
+  const E=randVan(), B=bellman(10,E,SST,9), X=rnd(1,3), op=B.opts[X], ans=B.f[X], g=op.reduce((a,o)=>o.w<a.w?o:a,op[0]);
+  const cand=[ans, g.w+g.fy, Math.min(...op.map(o=>o.w)), Math.min(...op.map(o=>o.fy)), Math.max(...op.map(o=>o.s))];
+  const o=[...new Set(cand)].slice(0,4), ord=shuffle(o.map((_,i)=>i));
+  return { type:"b", E, B, X, opts:ord.map(i=>String(o[i])), ansIdx:ord.indexOf(0) }; }
+function pdNew(){ pd={...pd,k:pdGen(),shown:false,sel:null}; const g=pd.k;
+  $("predOpts").querySelector(".btns").innerHTML = g.opts.map((s,k)=>`<button data-a="${k}">${s}</button>`).join("");
+  $("predFb").innerHTML="";
+  $("predQ").innerHTML = g.type==="d" ? `Dijkstra's algorithm from <b>A</b>: red boxes are permanent (order | label), white boxes are working values. Which vertex is made permanent <b>next</b>, with what label?`
+    : `Bellman, working backwards: the values f are known for the towns in the later stages. What is <b>f(${SL[g.X]})</b>?`;
+  if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const g=pd.k, ok=pd.sel===g.ansIdx; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  let why;
+  if(g.type==="d"){ const wv=[...Array(6).keys()].filter(v=>!g.r.perm[v]&&g.r.d[v]<Infinity);
+    why = `Working values: ${wv.map(v=>`${L6[v]} ${g.r.d[v]}`).join(", ")}. The smallest is ${L6[g.nx.u]} ${g.r.d[g.nx.u]}, so ${L6[g.nx.u]} is made permanent next. Don't just follow the shortest edge from ${L6[g.lu]}: the label is a total distance from A.`; }
+  else { const op=g.B.opts[g.X]; why = `f(${SL[g.X]}) = min{${op.map(o=>`${o.w} + ${o.fy}`).join(", ")}} = min{${op.map(o=>o.s).join(", ")}} = ${g.B.f[g.X]}. Add each arc to the f value at its end, then take the least.`; }
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> ${why}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+
+// Long questions
+const LONGQ = [
+  { title:"Seven villages: Dijkstra", intro:"Roads between seven villages, with lengths in km: AB 7, AC 5, AD 8, BD 6, CD 9, BE 10, DE 4, DF 7, CF 12, EF 11, EG 6, FG 5. All roads are two-way.",
+    parts:[["a","Use Dijkstra's algorithm to find the shortest route from A to G. Show the order of labelling, the final labels and the working values at each vertex.",14,"Order · final label (working values): A 1 · 0; C 2 · 5 (5); B 3 · 7 (7); D 4 · 8 (8); E 5 · 12 (17, 12); F 6 · 15 (17, 15); G 7 · 18 (18) (10: deduct 1 for each error). Route A→D→E→G (2), length 18 km (2)."],
+      ["b","Explain how you found the route from the labels.",4,"Work back from G: 18 − 12 = 6 = EG, so E comes before G (2); 12 − 8 = 4 = DE, so D before E; 8 − 0 = 8 = AD, so A before D (2)."],
+      ["c","Road DE is closed. Find the new shortest route from A to G and its length.",8,"Re-run without DE (4): A 0, C 5, B 7, D 8, F 15, E 17, G 20 (2). Route A→D→F→G, 20 km (2)."],
+      ["d","The minimum spanning tree of this network uses DE, AC, FG, BD, EG and AB (33 km). Find the route from A to G along this tree, and explain why it is not the shortest route.",6,"A→B→D→E→G = 7 + 6 + 4 + 6 = 23 km (3). The MST keeps the total length of the whole network as small as possible; it does not minimise the distance between two particular vertices (3)."],
+      ["e","Is Dijkstra's algorithm greedy? Explain.",4,"Yes (1). At each step it makes the smallest working value permanent and never changes that choice (3)."]] },
+  { title:"The delivery van: Bellman", intro:"A van goes from S to T in four stages. Times (minutes): S→A 5, S→B 3, S→C 6, A→D 4, A→E 5, B→D 8, B→E 7, B→F 9, C→E 3, C→F 4, D→G 3, D→H 6, E→G 5, E→H 3, F→G 4, F→H 4, G→T 6, H→T 4.",
+    parts:[["a","Explain the terms stage, state and policy in this context.",6,"Stage: one leg of the journey, where the driver decides which town to go to next (2). State: the town the van is in at that stage, e.g. A, B or C (2). Policy: a choice of next town at every stage, i.e. a whole route (2)."],
+      ["b","Use Bellman's principle, working backwards, to find the least time from S to T. Show your work in a table.",14,"f(T) = 0; f(G) = 6, f(H) = 4 (2). f(D) = min{3 + 6, 6 + 4} = 9; f(E) = min{5 + 6, 3 + 4} = 7; f(F) = min{4 + 6, 4 + 4} = 8 (4). f(A) = min{4 + 9, 5 + 7} = 12; f(B) = min{8 + 9, 7 + 7, 9 + 8} = 14; f(C) = min{3 + 7, 4 + 8} = 10 (4). f(S) = min{5 + 12, 3 + 14, 6 + 10} = 16 min (4)."],
+      ["c","State the optimal policy.",4,"S→C→E→H→T (4)."],
+      ["d","A driver always takes the quickest road out of each town. Find the driver's route and time, and explain why it is not optimal.",6,"S→B 3, B→E 7, E→H 3, H→T 4: 17 min (3). The quick first road leads to slower roads later; a greedy choice never compares whole routes (3)."],
+      ["e","Formulate the process algebraically.",4,"f(x) = min over the arcs x→y of { c(x, y) + f(y) } (3), with f(T) = 0 (1)."],
+      ["f","How many different routes are there from S to T? Why is Bellman's method better than checking them all?",6,"Via A: 2 × 2 = 4; via B: 3 × 2 = 6; via C: 2 × 2 = 4; total 14 (3). Bellman's method needs one addition per arc (18 here) and grows slowly as stages are added, while the number of routes multiplies with every stage (3)."]] },
+  { title:"Replacing a machine", intro:"A firm needs a machine for the next 4 years. A new machine costs €12 000 at the start of year 1, rising by €1 000 each year. Running costs are €2 000, €4 000, €8 000 and €12 000 in a machine's 1st, 2nd, 3rd and 4th years. Resale values after 1, 2, 3 and 4 years are €6 000, €4 000, €3 000 and €1 000. The machine in use is sold at the end of year 4. c(i, j) is the cost (€000) of buying a new machine at the start of year i and selling it at the start of year j (year 5 = the end of year 4).",
+    parts:[["a","Show that c(1, 3) = 14, and find c(3, 5).",6,"c(1, 3) = 12 − 4 + 2 + 4 = 14 (3). c(3, 5) = 14 − 4 + 2 + 4 = 16 (3)."],
+      ["b","The other costs are c(1, 2) = 8, c(1, 4) = 23, c(1, 5) = 37, c(2, 3) = 9, c(2, 4) = 15, c(2, 5) = 24, c(3, 4) = 10, c(4, 5) = 11. Draw the network with vertices 1 to 5.",6,"Vertices 1 to 5 (1); ten arcs i→j with i < j, arrows shown (3); costs on the arcs (2)."],
+      ["c","Use Bellman's principle to find the cheapest replacement policy and its cost.",14,"f(5) = 0 (1); f(4) = 11 (2); f(3) = min{10 + 11, 16} = 16 (3); f(2) = min{9 + 16, 15 + 11, 24} = 24 (3); f(1) = min{8 + 24, 14 + 16, 23 + 11, 37} = 30 (3). Least cost €30 000 (2)."],
+      ["d","State the optimal policy in words.",4,"Buy a new machine at the start of year 1, replace it with a new one at the start of year 3, and sell that one at the end of year 4 (4)."],
+      ["e","Give two assumptions made in this model, and say how one of them could be checked.",6,"Any two × 2: costs and resale values are known in advance; prices rise by exactly €1 000 a year; machines never break down; interest and inflation are ignored. Check one, e.g. compare with the firm's records for past machines (2)."]] },
+];
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const RAG = ["Explain stage, state, decision, policy and optimal policy in context","Count the routes in a stage network","State Bellman's Principle of Optimality","Work backwards with f(x) = min{c(x, y) + f(y)} in a table","Formulate the process algebraically, with f(T) = 0","Read the optimal policy forwards from the table","Use Dijkstra's algorithm with order, final label and working values","Trace the shortest route back from the labels","Use Dijkstra's algorithm on a directed network","Set up an equipment replacement problem as a network","Explain stock control and allocation of resources as multi-stage problems","Say which algorithms are greedy and which use dynamic programming","Evaluate checking every route, greedy, Bellman and Dijkstra"];
+const ragState=store.get("am24-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("am24-rag",ragState); ragRender(); });
+ragRender();
+const SKILLS = [["State the network model","Say what the vertices, arcs and weights stand for, with units.","Route by stages"],["Define the stages and states","Name them in the words of the problem, not just as letters.","Replace the machine?"],["Show the method","Tables for Bellman, boxes for Dijkstra, so a reader can follow every step.","Bellman backwards; Dijkstra step by step"],["Check your answer","Trace the route back and add up its weights; it must equal the final label.","Trace the route back"],["Find a pattern in data","Record many cases and fit a line.","Count the work: collect & fit"],["Evaluate the model","Say what the costs ignore (breakdowns, traffic, inflation) and how to refine it.","Replace the machine?"]];
+const skState=store.get("am24-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("am24-skills",skState); });
+/* ================= DRAWINGS ================= */
+// Small label boxes beside vertices. kind: perm (red, Dijkstra permanent), work (working value), f (Bellman value)
+function drawTags(ctx,w,h,V,tags,cp){ const R=cp?10:15, fs=cp?9:11;
+  V.forEach((v,i)=>{ const tg=tags[i]; if(!tg) return; const [x,y]=gpos(w,h,v,cp); ctx.font=M(fs); const tw=ctx.measureText(tg.t).width+8, th=fs+7, below=v[2]<0.2;
+    const ty=below? y+R+3 : y-R-3-th, tx=Math.max(2,Math.min(w-tw-2,x-tw/2)); rr(ctx,tx,ty,tw,th,5);
+    ctx.fillStyle=tg.kind==="perm"?C.terra:C.surface; ctx.fill(); ctx.strokeStyle=tg.kind==="perm"?C.terra:tg.kind==="f"?C.olive:C.apricot; ctx.lineWidth=1.6; ctx.stroke();
+    text(ctx,tg.t,tx+tw/2,ty+th/2+1,tg.kind==="perm"?(C["on-accent"]||"#fff"):C.ink,M(fs),"center","middle"); }); }
+// Stage network. route: red arcs · dash: terra dashed · good: green dashed · fvals: Bellman values · stages: stage labels
+function drawStage(ctx,w,h,o){ const V=o.V||SV, E=o.E||SE, R=new Set(o.route||[]), D=new Set(o.dash||[]), G=new Set(o.good||[]), cp=o.compact||w<440, last=V.length-1;
+  const E2=E.map((e,i)=>({...e, hl:R.has(i), dash:!R.has(i)&&(D.has(i)||G.has(i)), col:R.has(i)?undefined:D.has(i)?C.terra:G.has(i)?C.good:o.fade?C.line:undefined}));
+  const vcol=V.map((v,i)=>i===0||i===last?C.sage:(o.vcol&&o.vcol[i])||C.apricot);
+  const P=drawGraph(ctx,w,h,{V,E:E2,compact:o.compact,bgc:o.bgc,sel:o.sel,vcol});
+  if(o.stages){ for(let k=1;k<=4;k++){ const x1=gpos(w,h,["",(k-1)/4,0],cp)[0], x2=gpos(w,h,["",k/4,0],cp)[0]; text(ctx,`stage ${k}`,(x1+x2)/2,h-4,C.muted,F(cp?9:11),"center"); } }
+  if(o.fvals) drawTags(ctx,w,h,V,o.fvals.map(f=>f==null||f===Infinity?null:{t:`f=${f}`,kind:"f"}),cp);
+  return P; }
+// Dijkstra state: permanent boxes "order | label", working values, shortest-path tree so far
+function drawDij(ctx,w,h,o){ const V=o.V||V7, E=o.E, n=V.length, cp=o.compact||w<440, r=o.r||dijk(n,E,o.s||0,!!o.dir,o.lim==null?99:o.lim);
+  const tree=new Set(o.path? o.path : o.routeTo!=null? pathBack(E,r,o.routeTo) : treeEdges(r)), up=new Set(o.upd||[]);
+  const E2=E.map((e,i)=>({...e, dir:o.dir?1:undefined, hl:tree.has(i), col:tree.has(i)?undefined:up.has(i)?C.apricot:(o.routeTo!=null||o.path)?C.line:undefined}));
+  const vcol=V.map((v,i)=>i===(o.s||0)?C.sage:r.perm[i]?C.blush:C.apricot);
+  const P=drawGraph(ctx,w,h,{V,E:E2,compact:o.compact,bgc:o.bgc,sel:o.sel,vcol});
+  drawTags(ctx,w,h,V,V.map((v,i)=>r.perm[i]?{t:`${r.perm[i]} | ${r.d[i]}`,kind:"perm"}:r.d[i]<Infinity?{t:String(r.d[i]),kind:"work"}:null),cp);
+  return {P,r}; }
+// Equipment replacement network (years 1..5)
+function drawRep(ctx,w,h,o){ const rise=o.rise==null?1:o.rise, E=repArcs(rise), ys=o.ys||[], bs=o.bestYs||[], cp=o.compact||w<440;
+  const onP=(a,b,list)=>list.some((y,k)=>k&&list[k-1]===a+1&&y===b+1);
+  const E2=E.map(e=>{ const mine=onP(e.a,e.b,ys), best=onP(e.a,e.b,bs); return {...e, w:+e.w.toFixed(1), hl:mine, dash:!mine&&best, col:mine?undefined:best?C.good:C.line, lt:e.b-e.a===1?0.5:0.5}; });
+  const P=drawGraph(ctx,w,h,{V:RV,E:E2,compact:o.compact,bgc:o.bgc,vcol:RV.map((v,i)=>i===0||i===4?C.sage:C.apricot)});
+  if(o.f){ const B=repBest(rise); drawTags(ctx,w,h,RV,B.f.map(f=>({t:`f=${+f.toFixed(1)}`,kind:"f"})),cp); }
+  return P; }
+
+/* ================= LABS ================= */
+// 1. Route by stages
+const sg = { path:[0], arcs:[], best:false, msg:null, P:[] };
+function sgUpd(){ const x=sg.path[sg.path.length-1], k=SST[x], tot=rsum(SE,sg.arcs), done=x===9;
+  setReadout($("stOut"),[["Stage",done?"finished":`${k+1} of 4`],["State (town) now",SL[x]],["Route",rtext(SE,sg.arcs,SL)||"S"],["Time so far",`${tot} min`],["Routes in the network",`${countRoutes(10,SE,SST,9)[0]}`],["Quickest",sg.best||done?`${VAN.f[0]} min`:"?"]]);
+  const nxt=SE.filter(e=>e.a===x).map(e=>aw(e,SL));
+  $("stWork").innerHTML = sg.msg || (done? (tot===VAN.f[0]? `<b>✓ Optimal policy found:</b> ${rtext(SE,sg.arcs,SL)}, ${tot} min. One decision at each of the 4 stages.` : `<b>${tot} min</b>: ${tot-VAN.f[0]} min slower than the best route. Try again, or let Bellman work it out (next lab).`)
+    : `Stage ${k+1}: you are in state ${SL[x]}. Decisions: ${nxt.join(", ")}. Tap the next town.`) + (sg.best? ` <b>Quickest</b> (green dashed): ${rtext(SE,VAN_R,SL)}, ${VAN.f[0]} min.` : "");
+  sg.msg=null; if(stC) stC.redraw(); }
+$("stClear").addEventListener("click",()=>{ sg.path=[0]; sg.arcs=[]; sgUpd(); });
+$("stGreedy").addEventListener("click",()=>{ sg.arcs=VAN_G.slice(); sg.path=[0,...VAN_G.map(i=>SE[i].b)]; sg.msg=`<b>The greedy driver</b> always takes the quickest road out: ${VAN_G.map(i=>aw(SE[i],SL)).join(", ")} = ${rsum(SE,VAN_G)} min. S→B 3 looks best, but every road out of B is slow. The best route starts with S→C 6, the slowest first road.`; sgUpd(); });
+$("stBest").addEventListener("click",()=>{ sg.best=!sg.best; $("stBest").textContent=sg.best?"Hide the quickest":"Show the quickest"; sgUpd(); });
+// 2. Bellman backwards
+const be = { E:SE, k:0 };
+function beUpd(){ const B=bellman(10,be.E,SST,9), vis=i=>i===9||SST[i]>=4-be.k, rows=[];
+  for(let s=3;s>=4-be.k;s--) SV.forEach((v,x)=>{ if(SST[x]!==s) return; const op=B.opts[x];
+    rows.push(`<tr class="${s===4-be.k?"cur":""}"><th>${SL[x]}</th><td style="text-align:left">${op.map(o=>`${aname(be.E[o.i],SL)}: ${o.w} + ${o.fy} = ${o.i===B.best[x]?`<b>${o.s}</b>`:o.s}`).join("<br>")}</td><td><b>${B.f[x]}</b></td><td>${SL[be.E[B.best[x]].b]}</td></tr>`); });
+  $("beTab").innerHTML = `<table class="adj"><tr><th>State x</th><th>Options: c(x, y) + f(y)</th><th>f(x)</th><th>Best next</th></tr><tr><th>T</th><td style="text-align:left">the end</td><td><b>0</b></td><td>–</td></tr>${rows.join("")}</table>`;
+  const done=be.k>=4, r=routeFrom(be.E,B.best,0,9);
+  setReadout($("beOut"),[["Stages worked back",`${be.k} of 4`],["Values found",SL.filter((l,i)=>vis(i)).length+" of 10"],["f(S)",done?`${B.f[0]} min`:"not yet"],["Optimal policy",done?rtext(be.E,r,SL):"–"]]);
+  const st=4-be.k, names=SL.filter((l,i)=>SST[i]===st);
+  $("beWork").innerHTML = be.k===0? `Start at the end: <b>f(T) = 0</b>. Press <b>Next stage back</b> to find f for the towns one stage before T.`
+    : `<b>Stage ${st+1} worked out:</b> ${names.map(l=>{ const x=SL.indexOf(l); return `f(${l}) = ${B.opts[x].length>1?`min{${B.opts[x].map(o=>`${o.w} + ${o.fy}`).join(", ")}}`:`${B.opts[x][0].w} + ${B.opts[x][0].fy}`} = ${B.f[x]}`; }).join("; ")}. ${done?`<b>Finished.</b> Read the best-next column forwards from S: ${rtext(be.E,r,SL)}, ${B.f[0]} min. Each f was worked out once and reused: dynamic programming.`:`Each value uses only f values from the stage after it.`}`;
+  if(beC) beC.redraw(); }
+$("beNet").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("beNet").querySelectorAll("button")],b); be.E = b.dataset.n==="v"? SE : randVan(); be.k=0; beUpd(); });
+$("beStep").addEventListener("click",()=>{ be.k=Math.min(4,be.k+1); beUpd(); });
+$("beAll").addEventListener("click",()=>{ be.k=4; beUpd(); });
+$("beReset").addEventListener("click",()=>{ be.k=0; beUpd(); });
+// 3. Dijkstra step by step
+const dj = { mode:"0", G:{V:V7,E:E7}, dir:false, s:0, k:1 };
+const djL = () => dj.G.V.map(v=>v[0]);
+function djUpd(){ const L=djL(), n=L.length, E=dj.G.E, r=dijk(n,E,dj.s,dj.dir,dj.k), full=dijk(n,E,dj.s,dj.dir), done=r.done>=full.done, lu=r.last;
+  $("djTab").innerHTML = `<table class="adj"><tr><th>Vertex</th>${L.map(l=>`<th>${l}</th>`).join("")}</tr><tr><th>Order</th>${L.map((l,i)=>`<td>${r.perm[i]||""}</td>`).join("")}</tr><tr><th>Final label</th>${L.map((l,i)=>`<td>${r.perm[i]?`<b>${r.d[i]}</b>`:""}</td>`).join("")}</tr><tr><th>Working values</th>${L.map((l,i)=>`<td>${r.hist[i].map((x,j)=>j<r.hist[i].length-1?`<s>${x}</s>`:x).join(" ")||"∞"}</td>`).join("")}</tr></table>`;
+  const wv=[...Array(n).keys()].filter(i=>!r.perm[i]&&r.d[i]<Infinity).sort((a,b)=>r.d[a]-r.d[b]||a-b);
+  setReadout($("djOut"),[["Permanent",`${r.done} of ${n}`],["Just made permanent",`${L[lu.u]} (${r.d[lu.u]})`],["Smallest working value",wv.length?`${L[wv[0]]} (${r.d[wv[0]]})`:"none"],["Roads",dj.dir?"one-way":"two-way"]]);
+  const ups=lu.upd.map(u=>`${L[u.v]}: ${r.d[lu.u]} + ${E[u.ei].w} = ${u.nv} ${u.better?(u.old===Infinity?"→ new working value":`< ${u.old} → replace`):`≥ ${u.old} → keep ${u.old}`}`);
+  $("djWork").innerHTML = `<b>${L[lu.u]} made permanent</b> (order ${lu.k}, label ${r.d[lu.u]}). ${ups.length?`Update ${dj.dir?"along the arrows out of":"the neighbours of"} ${L[lu.u]}: ${ups.join("; ")}.`:`No ${dj.dir?"arcs lead out of":"unlabelled neighbours of"} ${L[lu.u]} to update.`} ` + (done? `<b>Finished.</b> Every reachable vertex has its shortest distance from ${L[dj.s]}. The red edges form a shortest-path tree.` : `Next: the smallest working value, ${L[wv[0]]} (${r.d[wv[0]]}).`);
+  if(djC) djC.redraw(); }
+$("djStart").innerHTML = L7.map((l,i)=>`<button data-s="${i}" aria-pressed="${i===0}">${l}</button>`).join("");
+$("djStart").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; dj.s=+b.dataset.s; pressGroup([...$("djStart").querySelectorAll("button")],b); dj.k=1; djUpd(); });
+$("djDir").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("djDir").querySelectorAll("button")],b); dj.mode=b.dataset.d; dj.dir=dj.mode==="1"; dj.G = dj.mode==="1"? {V:V7,E:D7} : dj.mode==="r"? randWG(V7P,E7C,L7,rnd(0,2)) : {V:V7,E:E7}; dj.k=1; djUpd(); });
+$("djStep").addEventListener("click",()=>{ dj.k=Math.min(7,dj.k+1); djUpd(); });
+$("djAll").addEventListener("click",()=>{ dj.k=7; djUpd(); });
+$("djReset").addEventListener("click",()=>{ dj.k=1; djUpd(); });
+// 4. Trace the route back
+const tr = { dir:false, end:6, path:[6], wrong:0, msg:null, P:[] };
+const trE = () => tr.dir? D7 : E7;
+const trR = () => dijk(7,trE(),0,tr.dir);
+function trEdges(){ const E=trE(), r=trR(), out=[]; for(let k=0;k+1<tr.path.length;k++){ const y=tr.path[k], x=tr.path[k+1]; out.push(E.findIndex(e=>(e.a===x&&e.b===y)||(!tr.dir&&e.a===y&&e.b===x))); } return out; }
+function trUpd(){ const E=trE(), r=trR(), cur=tr.path[tr.path.length-1], done=cur===0, fw=tr.path.slice().reverse().map(v=>L7[v]).join("→");
+  setReadout($("trOut"),[["End",`${L7[tr.end]} (label ${r.d[tr.end]})`],["Traced so far",tr.path.map(v=>L7[v]).join(" ← ")],["Now at",`${L7[cur]} (label ${r.d[cur]})`],["Wrong taps",tr.wrong]]);
+  $("trWork").innerHTML = tr.msg || (done? `<b>✓ Route found:</b> ${fw}, ${r.d[tr.end]} km. Check: ${trEdges().reverse().map(i=>E[i].w).join(" + ")} = ${r.d[tr.end]}.` : `You are at ${L7[cur]} (${r.d[cur]}). Tap the vertex you came from: its label + the edge weight must equal ${r.d[cur]}.`);
+  tr.msg=null; if(trC) trC.redraw(); }
+function trTap(v){ const E=trE(), r=trR(), cur=tr.path[tr.path.length-1]; if(cur===0||v<0||v===cur) return;
+  const i=E.findIndex(e=>(e.a===v&&e.b===cur)||(!tr.dir&&e.a===cur&&e.b===v));
+  if(i<0){ tr.wrong++; tr.msg=`There is no ${tr.dir?`arc ${L7[v]}→${L7[cur]}`:`road ${L7[v]}${L7[cur]}`}, so ${L7[v]} can't come just before ${L7[cur]}.`; }
+  else if(r.d[v]+E[i].w!==r.d[cur]){ tr.wrong++; tr.msg=`${L7[v]} doesn't fit: ${r.d[v]} + ${E[i].w} = ${r.d[v]+E[i].w}, not ${r.d[cur]}. Look for a neighbour whose label differs from ${r.d[cur]} by exactly the edge weight.`; }
+  else { tr.path.push(v); tr.msg = v===0? null : `<b style="color:var(--good)">✓</b> ${r.d[cur]} − ${r.d[v]} = ${E[i].w} = weight of ${L7[v]}${L7[cur]}. Now at ${L7[v]}: keep going back.`; }
+  trUpd(); }
+function trSetEnd(t){ tr.end=t; tr.path=[t]; tr.wrong=0; tr.msg=null; $("trEnd").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===t?"true":"false")); trUpd(); }
+$("trEnd").innerHTML = L7.slice(1).map((l,k)=>`<button data-t="${k+1}" aria-pressed="${k+1===6}">${l}</button>`).join("");
+$("trEnd").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) trSetEnd(+b.dataset.t); });
+$("trDir").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("trDir").querySelectorAll("button")],b); tr.dir=b.dataset.d==="1"; trSetEnd(tr.end); });
+$("trShow").addEventListener("click",()=>{ const E=trE(), r=trR(), p=pathBack(E,r,tr.end); let x=tr.end; tr.path=[x]; p.slice().reverse().forEach(i=>{ const e=E[i]; x=e.a===x?e.b:e.a; tr.path.push(x); }); trUpd(); });
+$("trReset").addEventListener("click",()=>trSetEnd(tr.end));
+// 5. Replace the machine?
+const ap = { rep:new Set(), rise:1, best:false };
+const f1 = x => String(+x.toFixed(1));
+const arcSum = (i,j,rise) => `${f1(repP(i,rise))} − ${REP.r[j-i]} + ${REP.m.slice(0,j-i).join(" + ")} = ${f1(repC(i,j,rise))}`;
+function apUpd(){ const ys=planYears(ap.rep), tot=planCost(ys,ap.rise), B=repBest(ap.rise), by=[1]; while(by[by.length-1]<5) by.push(B.nx[by[by.length-1]-1]);
+  const all=[0,1,2,3,4,5,6,7].map(m=>{ const s=new Set([2,3,4].filter((y,k)=>m>>k&1)); return planCost(planYears(s),ap.rise); }), nBest=all.filter(c=>Math.abs(c-B.f[0])<1e-9).length;
+  $("apRiseO").textContent=`€${nf(ap.rise*1000)}`;
+  let h=`<table class="adj"><tr><th>buy at start of ↓ · sell at start of →</th>${[2,3,4,5].map(j=>`<th>${j===5?"end of 4":j}</th>`).join("")}<th>f(i)</th></tr>`;
+  for(let i=1;i<=4;i++) h+=`<tr><th>year ${i} (€${nf(repP(i,ap.rise)*1000)})</th>${[2,3,4,5].map(j=>j>i?`<td class="${ys.some((y,k)=>k&&ys[k-1]===i&&y===j)?"one":""}">${f1(repC(i,j,ap.rise))}</td>`:`<td>–</td>`).join("")}<td><b>${f1(B.f[i-1])}</b></td></tr>`;
+  $("apTab").innerHTML = `<p class="result" style="margin:0 0 6px">Cost c(i, j) in €000 = price − resale + running costs. Your plan is shaded.</p>` + h + `</table>`;
+  setReadout($("apOut"),[["New machines bought",`year ${ys.slice(0,-1).join(", ")}`],["Your total",`€${nf(tot*1000)}`],["Cheapest (Bellman)",`€${nf(B.f[0]*1000)}`],["Cheapest plan",`new in year ${by.slice(0,-1).join(", ")}${nBest>1?` (${nBest} plans tie)`:""}`],["Plans possible","8"]]);
+  $("apWork").innerHTML = `<b>Your plan:</b> ${ys.slice(1).map((j,k)=>`${ys[k]}→${j}: ${arcSum(ys[k],j,ap.rise)}`).join("; ")}. Total €${nf(tot*1000)}${Math.abs(tot-B.f[0])<1e-9?" <b style=\"color:var(--good)\">✓ cheapest</b>":`, €${nf((tot-B.f[0])*1000)} more than the cheapest`}.` + (ap.best? ` <b>Bellman:</b> f(5) = 0, f(4) = ${f1(B.f[3])}, f(3) = ${f1(B.f[2])}, f(2) = ${f1(B.f[1])}, f(1) = ${f1(B.f[0])}. Stages: years · state: the year the machine in use was bought · decision: keep or replace.` : "");
+  if(apC) apC.redraw(); }
+$("apRep").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const y=+b.dataset.y; if(ap.rep.has(y)) ap.rep.delete(y); else ap.rep.add(y); b.setAttribute("aria-pressed",ap.rep.has(y)?"true":"false"); apUpd(); });
+$("apRise").addEventListener("input",e=>{ ap.rise=+e.target.value; apUpd(); });
+$("apBest").addEventListener("click",()=>{ ap.best=!ap.best; $("apBest").textContent=ap.best?"Hide the cheapest plan":"Show the cheapest plan"; apUpd(); });
+// 6. Count the work + collect & fit
+const cf = { s:3, g:null, rows:[] };
+function cfMake(){ const s=cf.s, g=randLayer(s), B=bellman(g.n,g.E,g.st,g.t), gr=greedyRoute(g.E,0,g.t), routes=3**s;
+  g.best=routeFrom(g.E,B.best,0,g.t); g.gr=gr; cf.g=g; return {s, routes, all:routes*s, bell:g.E.length, greedy:rsum(g.E,gr), best:B.f[0]}; }
+function cfFit(){ const r=cf.rows; if(r.length<2) return null; const xs=r.map(x=>x.s), ys=r.map(x=>x.bell), mx=xs.reduce((a,b)=>a+b,0)/xs.length, my=ys.reduce((a,b)=>a+b,0)/ys.length; let sxy=0,sxx=0; xs.forEach((x,i)=>{ sxy+=(x-mx)*(ys[i]-my); sxx+=(x-mx)**2; }); if(!sxx) return null; const m=sxy/sxx; return {m,c:my-m*mx}; }
+function cfUpd(){ $("cfSO").textContent=cf.s;
+  $("cfTable").innerHTML = cf.rows.map(r=>`<tr><td>${r.s}</td><td>${nf(r.routes)}</td><td>${nf(r.all)}</td><td>${r.bell}</td><td>${r.greedy}</td><td>${r.best}${r.greedy===r.best?" ✓":""}</td></tr>`).join("") || `<tr><td colspan="6">No data yet. Press the button.</td></tr>`;
+  const f=cfFit(), same=cf.rows.filter(r=>r.greedy===r.best).length;
+  $("cfResult").innerHTML = f? `Line of best fit: <b>Bellman additions = ${nf(f.m,2)} s ${f.c<0?"−":"+"} ${nf(Math.abs(f.c),2)}</b>. Each extra stage adds 3 × 3 = 9 arcs, so 9 more additions. Checking every route multiplies the work by about 3 each time. Greedy matched the best route in ${same} of ${cf.rows.length} networks.` : cf.rows.length? "Record networks with different numbers of stages to fit a line." : "Record at least two networks with different numbers of middle stages.";
+  if(cfC){ cfC.redraw(); cfG.redraw(); } }
+$("cfS").addEventListener("input",e=>{ cf.s=+e.target.value; $("cfSO").textContent=cf.s; });
+$("cfRec").addEventListener("click",()=>{ cf.rows.push(cfMake()); cfUpd(); });
+$("cfClear").addEventListener("click",()=>{ cf.rows=[]; cfUpd(); });
+
+/* ================= INFOGRAPHICS ================= */
+$("cases").innerHTML = CASES.map(([i,n,tn,rows])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${n}</h3></div><ul>${rows.map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join("")}</ul></div>`).join("");
+(()=>{ const sup=s=>String(s).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join("");
+  const big=x=>{ if(x<1e7) return nf(x); const e=Math.floor(Math.log10(x)), m=x/10**e; return `${m.toFixed(1)} × 10${sup(e)}`; };
+  const hm=s=>{ if(s<1) return "under 1 s"; if(s<120) return `${Math.round(s)} s`; if(s<7200) return `${Math.round(s/60)} min`; if(s<86400*3) return `${(s/3600).toFixed(1)} hours`; if(s<86400*365*2) return `${Math.round(s/86400)} days`; return `${big(s/86400/365)} years`; };
+  $("workT").innerHTML = `<tr><th>middle stages s</th><th>routes 3ˢ</th><th>check every route: s × 3ˢ additions</th><th>Bellman: 9s − 3 additions</th><th>check every route at a million additions per second</th></tr>` + [1,2,3,5,8,10,15,20,30].map(s=>{ const r=3**s; return `<tr><td>${s}</td><td>${big(r)}</td><td>${big(r*s)}</td><td>${9*s-3}</td><td>${hm(r*s/1e6)}</td></tr>`; }).join("");
+  $("workRes").innerHTML = "With 30 stages, checking every route at a million additions a second would take about 200 years. Bellman's method needs 267 additions. Real routing problems have millions of junctions: that is why we use algorithms."; })();
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= CREATE CANVASES ================= */
+let stC=null, beC=null, djC=null, trC=null, apC=null, cfC=null, cfG=null;
+const hero = makeCanvas($("heroCanvas"), 0.62, 240, s => { const k=reduce?4:Math.floor(heroT*0.8)%6; drawStage(s.ctx,s.w,s.h,{route:VAN_R.slice(0,Math.min(4,k)),fade:k>=5}); }, 420);
+stC = makeCanvas($("stC"), 0.55, 280, s => { const x=sg.path[sg.path.length-1]; sg.P=drawStage(s.ctx,s.w,s.h,{route:sg.arcs,good:sg.best?VAN_R:[],stages:true,sel:x}); }, 440);
+pointer($("stC"),(x,y)=>{ const v=hitVertex(sg.P,x,y,28); if(v<0) return; const cur=sg.path[sg.path.length-1]; if(cur===9) return; const i=SE.findIndex(e=>e.a===cur&&e.b===v);
+  if(i<0){ sg.msg = SST[v]<=SST[cur]? `You can't go back to ${SL[v]}: the arcs only go forwards, one stage at a time.` : `There is no road from ${SL[cur]} to ${SL[v]}. Choose a town joined to ${SL[cur]} by an arrow.`; sgUpd(); return; }
+  sg.arcs.push(i); sg.path.push(v); sgUpd(); });
+beC = makeCanvas($("beC"), 0.55, 280, s => { const B=bellman(10,be.E,SST,9), vis=i=>i===9||SST[i]>=4-be.k; drawStage(s.ctx,s.w,s.h,{E:be.E,route:B.best.filter((b,x)=>b>=0&&vis(x)),fvals:B.f.map((f,i)=>vis(i)?f:null)}); }, 440);
+djC = makeCanvas($("djC"), 0.55, 280, s => { const L=djL(), r=dijk(L.length,dj.G.E,dj.s,dj.dir,dj.k); drawDij(s.ctx,s.w,s.h,{V:dj.G.V,E:dj.G.E,dir:dj.dir,s:dj.s,r,upd:r.last.upd.map(u=>u.ei)}); }, 440);
+trC = makeCanvas($("trC"), 0.55, 280, s => { const o=drawDij(s.ctx,s.w,s.h,{E:trE(),dir:tr.dir,path:trEdges(),sel:tr.path[tr.path.length-1]}); tr.P=o.P; }, 440);
+pointer($("trC"),(x,y)=>trTap(hitVertex(tr.P,x,y,28)));
+apC = makeCanvas($("apC"), 0.5, 240, s => { const B=repBest(ap.rise), by=[1]; while(by[by.length-1]<5) by.push(B.nx[by[by.length-1]-1]); drawRep(s.ctx,s.w,s.h,{rise:ap.rise,ys:planYears(ap.rep),bestYs:ap.best?by:[],f:ap.best}); }, 400);
+cfC = makeCanvas($("cfC"), 0.42, 200, s => { if(!cf.g) cfMake(); const g=cf.g, R=new Set(g.best), D=new Set(g.gr);
+  drawGraph(s.ctx,s.w,s.h,{V:g.V,E:g.E.map((e,i)=>({a:e.a,b:e.b,dir:1,hl:R.has(i),dash:!R.has(i)&&D.has(i),col:R.has(i)?undefined:D.has(i)?C.terra:C.line})),compact:true,vcol:g.V.map((v,i)=>i===0||i===g.t?C.sage:C.apricot)}); }, 320);
+cfG = makeCanvas($("cfG"), 0.7, 200, s => { const r=cf.rows; bg(s.ctx,s.w,s.h);
+  const fr=frame(s.ctx,s.w,s.h,{x0:0,x1:9,y0:0,y1:80,xl:"middle stages s",yl:"Bellman additions",compact:true,xt:1,yt:10}), f=cfFit();
+  if(f) line(s.ctx,fr.X(0),fr.Y(f.c),fr.X(9),fr.Y(f.c+f.m*9),C.terra,2.5);
+  r.forEach(p=>circle(s.ctx,fr.X(p.s),fr.Y(p.bell),4,C.surface,C.ink,2)); }, 320);
+predC = makeCanvas($("predC"), 0.5, 200, s => { const g=pd.k||pdGen(), b=C["surface-2"];
+  if(g.type==="d") drawDij(s.ctx,s.w,s.h,{V:g.G.V,E:g.G.E,r:g.r,compact:true,bgc:b,sel:pd.shown?g.nx.u:undefined});
+  else { const fv=g.B.f.map((f,i)=>SST[i]>=2?f:(pd.shown&&i===g.X?f:null)); drawStage(s.ctx,s.w,s.h,{E:g.E,fvals:fv,sel:g.X,compact:true,bgc:b,route:pd.shown?[g.B.best[g.X]]:[]}); } }, 300);
+pdNew();
+const MINI = {
+  st:(s,o)=>drawStage(s.ctx,s.w,s.h,{...o, route:o.best?VAN.best.filter(i=>i>=0):o.route, fvals:o.f?VAN.f:null}),
+  dj:(s,o)=>drawDij(s.ctx,s.w,s.h,o),
+  rp:(s,o)=>drawRep(s.ctx,s.w,s.h,{rise:1,ys:o.best?[1,3,5]:[],f:true}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 170, s=>MINI[kind](s,o), 380); });
+const INFO = {
+  g:s=>drawStage(s.ctx,s.w,s.h,{route:VAN_G,fade:true,compact:true,bgc:C["surface-2"]}),
+  b:s=>drawStage(s.ctx,s.w,s.h,{route:VAN_R,fade:true,fvals:VAN.f,compact:true,bgc:C["surface-2"]}),
+  d:s=>drawDij(s.ctx,s.w,s.h,{E:E7,compact:true,bgc:C["surface-2"]}),
+};
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const fn=INFO[el.dataset.mini]; makeCanvas(el,0.62,160,fn); });
+sgUpd(); beUpd(); djUpd(); trUpd(); apUpd(); cfUpd();
+
+/* ================= LOOP / THEME / START ================= */
+let lastT=null;
+(function loop(t){ const dt=lastT==null?0:Math.min(0.05,(t-lastT)/1000); lastT=t; heroT=t/1000;
+  if(!reduce){ if(view==="overview" && hero.el.offsetParent) hero.redraw(); }
+  requestAnimationFrame(loop); })(0);
+
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
