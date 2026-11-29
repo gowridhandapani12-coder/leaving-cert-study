@@ -9,7 +9,7 @@ Higher Level focus, for students sitting the exam in June 2028 (current syllabus
 | P | Paper 2 prescribed poetry (2028 poets: confirm from the circular), one page per poet or a combined page | | To do |
 | U | Paper 2 unseen poetry (practice on four public-domain poems) | `unseen-poetry.html` | Done (2026-11-21) |
 | A | Paper 1 comprehension (Question A) | `paper1-comprehension.html` | Done (2026-11-24) |
-| B | Paper 1 functional writing (Question B) | | To do |
+| B | Paper 1 functional writing (Question B) | `paper1-functional-writing.html` | Done (2026-11-29) |
 | Co | Paper 1 composition | | To do |
 | G | The five language genres (information, argument, persuasion, narration, aesthetic) | | To do |
 
@@ -46,6 +46,18 @@ compass (radar of the syllabus's five language genres, overlay two texts) · Ans
 text / finish the sentence / word in context), "Which technique?" drill (16), 3 full Question A practice questions (10/15/25 marks)
 with marking guides, Text bank tab (hash #formulae). localStorage prefix enc-.
 
+## Functional writing (Question B) contents
+
+Three original model answers written for this page (people, places, school and survey figures invented; about 260 words each):
+a talk to your year group ("Give an hour", volunteering), a formal letter to a county council ("A safer route to school", with full
+layout) and a blog post ("Seven days offline"). Labs: Annotator (3 lenses: format, audience, technique; 44 notes) · Format sorter
+(15 features, 4 boxes: formal letter, speech or talk, article or blog, report) · Register tracker (sections scored formal -5 to informal +5,
+our reading) · Collect & fit sentence lengths (real counts, questions/exclamations/short sentences coloured, fitted trend) · Genre compass
+(radar of the five language genres) · Answer builder (3 tasks, 50-mark PCLM estimate: P 15, C 15, L 15, M 5). 6 syllabus outcomes quoted
+from 4.1.2, 4.2.2, 4.3.1, 4.3.2, 5.3, 5.4 (checked against the syllabus PDF on 2026-11-29); 27 flashcards, 16 quiz questions, 64 glossary
+terms, model trainer (which model / finish the sentence / formal or informal?), "Which technique?" drill (16), 8 task words, 3 practice
+Question B tasks (speech to a board, local newspaper article, report) with marking guides, Model bank tab (hash #formulae). localStorage prefix enb-.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -55,3 +67,4 @@ with marking guides, Text bank tab (hash #formulae). localStorage prefix enc-.
 | 2026-11-21 | Unseen poetry (5-hour scheduled run, list-free page: the 2028 comparative and poetry lists still can't be confirmed without downloading the circular) | 21% → 23% (5-hour window 3% → 18%) |
 | 2026-11-24 | Comprehension, Question A (5-hour scheduled run, list-free page; 2028 comparative and poetry lists still unconfirmed). preview_start declined (unattended): checks ran in headless Edge via CDP (all views and labs at 1280 and 375 px: no console errors, no zero-size canvases, scrollWidth 375; texts compared live with Wikisource; every quotation checked against the extracts by script; quiz answers checked by hand). Stopped after one page: 5-hour window above 40%. | 47% → 53% (5-hour window 1% → 50%) |
 | 2026-11-26 | Nothing (weekly run 2026-11-25/26: not reached. The run started at 21:44 (weekly 62%), spent its time on Physics 3.6 (left as a draft), and the computer slept past the weekly reset (2026-11-26 09:00), so it stopped without building.) | 62% → 3% (new week) |
+| 2026-11-29 | Functional writing, Question B (5-hour scheduled run, list-free page: the 2028 comparative and poetry lists are still unconfirmed). preview_start declined (unattended) and nothing was serving port 5190, so checks ran in headless Edge via CDP on the local file (all views and labs at 1280 and 375 px: no console errors after one fix, no zero-size canvases, scrollWidth 375; all 44 annotations found in the texts; every quotation checked against the models by script; quiz answers checked by hand). | 25% → 27% (5-hour window 1% → 17%) |
