@@ -9,7 +9,7 @@
 | 4 | Number theory (divisibility, modular arithmetic, orders, Diophantine) | `olympiad-number-theory.html` | Done (2026-11-28) |
 | 5 | Combinatorics (counting, pigeonhole, invariants, graphs, games) | `olympiad-combinatorics.html` | Done (2026-11-28) |
 | 6 | Olympiad geometry (angle chasing, cyclic quads, power of a point, centres, transformations) | `olympiad-geometry.html` | Done (2026-11-29) |
-| 7 | More past IrMO papers with worked solutions (one page per few years) | | To do |
+| 7 | Past IrMO papers 2024–2026: timed mocks, hint ladders, worked solutions | `olympiad-past-papers.html` | Done (2026-11-29) |
 
 ## Contents
 
@@ -39,6 +39,11 @@
   y = k vs x³ − x² picture; cobweb iteration incl. 3x/(x + 3) from 2021 #5; linear recurrences with period detection;
   inequality heatmaps incl. 2015 #6 and 2023 #8), 32 drill generators (fractions and negatives accepted),
   16 IrMO problems 2015–2025 (7 answer-checked by computer, 9 proofs).
+- Past papers: all 30 problems of IrMO 2024, 2025 and 2026 (6 papers), each with a 3-step hint ladder and a
+  full solution (19), an outline (6) or key facts only (5 hardest geometry). Timed 3-hour mocks with a persistent clock,
+  self-marking out of 10 per problem (stored in `meoc-mock`), +50 XP per first finished paper, progress by area.
+  Notable checks: 2024 #10 also has the solution that swaps 1 and 2; 2025 #6 Sudoku example found by computer search;
+  2025 #7 anchor n = 1351 (no 2- or 3-digit ending works).
 
 ## Run log
 
@@ -50,3 +55,4 @@
 | 2026-11-28 | Combinatorics deep-dive + canvas-height fix on all three Olympiad pages (asked for by the user) | not checked |
 | 2026-11-29 | Geometry deep-dive + chessboard colour fix on the combinatorics page (asked for by the user) | not checked |
 | 2026-11-29 | Algebra & inequalities deep-dive (asked for by the user); all four topic deep-dives now done | not checked |
+| 2026-11-29 | Past papers 2024–2026 page (asked for by the user); course plan complete | not checked |
