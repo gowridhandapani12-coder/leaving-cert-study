@@ -7,7 +7,7 @@ One page per syllabus unit (General Activity/Theme), built in syllabus order.
 | I.1 | Meeting and getting to know people and maintaining social relations | `s1-1-meeting-people.html` | Done (2026-11-18) |
 | I.2 | Making plans and discussing future action | `s1-2-making-plans.html` | Done (2026-11-21) |
 | I.3 | Seeking and giving information about climate and weather | `s1-3-weather.html` | Done (2026-11-26) |
-| I.4 | Coping with travel and transport | | To do |
+| I.4 | Coping with travel and transport | `s1-4-travel.html` | Done (2026-11-29) |
 | I.5 | Buying goods and services | | To do |
 | I.6 | Dealing with emergencies | | To do |
 | I.7 | Facilitating, encouraging or impeding a course of action | | To do |
@@ -58,6 +58,19 @@ activity decisions with si + present, future model answers). 4 performance targe
 bajo cero), "What is the speaker doing?" drill (16), 3 practice tasks (postcard, oral incl. role-play, reading). Rainfall bars
 are rounded approximations (Santiago ≈ 1 800 mm … Almería ≈ 200 mm). localStorage prefix `es13-`.
 
+## I.4 contents
+
+Labs: ¿Por dónde se va? (invented 4 × 3-block town, 12 places, 12 directions in tú and usted from "Estás aquí" facing north; tap where you
+end up; routes checked by hand) · Gira, gire, girad, giren (9 verbs × tú / usted / vosotros / ustedes / no + tú, ending highlighted, incl.
+the syllabus examples tuerza, coge, subid, vayan) · Collect & fit (invented train announcements on the 24-hour clock for 10 routes from
+Madrid at rounded rail distances; pick the journey time, plot against distance, slope gives the average speed, about 230 km/h) · En la
+taquilla (12 drawn tickets: ida / ida y vuelta, ventanilla / pasillo, litera, camarote, clase, confirming, facilities) · ¿Cuál es mejor?
+(12 gap-fills: más… que, tan… como, la mejor, lo mismo que, ¿podría…?, del / al, de madrugada, a pie) · ¿Llegaremos a tiempo? (12 timing
+decisions, sums checked by hand, model answers with times in words). 7 performance targets + 4 linguistic skills, 27 flashcards, 16 quiz
+questions, 69 glossary entries, typed trainer (imperatives, 24-hour clock in words, means of transport, polite requests at the station),
+"What is the speaker doing?" drill (16), 3 practice tasks (booking email, oral incl. two role-plays, reading a travel notice).
+localStorage prefix `es14-`.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -65,3 +78,4 @@ are rounded approximations (Santiago ≈ 1 800 mm … Almería ≈ 200 mm). loca
 | 2026-11-18 | I.1 Meeting people (asked for by the user) | 83% → 86% (5-hour window 30% → 48%) |
 | 2026-11-21 | I.2 Making plans (5-hour scheduled run, 2nd page after English unseen poetry) | 23% → 26% (5-hour window 18% → 39%) |
 | 2026-11-26 | I.3 Weather and climate (5-hour scheduled run) | 1% → 4% (5-hour window 7% → 29%) |
+| 2026-11-29 | I.4 Travel and transport (5-hour scheduled run, 2nd page after English Question B). preview_start declined (unattended): checks ran in headless Edge via CDP on the local file (all views and labs at 1280 and 375 px: no console errors after one fix, no zero-size canvases, scrollWidth 375). Stopped after this page: 5-hour window reached 40%. | 27% → 30% (5-hour window 17% → 40%) |
