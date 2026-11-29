@@ -56,3 +56,4 @@
 | 2026-11-29 | Geometry deep-dive + chessboard colour fix on the combinatorics page (asked for by the user) | not checked |
 | 2026-11-29 | Algebra & inequalities deep-dive (asked for by the user); all four topic deep-dives now done | not checked |
 | 2026-11-29 | Past papers 2024–2026 page (asked for by the user); course plan complete | not checked |
+| 2026-11-29 | Floodlit premium skin on the six Olympiad pages, matching Ram's Proof Pitch app (asked for by the user); camp lab menus fixed for phones | not checked |
