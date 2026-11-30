@@ -7,7 +7,7 @@ One page per syllabus topic, in syllabus order (Strand 1 first). HL content is i
 | 1.1 | Counting (arrangements, n!, nPr, nCr, binomial coefficients) | `s1-1-counting.html` | Done (2026-11-19) |
 | 1.2 | Concepts of probability (sample spaces, Venn diagrams, rules, expected value, conditional probability) | `s1-2-probability.html` | Done (2026-11-22) |
 | 1.3 | Outcomes of random processes (Bernoulli trials, binomial, normal tables) | `s1-3-random-processes.html` | Done (2026-11-28) |
-| 1.4–1.5 | Statistical reasoning; finding, collecting and organising data (sampling, studies, bias) | | To do |
+| 1.4–1.5 | Statistical reasoning; finding, collecting and organising data (sampling, studies, bias) | `s1-4-statistical-reasoning.html` | in progress (2026-11-30 20:16) |
 | 1.6 | Representing data graphically and numerically (spread, correlation, line of best fit) | | To do |
 | 1.7 | Analysing and drawing inferences (empirical rule, margin of error, confidence intervals, hypothesis tests) | | To do |
 | 2.1 | Synthetic geometry (theorems, constructions, proofs) | | To do |
@@ -60,6 +60,23 @@ against the printed tables). 8 learning outcomes (4 OL, 4 HL, verbatim; OL/HL co
 k in n, at least, kth on nth, standard error, normal tables, normal with real data), "which formula?" drill (16 scenarios),
 3 long questions with marking schemes (penalties OL; guessing a test HL; juice bottles HL).
 
+## 1.4–1.5 contents
+
+One page for both topics (1.4 has three OL outcomes and no HL extras; 1.5 is about collecting data). All labs share one
+simulated school (Ardmore Community School: 600 students, 6 year groups × 4 classes of 25, seeded, with cycling, support for a
+later start, phone time and hours of sleep). Labs: Sample the school (SRS of n = 10–200, % who cycle or mean sleep, dot plot of
+estimates v the census value, spread of estimates against n with a fitted k ÷ √n curve: the primary-data-and-fit lab) ·
+What type of data? (sort 12 survey variables into nominal/ordinal/discrete/continuous; bivariate pairs drawn from the school:
+scatterplot, two-way table, back-to-back stem and leaf) · Pick a simple random sample (random digit pairs, labels 00–99 or 01–80,
+skip repeats and non-labels, step by step) · Biased or fair? (later-start question; SRS, 6th-year common room, online poll,
+bus list only, paper survey with non-response, neutral or leading wording; repeated surveys v the true %) · Four ways to sample
+(HL: SRS 48, stratified 8 per year, cluster 2 classes, quota 8 per year from the canteen; spread and bias of the mean-sleep
+estimates) · Does the revision app work? (random allocation v self-selection, with or without a control group, set true effect,
+repeated studies). 10 learning outcomes (verbatim; 1.5 HL ones labelled), 30 flashcards, 21 quiz questions, 53 glossary terms,
+7 trainer types (stratified sizes, sample %, random digits, two-way tables, sample mean, response rate, experiment effect),
+"Which sampling method?" drill (16 scenarios), 3 long questions with marking schemes (planning a survey OL; sampling methods HL;
+app experiment HL), key-facts sheet in place of a formula sheet. localStorage prefix m14-.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -69,3 +86,4 @@ k in n, at least, kth on nth, standard error, normal tables, normal with real da
 | 2026-11-22 | 1.2 Concepts of probability (5-hour scheduled run) | 36% → 39% (5-hour window 4% → 24%) |
 | 2026-11-26 | Nothing (weekly run 2026-11-25/26: not reached. The run started at 21:44 (weekly 62%), spent its time on Physics 3.6 (left as a draft), and the computer slept past the weekly reset (2026-11-26 09:00), so it stopped without building.) | 62% → 3% (new week) |
 | 2026-11-28 | 1.3 Outcomes of random processes (5-hour scheduled run, 2nd page after Business 3.2). Checks with headless Edge (preview_start declined): no console errors, no zero-size canvases, scrollWidth 360/375 in a 375 px iframe on every view and lab; every trainer type, quiz answer and long-question answer checked by hand; canvas montage reviewed. Fixed during checks: a variable named M hid the font helper in the sampling drawing; an infographic caption wrongly called 3 the most likely score (it is 2). | 13% → 16% (5-hour window 15% → 37%) |
+| 2026-11-30 | 1.4–1.5 Statistical reasoning; finding, collecting and organising data (5-hour scheduled run, 2nd page after finishing Business 3.3). Syllabus read with pdf.js in the built-in browser (pp. 17 and 19, outcomes quoted verbatim; OL/HL columns from text positions). preview_start declined (unattended); checks with headless Edge: no console errors, no zero-size canvases, scrollWidth 360/375 and 1265/1280 on every view and lab; 375 px and desktop canvas montages reviewed with every lab run. All 7 trainer generators run 3 000 times in Node (finite answers, no slow loops) and a sample of each checked by hand; quiz answers, long-question numbers (60 × 240 ÷ 720 = 20 etc.) and the bars (√(0.24 × 0.76 ÷ 100) ≈ 0.043) checked by hand. Census values quoted in the text (24.3% cycle, 56.5% in favour, 8.27 h sleep) are computed from the page's own seeded data. Fixed during checks: the sleep model gave an unrealistic 9.1 h mean (lowered to 8.3 h); the quota sample's bias was too small to see (stronger canteen effect); a label overlap in the bias picture. | 47% → 48% (5-hour window 12% → 24%) |
