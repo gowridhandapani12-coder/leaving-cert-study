@@ -7,7 +7,7 @@ Build in this order. Topic numbers follow the syllabus's Ordinary Level grouping
 | 1 | Topaic 1: An Scoláire Féin agus a Thimpeallacht (family, home area, friends, hobbies, money) | `t1-an-scolaire-fein.html` | Done (2026-11-18) |
 | 2 | Topaic 2: Cúrsaí Scoile agus Oibre (school and work) | `t2-cursai-scoile-oibre.html` | Done (2026-11-21) |
 | 3 | Topaic 3: An Ghaeilge Timpeall Orainn (Irish around us) | `t3-an-ghaeilge-timpeall-orainn.html` | Done (2026-11-28) |
-| 4 | Topaic 4: Saol an Duine Óig (young people's lives) | | To do |
+| 4 | Topaic 4: Saol an Duine Óig (young people's lives) | `t4-saol-an-duine-oig.html` | Done (2026-11-30) |
 | 5 | Topaic 5: Na Meáin Chumarsáide (the media) | | To do |
 | 6 | Béaltriail: An tSraith Pictiúr (picture sequences) | | To do |
 | 7 | Béaltriail: Léamh filíochta agus fáiltiú | | To do |
@@ -50,6 +50,20 @@ níos fusa / níos deacra ná, aspect sentences) · An comhrá (5 questions). 3 
 "Cén cheist?" drill, 3 practice tasks. localStorage prefix `ga3-`. Built by splicing the Topic 2 page's shared code
 with new data and labs.
 
+## Topic 4 contents
+
+Syllabus 4.1-4.9 read with pdf.js (printed pp. 22-25; Spriocanna and the intro sentence quoted verbatim; HL topics 16
+"Fadhbanna an Duine Óig" and 18 "An Timpeallacht" from p. 46). Labs: Ticéid (5 events, 1-10 tickets with number + noun
+mutations, budget bar, online or queue, genitive after le haghaidh / i gcomhair) · Faisean (figure dressed in 10 garments
+× 9 colours, m/f/plural adjective forms, stripes tríd/tríthi/tríothu, buttons, 4 syllabus compliments with é/í/iad) ·
+Athchúrsáil (12 items sorted into the glas / donn / dubh bins, "Caith sa bhosca … é/í/iad") · Suirbhé sláinte
+(simulated class survey of phone hours v sleep with least-squares line and r, uair + h/urú) · Fadhb agus réiteach
+(8 issues from 4.4, 4.6-4.9 and HL 16, 5-step feeling dial from neodrach to "Is mór mar a ghoilleann sé orm", 3 solutions
+each linked with Ar an gcéad dul síos / Ina theannta sin / Mar fhocal scoir) · An comhrá (5 questions). 3 goals,
+32 flashcards, 20 quiz questions, 73 glossary terms, phrase bank, trainer (number + noun, uair hours, colour adjectives,
+syllabus phrases), "Cén cheist?" drill, 3 practice tasks. localStorage prefix `ga4-`. Built by splicing the Topic 3
+page's shared code with new data and labs.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -58,3 +72,4 @@ with new data and labs.
 | 2026-11-21 | Topic 2 Cúrsaí Scoile agus Oibre (5-hour scheduled run) | 32% → 34% (5-hour window 6% → 18%) |
 | 2026-11-26 | Nothing (weekly run 2026-11-25/26: not reached. The run started at 21:44 (weekly 62%), spent its time on Physics 3.6 (left as a draft), and the computer slept past the weekly reset (2026-11-26 09:00), so it stopped without building.) | 62% → 3% (new week) |
 | 2026-11-28 | Topic 3 An Ghaeilge Timpeall Orainn (5-hour scheduled run, started 12:25). preview_start "studysite" declined (unattended), so checks ran with headless Edge (375 px and 1280 px iframes, dark and light: every view and lab, scrollWidth 360-375/375 and 1265/1280, no errors, no zero-size canvases; 40 trainer questions per type checked for 4 distinct options with the answer present; canvas montage reviewed; fixed: tree letter highlight invisible in dark mode, An Rinn dot off the coastline, place-name trainer with only 3 options). Also fixed Topic 2: its Labs tab opened blank (default lab id was Topic 1's). Second page not started: 5-hour window at 42% after this page. | 5% → 11% (5-hour window 1% → 42%) |
+| 2026-11-30 | Topic 4 Saol an Duine Óig (5-hour scheduled run, started 08:14). preview_start "studysite" declined (unattended), so checks ran with headless Edge over CDP (375 px light, 768 px light, 1280 px dark: every view and lab, scrollWidth within the viewport, no console errors, no zero-size canvases; 60 trainer questions per type checked for 4 distinct options; every quiz answer, ticket, clothing, bin and problem sentence checked by hand; canvases reviewed). Fixed during checks: the feeling dial skipped the solutions and crowded its title on phones; overlapping shoes. Second page not started: another page would take this run past half of the 5-hour window. | 39% → 43% (5-hour window 3% → 33%) |
