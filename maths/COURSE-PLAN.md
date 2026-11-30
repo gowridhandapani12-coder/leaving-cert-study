@@ -7,7 +7,7 @@ One page per syllabus topic, in syllabus order (Strand 1 first). HL content is i
 | 1.1 | Counting (arrangements, n!, nPr, nCr, binomial coefficients) | `s1-1-counting.html` | Done (2026-11-19) |
 | 1.2 | Concepts of probability (sample spaces, Venn diagrams, rules, expected value, conditional probability) | `s1-2-probability.html` | Done (2026-11-22) |
 | 1.3 | Outcomes of random processes (Bernoulli trials, binomial, normal tables) | `s1-3-random-processes.html` | Done (2026-11-28) |
-| 1.4–1.5 | Statistical reasoning; finding, collecting and organising data (sampling, studies, bias) | `s1-4-statistical-reasoning.html` | in progress (2026-11-30 20:16) |
+| 1.4–1.5 | Statistical reasoning; finding, collecting and organising data (sampling, studies, bias) | `s1-4-statistical-reasoning.html` | Done (2026-11-30) |
 | 1.6 | Representing data graphically and numerically (spread, correlation, line of best fit) | | To do |
 | 1.7 | Analysing and drawing inferences (empirical rule, margin of error, confidence intervals, hypothesis tests) | | To do |
 | 2.1 | Synthetic geometry (theorems, constructions, proofs) | | To do |
