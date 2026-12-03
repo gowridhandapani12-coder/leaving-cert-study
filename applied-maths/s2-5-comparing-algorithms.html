@@ -1,0 +1,1895 @@
+<title>Comparing Algorithms</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.adj{border-collapse:collapse;font-family:var(--f-mono);font-size:.9rem;margin:0 auto}
+.adj th,.adj td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+.adj th{background:var(--surface-2)}
+.adj td.one{background:color-mix(in srgb,var(--apricot) 35%,var(--surface));font-weight:700}
+.replist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.replist h4{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.replist .mono{font-size:.9rem;word-break:break-word}
+@media (max-width:640px){.replist{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.matwrap{overflow-x:auto;padding:12px 16px;border-top:1px solid var(--line)}
+.adj td.tap{cursor:pointer}
+.adj td.tap:hover{outline:2px solid var(--terra);outline-offset:-2px}
+.adj td.hl{box-shadow:inset 0 0 0 2px var(--terra)}
+.adj td.hc{background:var(--terra);color:var(--on-accent)}
+.adj .sum{color:var(--muted);font-weight:700}
+.optmat{display:block;font-family:var(--f-mono);white-space:pre;line-height:1.3;text-align:left;font-size:.85rem}
+.pq .adj{font-size:.85rem}
+</style>
+<style>
+.adj.wt td{min-width:2.3em}
+.adj.wt tr.del td,.adj.wt tr.del th{opacity:.42;text-decoration:line-through}
+.adj.wt td.ncol{background:color-mix(in srgb,var(--sage) 38%,var(--surface))}
+.adj.wt td.circ span{display:inline-block;min-width:1.9em;padding:1px 4px;border:2px solid var(--terra);border-radius:999px;font-weight:700}
+.adj.wt td.oops{background:color-mix(in srgb,var(--bad) 28%,var(--surface))}
+.cnum{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-right:3px;border-radius:50%;background:var(--terra);color:var(--on-accent);font-size:.72em;vertical-align:middle}
+.sortlist{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-top:1px solid var(--line)}
+.sortlist span{font-family:var(--f-mono);font-size:.85rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.sortlist .ok{background:color-mix(in srgb,var(--good) 26%,var(--surface))}
+.sortlist .no{background:color-mix(in srgb,var(--bad) 20%,var(--surface));text-decoration:line-through}
+.sortlist .force{background:color-mix(in srgb,var(--sage) 50%,var(--surface))}
+.sortlist .skip{opacity:.45}
+.sortlist .cur{outline:2px solid var(--terra);outline-offset:1px}
+.ctl select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+</style>
+<style>
+.adj tr.cur td,.adj tr.cur th{background:color-mix(in srgb,var(--apricot) 22%,var(--surface))}
+.adj s{opacity:.55}
+.matwrap .adj td{vertical-align:middle}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <div style="min-width:0"><b>Comparing Algorithms</b><span>Leaving Cert Applied Maths · Strand 2 · 2.5</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html" class="on" aria-current="page">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details><summary>1 · Mathematical modelling</summary><ol><li class="link"><a href="s1-1-mathematical-modelling.html"><span class="mono">1.1</span>The modelling cycle</a></li></ol></details>
+      <details open><summary>2 · Networks &amp; graphs</summary><ol><li class="link"><a href="s2-1-networks.html"><span class="mono">2.1</span>Networks &amp; terminology</a></li><li class="link"><a href="s2-2-adjacency-matrices.html"><span class="mono">2.2</span>Matrices &amp; adjacency</a></li><li class="link"><a href="s2-3-minimum-spanning-trees.html"><span class="mono">2.3</span>Minimum spanning trees</a></li><li class="link"><a href="s2-4-shortest-paths.html"><span class="mono">2.4</span>Shortest paths &amp; dynamic programming</a></li><li class="here"><span class="mono">2.5</span>Comparing algorithms</li><li><span class="mono">2.6</span>Project scheduling</li></ol></details>
+      <details><summary>3 · The physical world</summary><ol><li><span class="mono">3.1</span>Motion in a straight line</li><li class="link"><a href="s3-2-vectors-projectiles.html"><span class="mono">3.2</span>Vectors &amp; projectiles</a></li><li><span class="mono">3.3</span>Forces &amp; Newton's laws</li><li><span class="mono">3.4</span>Momentum &amp; collisions</li><li><span class="mono">3.5</span>Friction, connected masses &amp; drag</li><li><span class="mono">3.6</span>Work &amp; energy</li><li><span class="mono">3.7</span>Circular motion</li><li><span class="mono">3.8</span>Dimensional analysis</li></ol></details>
+      <details><summary>4 · A changing world</summary><ol><li><span class="mono">4.1</span>Recurrence relations</li><li><span class="mono">4.2</span>Difference equations</li><li><span class="mono">4.3</span>Differential equations</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Section numbers are this course's, grouped from the spec's headings.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 2 · Networks and graphs</span>
+          <h1 style="margin-top:12px">Grab the best step now?<br>Or plan the whole thing?<br><em>Know which works.</em></h1>
+          <p class="lede">A greedy algorithm takes the choice that looks best right now and never goes back. Dynamic programming solves every smaller problem once and builds the best answer from them. Learn which algorithms are which, when greedy is safe, and how to prove an answer is optimal.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="Seven villages. A greedy nearest-neighbour route from A to G is drawn dashed, then the true shortest route appears in red."></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/5</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the NCCA specification</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Students should be able to… Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">Students learn about: Algorithms: Dijkstra, Bellman, Kruskal, Prim. Outcomes 1–3 are the spec's "Algorithms" block (also listed on pages 2.3 and 2.4). Outcome 4 is from "Dynamic Programming and shortest paths" and outcome 5 from "Minimum spanning trees". This page brings them together to compare the methods. The coin and staff examples are illustrations, not named in the spec. The spec has no sub-topic numbers; "2.5" is this course's numbering.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Run four greedy algorithms side by side, make change with odd coins, share out staff, break Dijkstra's algorithm with a negative arc, put greedy on trial with data and count the work. All networks, coins and figures are illustrative.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="greedy">
+        <div class="labhead"><span class="pill t">Four greedy algorithms</span><p class="goal">The same seven villages (roads in km). Each algorithm makes the choice that looks best at every step and never undoes it. Step through each one and read its greedy rule.</p></div>
+        <div class="panel sim">
+          <canvas id="grC" aria-label="Seven villages A to G with the edges chosen so far by the selected greedy algorithm in red"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Algorithm</span><div class="btns" id="grAlg"><button data-a="k" aria-pressed="true">Kruskal</button><button data-a="p" aria-pressed="false">Prim from A</button><button data-a="d" aria-pressed="false">Dijkstra from A</button><button data-a="n" aria-pressed="false">Nearest neighbour A→G</button></div></div>
+            <div class="ctl"><span class="lbl">Steps</span><div class="btns"><button class="primary" id="grStep">Next step</button><button id="grAll">Finish</button><button id="grReset">Start again</button></div></div>
+          </div>
+          <div class="readout" id="grOut"></div>
+          <div class="working" id="grWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Say the greedy rule of each algorithm in one sentence.</div><div class="try"><b>2</b>Kruskal and Prim build different trees in a different order. Compare their totals.</div><div class="try"><b>3</b>Run the nearest-neighbour route. How much longer is it than Dijkstra's route to G?</div></div>
+      </div>
+
+      <div class="lab" data-lab="fail" hidden>
+        <div class="labhead"><span class="pill t">Make change</span><p class="goal">Pay an amount with the fewest coins. Greedy: always take the biggest coin that fits. Dynamic programming: work out the fewest coins for every smaller amount first, then build up. Try different coin systems.</p></div>
+        <div class="panel sim">
+          <canvas id="coC" aria-label="Two rows of coins: the greedy choice and the fewest coins found by dynamic programming"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Coins (cent)</span><div class="btns" id="coSys"><button data-s="0" aria-pressed="true">Euro</button><button data-s="1" aria-pressed="false">1, 3, 4</button><button data-s="2" aria-pressed="false">1, 5, 6, 9</button><button data-s="3" aria-pressed="false">1, 10, 25</button></div></div>
+            <div class="ctl"><label for="coA">Amount <output id="coAO">6 c</output></label><input type="range" id="coA" min="1" max="40" step="1" value="6"></div>
+            <div class="ctl"><span class="lbl">Search</span><div class="btns"><button id="coFail">Smallest amount where greedy fails</button></div></div>
+          </div>
+          <div class="matwrap" id="coTab"></div>
+          <div class="readout" id="coOut"></div>
+          <div class="working" id="coWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>With euro coins, try every amount. Does greedy ever lose?</div><div class="try"><b>2</b>Switch to 1, 3, 4 and pay 6 c. Why is one counterexample enough?</div><div class="try"><b>3</b>Read the table: which earlier answers does m(6) use?</div></div>
+      </div>
+
+      <div class="lab" data-lab="dp" hidden>
+        <div class="labhead"><span class="pill t">Share the staff</span><p class="goal">A firm has 4 new staff for 3 shops. The table gives the extra weekly sales (€000) for 0 to 4 staff at each shop. Share them out yourself, then compare greedy (give each person to the shop that gains most now) with dynamic programming.</p></div>
+        <div class="panel sim">
+          <canvas id="alC" aria-label="Three graphs of extra sales against staff, one per shop, with the current allocation marked"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Returns</span><div class="btns" id="alSet"><button data-t="0" aria-pressed="true">Shop B needs a pair</button><button data-t="1" aria-pressed="false">Diminishing returns</button></div></div>
+            <div class="ctl"><span class="lbl">Your allocation</span><div class="btns" id="alYou"></div></div>
+            <div class="ctl"><span class="lbl">Methods</span><div class="btns"><button id="alGreedy">Greedy</button><button id="alDP">Dynamic programming</button></div></div>
+          </div>
+          <div class="matwrap" id="alTab"></div>
+          <div class="readout" id="alOut"></div>
+          <div class="working" id="alWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Find an allocation worth €19 000 before you press the buttons.</div><div class="try"><b>2</b>Why does greedy never give shop B its second person?</div><div class="try"><b>3</b>Switch to diminishing returns. Does greedy now match the best?</div></div>
+      </div>
+
+      <div class="lab" data-lab="correct" hidden>
+        <div class="labhead"><span class="pill t">Break Dijkstra</span><p class="goal">A one-way network from S to T. Change the weight of the arc B→A, even below zero (think of a road where a delivery pays you). Dijkstra's algorithm never changes a permanent label. When does that give a wrong answer?</p></div>
+        <div class="panel sim">
+          <canvas id="ngC" aria-label="Directed network S, A, B, T with Dijkstra labels. The true shortest route is dashed green when it differs."></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="ngW">Weight of B→A <output id="ngWO">2</output></label><input type="range" id="ngW" min="-5" max="4" step="1" value="2"></div>
+          </div>
+          <div class="matwrap" id="ngTab"></div>
+          <div class="readout" id="ngOut"></div>
+          <div class="working" id="ngWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Slide the weight down one step at a time. At what value does Dijkstra first go wrong?</div><div class="try"><b>2</b>Bellman's method works backwards from T. Does it still give the right answer?</div><div class="try"><b>3</b>Why can a permanent label never be beaten when every weight is 0 or more?</div></div>
+      </div>
+
+      <div class="lab" data-lab="test" hidden>
+        <div class="labhead"><span class="pill t">Greedy on trial: collect &amp; fit</span><p class="goal">Test greedy on many random networks. Each point plots the best answer (found by checking every option or by Bellman) against greedy's answer. Points on the line y = x mean greedy was optimal.</p></div>
+        <div class="panel sim">
+          <canvas id="teC" aria-label="The latest random network: the best answer in red and the greedy answer dashed"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Problem</span><div class="btns" id="teMode"><button data-m="r" aria-pressed="true">Route: quickest road first</button><button data-m="t" aria-pressed="false">Spanning tree: Kruskal</button></div></div>
+            <div class="ctl"><span class="lbl">Experiment</span><div class="btns"><button class="primary" id="teRec">Test 1 network</button><button id="teTen">Test 10</button><button id="teClear">Clear data</button></div></div>
+          </div>
+          <div class="datapanel">
+            <div class="tablewrap"><table><thead><tr><th>#</th><th>problem</th><th>best</th><th>greedy</th><th>greedy ÷ best</th></tr></thead><tbody id="teTable"></tbody></table></div>
+            <div class="graphbox"><canvas id="teG" aria-label="Scatter graph of greedy answer against best answer, with the line y = x and a fitted line through the origin"></canvas><p class="result" id="teResult"></p></div>
+          </div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Test 20 route networks. What gradient does the line through the origin have? What does it mean?</div><div class="try"><b>2</b>Clear, switch to spanning trees and test 20. What happens to the points?</div><div class="try"><b>3</b>Does a test on 20 networks prove Kruskal is always right? What would?</div></div>
+      </div>
+
+      <div class="lab" data-lab="choose" hidden>
+        <div class="labhead"><span class="pill t">Count the work</span><p class="goal">Checking every option always works, but how much work is it? Compare it with an algorithm as the problem grows. The vertical scale goes up in powers of 10.</p></div>
+        <div class="panel sim">
+          <canvas id="wkC" aria-label="Graph of the work needed against problem size, on a powers-of-ten scale, for checking every option and for an algorithm"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Problem</span><div class="btns" id="wkP"><button data-p="s" aria-pressed="true">Stage routes</button><button data-p="m" aria-pressed="false">Spanning trees</button><button data-p="t" aria-pressed="false">Visit every town</button></div></div>
+            <div class="ctl"><label for="wkN">Size <output id="wkNO">10</output></label><input type="range" id="wkN" min="3" max="20" step="1" value="10"></div>
+          </div>
+          <div class="readout" id="wkOut"></div>
+          <div class="working" id="wkWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Stage routes: how many times more routes for each extra stage?</div><div class="try"><b>2</b>At what size does checking every spanning tree take more than a day at a billion a second?</div><div class="try"><b>3</b>Visit every town: why do people accept a greedy answer that may not be the best?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of comparing algorithms"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>Where greedy and dynamic programming are used</h2></div><p>Every time a computer gives change, finds a route, compresses a file or compares two strings of DNA.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three greedy choices</p><h2>Sometimes right, sometimes not</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="k"></canvas><h3>Kruskal: always optimal</h3><p>Cheapest edge that makes no cycle, every time. The tree is 33 km, and no spanning tree is shorter.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="n"></canvas><h3>Nearest neighbour: not always</h3><p>Nearest new village each time: A→C→D→E→G is 24 km. Dijkstra's route A→D→E→G is 18 km.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="c"></canvas><h3>Coins 1, 3, 4: not always</h3><p>For 6 c, greedy takes 4 + 1 + 1 (three coins). Dynamic programming finds 3 + 3 (two coins).</p></div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Compare the methods</p><h2>Correct? Optimal? Quick?</h2></div><p>The methods from pages 2.3 and 2.4, side by side.</p></div>
+        <div style="overflow-x:auto"><table class="adj" id="cmpT"></table></div>
+        <p class="result" style="margin-top:10px">"Always optimal" means it is proven for every network of that kind, not just tested on a few. Dijkstra's proof needs every weight to be 0 or more.</p>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Why we need algorithms</p><h2>Checking every spanning tree doesn't scale</h2></div><p>A network where every pair of n towns is joined. Number of spanning trees: nⁿ⁻² (Cayley's formula, not on the course).</p></div>
+        <div style="overflow-x:auto"><table class="adj" id="workT"></table></div>
+        <p class="result" id="workRes" style="margin-top:10px"></p>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">History and technology</p><h2>From the 1950s to your phone</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+<!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How Applied Maths is assessed, what the question words mean, and unlimited practice with worked solutions.</p></div>
+
+<div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Assessment split: 80% written exam, 20% modelling project">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="291.5 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">80 / 20</text><text x="80" y="96" text-anchor="middle" class="dn2">of your grade</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Written exam · 80%</b><p>Higher or Ordinary level, 2½ hours, set by the SEC. Covers the three contextual strands (networks, the physical world, a changing world), with modelling throughout.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Modelling project · 20%</b><p>A written report solving a real problem from a brief the SEC issues each year. Done in 6th year; the same brief for both levels, with a differentiated marking scheme. Sent to the SEC for marking.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this topic</h3>
+          <ol class="tips">
+            <li><b>Greedy</b> = takes the best-looking choice at each step and never changes it. <b>Dynamic programming</b> = solves smaller sub-problems, stores the answers and builds the best overall answer from them.</li>
+            <li>Learn the list: <b>Kruskal, Prim and Dijkstra are greedy</b>. <b>Bellman's method is dynamic programming.</b></li>
+            <li>To show a method is <b>not always optimal</b>, one counterexample is enough: give the numbers and both totals.</li>
+            <li>To <b>justify</b> an algorithm, say that it always finishes, always gives a correct answer and (if true) is proven to give the optimal one. Say what it needs (e.g. Dijkstra: no negative weights; Bellman: no cycles).</li>
+            <li>Passing a few tests is not a proof. A proof covers every case.</li>
+            <li>When you <b>evaluate</b> methods, weigh correctness, whether the answer is optimal, and how much work it takes as the problem grows.</li>
+            <li>Show the steps of whatever algorithm you use: the order edges are chosen (Kruskal, Prim), the boxes (Dijkstra) or the table (Bellman).</li>
+            <li>Past papers for this specification are on examinations.ie. The questions here are practice questions only.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Action verbs</h2></div><p>Verbs used in this strand's learning outcomes and in shortest-path questions. The meanings are plain-English summaries, not official definitions.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Greedy and DP calculations</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="decimal" placeholder="Your answer" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Greedy, DP, or does greedy work?</h2></div></div>
+          <canvas id="predC" aria-label="A picture for the drill question: an algorithm card or the coins greedy would choose"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+<div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">20% of your grade</p><h2>Modelling project skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">What the spec's assessment criteria reward at a high level. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Precise words earn marks in "define", "distinguish" and "justify" questions.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: greedy, optimal, counterexample…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= FORMULAE ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formula sheet</h2></div><p>Greedy rules, dynamic programming recurrences and the facts you need to compare algorithms, on one page.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill a">Greedy</span><span class="big">best choice now, never undone</span><dl><dt>Quick</dt><dd>one pass, little work</dd><dt>Risk</dt><dd>may miss the best total</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Dynamic programming</span><span class="big">solve each sub-problem once, reuse it</span><dl><dt>Needs</dt><dd>stages; the rest of a best plan is a best plan</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Which is which?</span><span class="big">Kruskal, Prim, Dijkstra: greedy</span><dl><dt>Bellman</dt><dd>dynamic programming</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Kruskal's rule</span><span class="big">cheapest edge anywhere, no cycle</span><dl><dt>Prim's rule</dt><dd>cheapest edge leaving the tree</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Dijkstra's rule</span><span class="big">smallest working value → permanent</span><dl><dt>Needs</dt><dd>every weight ≥ 0</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Bellman</span><span class="big">f(x) = min { c(x, y) + f(y) }</span><dl><dt>Start</dt><dd>f(T) = 0</dd><dt>Needs</dt><dd>no cycles (stages)</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Fewest coins</span><span class="big">m(a) = 1 + min { m(a − c) }</span><dl><dt>Over</dt><dd>coins c ≤ a; m(0) = 0</dd></dl><div class="ex">coins 1, 3, 4: m(6) = 1 + min{m(5), m(3), m(2)} = 1 + 1 = 2</div></div>
+        <div class="panel fcell"><span class="pill">Share out (max)</span><span class="big">f(s) = max { r(x) + f′(s − x) }</span><dl><dt>s</dt><dd>units still to share</dd><dt>x</dt><dd>units given to this one</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Not optimal?</span><span class="big">one counterexample</span><dl><dt>Always optimal?</dt><dd>needs a proof for every case</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Count the options</span><span class="big">routes kˢ · trees nⁿ⁻² · tours (n − 1)!/2</span><dl><dt>Algorithms</dt><dd>grow slowly: about n² steps or fewer</dd></dl></div>
+      </div>
+      <footer>
+        <p>Built on Strand 2 (Mathematical modelling with networks and graphs) of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/applied-mathematics/" target="_blank" rel="noopener">Leaving Certificate Applied Mathematics Specification</a> (NCCA, 2019; first examined 2023). Learning outcomes are quoted from the specification. Networks, coins, shops and figures are illustrative.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("am-theme","auto"), font = store.get("am-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("am-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("am-font",font); applyFont(); });
+/* ---------- icons + topics ---------- */
+const ICON = {
+  greedy:'<path d="M4 12h12"/><path d="M12 7l5 5-5 5"/><circle cx="20" cy="12" r="1.6"/><path d="M4 6h6M4 18h6"/>',
+  fail:'<circle cx="8" cy="9" r="4.5"/><circle cx="16" cy="15" r="4.5"/><path d="M14 4l6 6M20 4l-6 6"/>',
+  dp:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M17.5 10v4M14 17.5h-4"/>',
+  correct:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  test:'<path d="M4 20V4M4 20h16"/><circle cx="8" cy="15" r="1.3"/><circle cx="11" cy="12" r="1.3"/><circle cx="14" cy="10" r="1.3"/><circle cx="17" cy="7" r="1.3"/><path d="M5 18L19 5"/>',
+  choose:'<path d="M12 3v6"/><path d="M12 9l-6 5v6M12 9l6 5v6"/><circle cx="12" cy="3" r="1.5"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M12 9.5v5"/>',
+  nav:'<path d="M12 2l7 19-7-4-7 4z"/>',
+  zip:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v3M12 8v2M12 12v2"/><rect x="10" y="15" width="4" height="3" rx="1"/>',
+  dna:'<path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h6"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+  book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>',
+  cup:'<path d="M4 8h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"greedy", name:"Greedy algorithms", short:"Take the choice that looks best right now and never go back. Kruskal, Prim and Dijkstra are all greedy.", tint:"var(--blush)"},
+  {id:"fail", name:"When greedy fails", short:"A choice that looks best now can lead to a worse total. One counterexample proves a method is not always optimal.", tint:"var(--apricot)"},
+  {id:"dp", name:"Dynamic programming", short:"Solve every smaller problem once, store the answer and build the best overall answer from them. Bellman's method.", tint:"var(--sage)"},
+  {id:"correct", name:"Correct and optimal", short:"An algorithm must finish and give a correct, best answer every time. Know what each one needs: Dijkstra needs no negative weights.", tint:"var(--cream)"},
+  {id:"test", name:"Greedy on trial", short:"Test methods on many random problems and plot the results. Tests can find a failure, but only a proof shows a method always works.", tint:"var(--blush)"},
+  {id:"choose", name:"Choosing a method", short:"Check every option, greedy or dynamic programming? Weigh correctness, optimality and the work as the problem grows.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["greedy","use algorithms to solve problems"],
+  ["dp","distinguish between those algorithms which are greedy and those which use dynamic programming"],
+  ["correct","justify the use of algorithms in terms of correctness and their ability to yield an optimal solution"],
+  ["choose","evaluate different techniques for solving shortest-route problems"],
+  ["test","use appropriate algorithms to find minimum spanning trees"],
+];
+const LO_HEAD = ["Algorithms","Algorithms","Algorithms","Dynamic Programming and shortest paths","Minimum spanning trees"];
+
+/* ---------- glossary: [term, also known as, definition, topic, key line] ---------- */
+const GLOSS = [
+  ["Algorithm","","A finite list of precise steps that turns an input into an output, e.g. Kruskal's algorithm turns a weighted network into a minimum spanning tree.","greedy"],
+  ["Greedy algorithm","greedy method","An algorithm that makes the choice that looks best at each step and never changes it. Quick, but not always optimal.","greedy","best choice now, never undone"],
+  ["Kruskal's algorithm","","Greedy MST algorithm: add the cheapest edge anywhere that does not make a cycle, until there are n − 1 edges.","greedy"],
+  ["Prim's algorithm","","Greedy MST algorithm: grow one tree from a start vertex, always adding the cheapest edge that joins a new vertex.","greedy"],
+  ["Dijkstra's algorithm","","Greedy shortest-path algorithm: make the smallest working value permanent, then update its neighbours. Correct when no weight is negative.","greedy"],
+  ["Nearest-neighbour method","","A greedy route rule: from where you are, go to the nearest vertex you have not visited. Quick, but often not the shortest.","greedy"],
+  ["Greedy rule","","The test a greedy algorithm uses to pick its next step, e.g. 'cheapest edge that makes no cycle'.","greedy"],
+  ["Local choice","","A choice judged only on what it gains right now, not on what it leads to later.","fail"],
+  ["Counterexample","","One example where a claim is false. One counterexample is enough to show a method is not always optimal.","fail"],
+  ["Coin system","","The set of coin values you can use, e.g. euro cent coins 1, 2, 5, 10, 20, 50.","fail"],
+  ["Change-making problem","","Pay an exact amount with the fewest coins. Greedy works for euro coins but not for every coin system.","fail"],
+  ["Canonical coin system","","A coin system where greedy always gives the fewest coins, like the euro. Not on the course.","fail"],
+  ["Myopic","short-sighted","Describes a greedy choice: it only looks one step ahead.","fail"],
+  ["Dynamic programming","DP","A method that splits a problem into stages, solves each smaller problem once, stores the answer, and builds the best overall answer from them.","dp"],
+  ["Sub-problem","","A smaller version of the problem, e.g. the fewest coins for a smaller amount, or the best route from a town nearer the end.","dp"],
+  ["Overlapping sub-problems","","The same smaller problem is needed many times. Dynamic programming solves it once and reuses the stored answer.","dp"],
+  ["Optimal substructure","","The best answer to the whole problem is made of best answers to sub-problems. Bellman's principle says this for routes.","dp"],
+  ["Bellman's Principle of Optimality","","Whatever the first decision, the remaining decisions must form an optimal policy from the state it leads to.","dp"],
+  ["Bellman's method","","Dynamic programming on a stage network: work backwards with f(x) = min { c(x, y) + f(y) } and f(T) = 0.","dp","f(x) = min { c(x, y) + f(y) }"],
+  ["Stage","","One step of a multi-stage problem, where one decision is made (a shop to staff, a leg of a journey).","dp"],
+  ["State","","Where you are at a stage, e.g. the town, or the number of staff still to share.","dp"],
+  ["Allocation of resources","","Sharing a limited resource (money, staff, time) between uses to get the greatest total return. A dynamic programming problem.","dp","f(s) = max { r(x) + f′(s − x) }"],
+  ["Diminishing returns","","Each extra unit adds less than the one before. With diminishing returns, greedy sharing gives the best total.","dp"],
+  ["Table (DP)","memo","The stored answers to the sub-problems. Each entry is worked out once from entries already in the table.","dp"],
+  ["Correct","","An algorithm is correct if, for every allowed input, it finishes and gives a right answer.","correct"],
+  ["Optimal solution","","The best possible answer: least cost, time or distance, or greatest return.","correct"],
+  ["Proof","","An argument that shows a statement is true in every case, not just the ones tested.","correct"],
+  ["Terminate","","To finish after a finite number of steps. Every algorithm on the course terminates.","correct"],
+  ["Negative weight","","An arc with a weight below zero, e.g. a payment. Dijkstra's algorithm can give a wrong answer with one.","correct"],
+  ["Permanent label","","In Dijkstra's algorithm, a label that is fixed and never changed. This is the greedy step.","correct"],
+  ["Acyclic","","With no cycles. Bellman's method needs a directed acyclic network (a stage network).","correct"],
+  ["Cut property","","Why Kruskal and Prim are optimal: the cheapest edge joining two parts of the network always belongs to some minimum spanning tree. Not needed for the exam.","correct"],
+  ["Exhaustive search","brute force, check every option","Try every possible answer and keep the best. Always optimal, but the work grows very fast.","choose"],
+  ["Efficiency","","How much work an algorithm needs as the problem gets bigger.","choose"],
+  ["Heuristic","","A quick rule that usually gives a good answer but is not guaranteed to give the best one, e.g. nearest neighbour.","choose"],
+  ["Travelling salesperson problem","TSP","Find the shortest round trip that visits every town. No quick exact method is known. Not on the course.","choose"],
+  ["Factorial","n!","n! = n × (n − 1) × … × 2 × 1. Grows even faster than powers.","choose","n! = n × (n − 1) × … × 1"],
+  ["Exponential growth","","Work that multiplies by a fixed number each time the problem grows by one, e.g. 3ˢ routes.","choose","3ˢ"],
+  ["Simulation","","Testing a method on many random cases on a computer to see how it behaves.","test"],
+  ["Line through the origin","y = mx","Fitted line with no intercept. Here m = Σxy ÷ Σx². If m = 1, greedy matched the best every time.","test","m = Σxy ÷ Σx²"],
+  ["Ratio greedy ÷ best","","How many times worse greedy was. 1 means greedy was optimal; 1.1 means 10% worse.","test"],
+  ["Minimum spanning tree","MST","A spanning tree with the least total weight. Kruskal and Prim always find one.","test"],
+  ["Spanning tree","","A tree that joins every vertex of a network: n vertices, n − 1 edges, no cycles.","test"],
+  ["Shortest path","","A route between two vertices with the least total weight.","greedy"],
+  ["Cayley's formula","nⁿ⁻²","The number of spanning trees of a network where every pair of n vertices is joined. Not on the course.","choose","nⁿ⁻²"],
+];
+GLOSS.forEach((g,i)=>{ const [t,aka,d,topic,f]=g; GLOSS[i]={t,aka,d,topic,f,id:"g-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+t.length}; });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["dynamic programming","Dynamic programming"],["greedy","Greedy algorithm"],["counterexample","Counterexample"],["sub-problems","Sub-problem"],["sub-problem","Sub-problem"],["optimal substructure","Optimal substructure"],["Bellman's principle","Bellman's Principle of Optimality"],["Bellman's method","Bellman's method"],["exhaustive search","Exhaustive search"],["heuristic","Heuristic"],["permanent","Permanent label"],["negative","Negative weight"],["acyclic","Acyclic"],["nearest neighbour","Nearest-neighbour method"],["diminishing returns","Diminishing returns"],["allocation of resources","Allocation of resources"],["proof","Proof"],["terminate","Terminate"],["minimum spanning tree","Minimum spanning tree"],["optimal","Optimal solution"],["stages","Stage"],["stage","Stage"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ r=Math.min(r,h/2,w/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+
+/* ================= MODELS + DRAWINGS ================= */
+// Graph helpers. Vertices: [label, x, y] with x, y in 0..1. Edges: {a, b, w?, dir?, off?}. dir: 1 = a→b, -1 = b→a, 2 = both ways.
+function comps(n,E){ const p=[...Array(n).keys()], f=x=>p[x]===x?x:(p[x]=f(p[x])); E.forEach(e=>{ if(!e.off) p[f(e.a)]=f(e.b); }); const ids={}; return p.map((_,i)=>{ const r=f(i); if(!(r in ids)) ids[r]=Object.keys(ids).length; return ids[r]; }); }
+const ncomp = (n,E) => new Set(comps(n,E)).size;
+const bridgesOf = (n,E) => { const b=ncomp(n,E); return E.map((e,i)=>!e.off && ncomp(n,E.map((f,j)=>j===i?{...f,off:true}:f))>b); };
+const degrees = (n,E) => { const d=Array(n).fill(0); E.forEach(e=>{ if(!e.off){ d[e.a]++; d[e.b]++; } }); return d; };
+function dijkstra(n,E,s){ const d=Array(n).fill(Infinity), done=Array(n).fill(false); d[s]=0;
+  for(let k=0;k<n;k++){ let u=-1; for(let i=0;i<n;i++) if(!done[i]&&(u<0||d[i]<d[u])) u=i; if(u<0||d[u]===Infinity) break; done[u]=true;
+    E.forEach(e=>{ if(e.off) return; const v=e.a===u?e.b:e.b===u?e.a:-1; if(v>=0&&d[u]+e.w<d[v]) d[v]=d[u]+e.w; }); } return d; }
+const arcsOf = E => E.flatMap(e=> e.dir===2? [[e.a,e.b],[e.b,e.a]] : e.dir===-1? [[e.b,e.a]] : [[e.a,e.b]]);
+function reach(n,E,s){ const A=arcsOf(E), seen=new Set([s]), q=[s]; while(q.length){ const u=q.shift(); A.forEach(([a,b])=>{ if(a===u&&!seen.has(b)){ seen.add(b); q.push(b); } }); } return seen; }
+const COMPCOL = ["apricot","sage","blush","cream","olive","ray"];
+function gpos(w,h,v,cp){ const px=cp?22:38, py=cp?20:32; return [px+v[1]*(w-2*px), py+v[2]*(h-2*py-(cp?8:14))]; }
+function drawGraph(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, R=cp?10:15, P=o.V.map(v=>gpos(w,h,v,cp));
+  o.E.forEach(e=>{ const [x1,y1]=P[e.a],[x2,y2]=P[e.b], col=e.col?e.col:e.off?C.line:e.hl?C.terra:e.bridge?C.bad:C.olive;
+    line(ctx,x1,y1,x2,y2,col,e.hl?(cp?3.5:5):e.off?2:(cp?2:3),(e.off||e.dash)?[6,6]:null);
+    if(e.dir!=null&&!e.off){ const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L, s=cp?7:10;
+      if(e.dir===1||e.dir===2) arrowHead(ctx,x2-ux*(R+s),y2-uy*(R+s),ux,uy,col,s);
+      if(e.dir===-1||e.dir===2) arrowHead(ctx,x1+ux*(R+s),y1+uy*(R+s),-ux,-uy,col,s); }
+    if(e.w!=null){ const u=e.lt==null?0.5:e.lt, mx=x1+(x2-x1)*u, my=y1+(y2-y1)*u; ctx.font=M(cp?10:12); const tw=ctx.measureText(String(e.w)).width+10; rr(ctx,mx-tw/2,my-9,tw,18,6); ctx.fillStyle=C.surface; ctx.fill(); ctx.strokeStyle=e.hl?C.terra:C.line; ctx.lineWidth=1; ctx.stroke(); text(ctx,String(e.w),mx,my+1,C.ink,M(cp?10:12),"center","middle"); } });
+  if(o.dot){ const [x1,y1]=P[o.dot[0]],[x2,y2]=P[o.dot[1]], u=o.dot[2]; circle(ctx,x1+(x2-x1)*u,y1+(y2-y1)*u,cp?5:7,C.terra,C.surface,2); }
+  o.V.forEach((v,i)=>{ const [x,y]=P[i], fill=(o.vcol&&o.vcol[i])||C.apricot;
+    circle(ctx,x,y,R,fill,o.sel===i?C.terra:C.surface,o.sel===i?4:2);
+    if(v[0].length<=2) text(ctx,v[0],x,y+1,"#3b2b21",F(cp?11:14),"center","middle");
+    else text(ctx,v[0],x,y+R+(cp?11:15),C.ink,F(cp?10:12),"center");
+    if(o.deg){ const bx=x+R*0.95, by=y-R*0.95; circle(ctx,bx,by,cp?7:9,C.terra); text(ctx,String(o.deg[i]),bx,by+1,C["on-accent"]||"#fff",M(cp?9:11),"center","middle"); } });
+  return P;
+}
+function hitVertex(P,x,y,r=26){ let b=-1,bd=r; P.forEach(([px,py],i)=>{ const d=Math.hypot(px-x,py-y); if(d<bd){ bd=d; b=i; } }); return b; }
+function hitEdge(P,E,x,y,r=14){ let b=-1,bd=r; E.forEach((e,i)=>{ const [x1,y1]=P[e.a],[x2,y2]=P[e.b], dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy||1, t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/L2)), d=Math.hypot(x1+t*dx-x,y1+t*dy-y); if(d<bd){ bd=d; b=i; } }); return b; }
+function pointer(el, fn){ el.addEventListener("pointerdown", e=>{ const r=el.getBoundingClientRect(); fn(e.clientX-r.left, e.clientY-r.top); }); }
+// Fixed networks used across the page
+const TOWN = [["Home",.08,.2],["School",.45,.05],["Shop",.88,.18],["Park",.2,.72],["Pool",.55,.5],["Library",.9,.7],["Station",.5,1]];
+const TOWN_E0 = [[0,1],[1,2],[0,3],[3,4],[4,1],[4,5],[5,6]];
+const DEP = [["A",0,.5],["B",.3,.1],["C",.3,.9],["D",.55,.5],["E",.78,.1],["F",.78,.9],["G",1,.5]];
+const DEP_E = [[0,1,12],[0,2,9],[1,3,7],[2,3,10],[1,4,15],[3,4,6],[3,5,8],[2,5,14],[4,6,9],[5,6,11],[1,2,5]].map(([a,b,w])=>({a,b,w}));
+const ISL = [["1",.05,.3],["2",.3,.05],["3",.3,.6],["4",.5,.32],["5",.7,.05],["6",.7,.62],["7",.95,.32],["8",.95,.95]];
+const ISL_E = [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6],[5,7]];
+const TWN2 = [["Church",.05,.12],["Square",.5,.05],["Bank",.95,.15],["Market",.08,.88],["Hall",.5,.55],["Quay",.92,.92]];
+const TWN2_E0 = [[0,1,1],[1,2,1],[2,5,1],[5,4,1],[4,3,1],[3,0,1],[1,4,2]];
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+// Random simple graph on n vertices placed round a circle
+function randGraph(n,p){ const V=[...Array(n)].map((_,i)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return [String.fromCharCode(65+i),.5+.48*Math.cos(a),.5+.5*Math.sin(a)]; }); const E=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(Math.random()<p) E.push({a:i,b:j}); return {V,E}; }
+/* ================= MATRIX HELPERS + FIXED NETWORKS ================= */
+const matMul = (A,B) => A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s+a*B[k][j],0)));
+const matPow = (A,n) => { let R=A; for(let k=1;k<n;k++) R=matMul(R,A); return R; };
+const matAdd = (A,B) => A.map((r,i)=>r.map((x,j)=>x+B[i][j]));
+const zeros = n => [...Array(n)].map(()=>Array(n).fill(0));
+const trace = M => M.reduce((s,r,i)=>s+r[i],0);
+const rowSum = r => r.reduce((a,b)=>a+b,0);
+const colSum = (M,j) => M.reduce((a,r)=>a+r[j],0);
+function adjOf(n,E,dir){ const M=zeros(n); E.forEach(e=>{ if(e.off) return; if(dir) arcsOf([e]).forEach(([a,b])=>M[a][b]++); else { M[e.a][e.b]++; M[e.b][e.a]++; } }); return M; }
+const sameM = (A,B) => A.every((r,i)=>r.every((x,j)=>x===B[i][j]));
+function triangles(M){ const n=M.length; let t=0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) for(let k=j+1;k<n;k++) if(M[i][j]&&M[j][k]&&M[i][k]) t++; return t; }
+function walksList(M,i,j,n,cap=40){ const out=[]; (function go(p){ if(out.length>=cap) return; const u=p[p.length-1]; if(p.length===n+1){ if(u===j) out.push(p.slice()); return; } for(let v=0;v<M.length;v++) for(let c=0;c<M[u][v];c++){ p.push(v); go(p); p.pop(); } })([i]); return out; }
+function matHTML(M,o={}){ const L=o.labels;
+  const cell=(x,i,j)=>{ const c=[]; if(x) c.push("one"); if(o.hlRow===i||o.hlCol===j) c.push("hl"); if(o.hlCell&&o.hlCell[0]===i&&o.hlCell[1]===j) c.push("hc"); if(o.click) c.push("tap");
+    return `<td class="${c.join(" ")}"${o.click?` data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="row ${L[i]}, column ${L[j]}: ${x}"`:""}>${x}</td>`; };
+  let h=`<table class="adj"><tr><th>${o.corner||""}</th>${L.map(l=>`<th>${l}</th>`).join("")}${o.sums?`<th class="sum">Σ</th>`:""}</tr>`;
+  h+=M.map((r,i)=>`<tr><th>${L[i]}</th>${r.map((x,j)=>cell(x,i,j)).join("")}${o.sums?`<td class="sum">${rowSum(r)}</td>`:""}</tr>`).join("");
+  if(o.sums) h+=`<tr><th class="sum">Σ</th>${L.map((_,j)=>`<td class="sum">${colSum(M,j)}</td>`).join("")}<td class="sum">${M.reduce((a,r)=>a+rowSum(r),0)}</td></tr>`;
+  return h+"</table>"; }
+const matText = M => M.map(r=>r.map(x=>String(x).padStart(2," ")).join(" ")).join("\n");
+const V5 = [["A",.5,0],["B",.98,.38],["C",.8,1],["D",.2,1],["E",.02,.38]];
+const BM_E0 = [[0,1],[1,2],[2,3],[3,4],[4,0],[0,2]];
+const V4 = [["A",.05,.05],["B",.95,.05],["C",.95,.95],["D",.05,.95]];
+const V4_E = [[0,1],[1,2],[2,3],[3,0],[0,2]].map(([a,b])=>({a,b}));
+const V4_D = [[0,1,1],[1,2,1],[2,0,1],[2,3,1],[3,0,1]].map(([a,b,dir])=>({a,b,dir}));
+const WK_V = [["A",.08,.1],["B",.5,.02],["C",.5,.98],["D",.92,.5],["E",.08,.9]];
+const WK_E = [[0,1],[0,2],[1,2],[1,3],[2,3],[2,4]].map(([a,b])=>({a,b}));
+const PPL = [["Aoife",.5,.02],["Ben",.98,.4],["Ciara",.8,1],["Dev",.2,1],["Eva",.02,.4]];
+const PPL_L = [[0,1,1],[1,2,1],[2,3,2],[3,4,1],[4,0,-1],[0,2,1],[1,3,0],[0,3,0],[1,4,0],[2,4,0]];
+const FL = [["Dublin",.1,.12],["Cork",.03,.88],["London",.3,.32],["Paris",.6,.92],["Amsterdam",.72,.06],["Madrid",.98,.6]];
+const FL_S = ["DUB","ORK","LON","PAR","AMS","MAD"];
+const FL_E0 = [[0,2],[0,3],[0,4],[1,2],[1,4],[2,3],[3,5],[4,5]];
+const letters = n => "ABCDEFGH".slice(0,n).split("");
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+
+/* ================= MST HELPERS + FIXED NETWORKS ================= */
+const V7 = [["A",0,.5],["B",.28,.05],["C",.28,.95],["D",.55,.5],["E",.8,.08],["F",.8,.92],["G",1,.5]];
+const E7 = [[0,1,7],[0,2,5],[0,3,8],[1,3,6],[2,3,9],[1,4,10],[3,4,4],[3,5,7],[2,5,12],[4,5,11],[4,6,6],[5,6,5]].map(([a,b,w])=>({a,b,w}));
+const L7 = letters(7);
+const V6P = [[.05,.15],[.5,.02],[.95,.15],[.05,.85],[.5,.98],[.95,.85]];
+const V6C = [[0,1],[1,2],[0,3],[2,5],[3,4],[4,5],[1,4],[0,4],[2,4]];
+const TN_V = "PQRSTU".split("").map((l,i)=>[l,...V6P[i]]);
+const TN_T0 = [0,1,6,4,5];
+const ename = (e,L) => L[Math.min(e.a,e.b)]+L[Math.max(e.a,e.b)];
+const ew = (e,L) => `${ename(e,L)} (${e.w})`;
+function sortedIdx(E,L){ return E.map((e,i)=>i).filter(i=>!E[i].off).sort((i,j)=>(E[i].w||0)-(E[j].w||0) || ename(E[i],L).localeCompare(ename(E[j],L))); }
+function kruskal(n,E,L,forced=[]){ const p=[...Array(n).keys()], f=x=>p[x]===x?x:(p[x]=f(p[x])), steps=[], tree=[];
+  const tryE=(i,force)=>{ const e=E[i], ra=f(e.a), rb=f(e.b); if(ra===rb){ steps.push({i,ok:false,force}); return; } p[ra]=rb; tree.push(i); steps.push({i,ok:true,force}); };
+  forced.forEach(i=>{ if(i>=0&&E[i]&&!E[i].off) tryE(i,true); });
+  for(const i of sortedIdx(E,L)){ if(tree.length>=n-1) break; if(forced.includes(i)) continue; tryE(i,false); }
+  return {steps, tree, total:tree.reduce((s,i)=>s+(E[i].w||0),0), spans:tree.length===n-1}; }
+function primCand(E,L,inT){ const S=new Set(inT); return E.map((e,i)=>i).filter(i=>!E[i].off&&(S.has(E[i].a)!==S.has(E[i].b))).sort((i,j)=>E[i].w-E[j].w||ename(E[i],L).localeCompare(ename(E[j],L))); }
+function primRun(n,E,L,s){ const inT=[s], order=[];
+  while(inT.length<n){ const c=primCand(E,L,inT); if(!c.length) break; const i=c[0], v=inT.includes(E[i].a)?E[i].b:E[i].a; inT.push(v); order.push(i); }
+  return {order, verts:inT, total:order.reduce((a,i)=>a+E[i].w,0), spans:inT.length===n}; }
+const wMat = (n,E) => { const W=zeros(n); E.forEach(e=>{ if(!e.off){ W[e.a][e.b]=e.w; W[e.b][e.a]=e.w; } }); return W; };
+function treePath(n,E,ids,a,b){ const prev=Array(n).fill(-1), seen=new Set([a]), q=[a]; while(q.length){ const u=q.shift(); ids.forEach(i=>{ const e=E[i], v=e.a===u?e.b:e.b===u?e.a:-1; if(v>=0&&!seen.has(v)){ seen.add(v); prev[v]=u; q.push(v); } }); }
+  if(!seen.has(b)) return null; const p=[b]; while(p[0]!==a) p.unshift(prev[p[0]]); return p; }
+function wtHTML(W,L,o={}){ const del=new Set(o.del||[]), num=o.num||{}, circ=o.circ||new Set();
+  let h=`<table class="adj wt"><tr><th></th>${L.map((l,j)=>`<th>${num[j]!=null?`<span class="cnum">${num[j]}</span>`:""}${l}</th>`).join("")}</tr>`;
+  h+=W.map((r,i)=>`<tr class="${del.has(i)?"del":""}"><th>${L[i]}</th>${r.map((x,j)=>{ const c=[]; if(num[j]!=null) c.push("ncol"); if(circ.has(i+","+j)) c.push("circ"); if(o.oops&&o.oops[0]===i&&o.oops[1]===j) c.push("oops"); if(o.click&&x) c.push("tap");
+    return `<td class="${c.join(" ")}"${o.click&&x?` data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="row ${L[i]}, column ${L[j]}: ${x}"`:""}><span>${x||"–"}</span></td>`; }).join("")}</tr>`).join("");
+  return h+"</table>"; }
+// Random connected weighted graph on fixed positions Vp with candidate edges; distinct weights
+function randWG(Vp,cands,L,drop){ let E; do{ E=shuffle(cands.map((_,i)=>i)).slice(drop).map(i=>({a:cands[i][0],b:cands[i][1]})); }while(ncomp(Vp.length,E)>1);
+  const ws=shuffle([...Array(19)].map((_,i)=>i+2)); E.forEach((e,i)=>e.w=ws[i]); return {V:L.map((l,i)=>[l,...Vp[i]]), E}; }
+function randTable(n=5){ const pairs=[]; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) pairs.push([i,j]); let E; do{ E=pairs.filter(()=>Math.random()<0.7).map(([a,b])=>({a,b})); }while(E.length<6||ncomp(n,E)>1);
+  const ws=shuffle([...Array(19)].map((_,i)=>i+2)); E.forEach((e,i)=>e.w=ws[i]); return E; }
+const V7P = V7.map(v=>[v[1],v[2]]), E7C = E7.map(e=>[e.a,e.b]);
+const MST7 = kruskal(7,E7,L7);
+const SPAN43 = [0,2,6,7,11,8];
+
+
+
+/* ================= SHORTEST-PATH MODELS + FIXED NETWORKS ================= */
+// Delivery van: a stage network S → T (times in minutes). lt = where the weight label sits along the arc.
+const SV = [["S",0,.5],["A",.25,.05],["B",.25,.5],["C",.25,.95],["D",.5,.05],["E",.5,.5],["F",.5,.95],["G",.75,.25],["H",.75,.75],["T",1,.5]];
+const SST = [0,1,1,1,2,2,2,3,3,4];
+const SL = SV.map(v=>v[0]);
+const SE = [[0,1,5],[0,2,3],[0,3,6],[1,4,4],[1,5,5,.3],[2,4,8,.3],[2,5,7],[2,6,9,.3],[3,5,3,.3],[3,6,4],[4,7,3],[4,8,6,.3],[5,7,5,.3],[5,8,3],[6,7,4,.3],[6,8,4],[7,9,6],[8,9,4]].map(([a,b,w,lt])=>({a,b,w,dir:1,lt}));
+const aname = (e,L) => L[e.a]+"→"+L[e.b];
+const aw = (e,L) => `${aname(e,L)} ${e.w}`;
+// Bellman backwards on a stage network: f(x) = min over arcs x→y of { w + f(y) }
+function bellman(n,E,st,t){ const f=Array(n).fill(Infinity), best=Array(n).fill(-1), opts=[...Array(n)].map(()=>[]); f[t]=0;
+  const order=[...Array(n).keys()].filter(i=>i!==t).sort((i,j)=>st[j]-st[i]||i-j);
+  order.forEach(x=>{ E.forEach((e,i)=>{ if(e.a!==x||f[e.b]===Infinity) return; const s=e.w+f[e.b]; opts[x].push({i,w:e.w,fy:f[e.b],s}); if(s<f[x]){ f[x]=s; best[x]=i; } }); });
+  return {f,best,opts}; }
+function routeFrom(E,best,s,t){ const r=[]; let x=s, g=0; while(x!==t&&best[x]>=0&&g++<50){ r.push(best[x]); x=E[best[x]].b; } return r; }
+function greedyRoute(E,s,t){ const r=[]; let x=s, g=0; while(x!==t&&g++<50){ let b=-1; E.forEach((e,i)=>{ if(e.a===x&&(b<0||e.w<E[b].w)) b=i; }); if(b<0) break; r.push(b); x=E[b].b; } return r; }
+const rsum = (E,r) => r.reduce((a,i)=>a+E[i].w,0);
+const rtext = (E,r,L) => r.length? [L[E[r[0]].a], ...r.map(i=>L[E[i].b])].join("→") : "";
+function countRoutes(n,E,st,t){ const c=Array(n).fill(0); c[t]=1; [...Array(n).keys()].filter(i=>i!==t).sort((i,j)=>st[j]-st[i]).forEach(x=>{ E.forEach(e=>{ if(e.a===x) c[x]+=c[e.b]; }); }); return c; }
+const VAN = bellman(10,SE,SST,9), VAN_R = routeFrom(SE,VAN.best,0,9), VAN_G = greedyRoute(SE,0,9);
+const randVan = () => SE.map(e=>({...e,w:randInt(1,9)}));
+// Dijkstra with a step limit. dir = true: arcs a→b only. Ties: lowest letter first.
+function arcsW(E,dir){ const A=[]; E.forEach((e,i)=>{ if(e.off) return; A.push([e.a,e.b,e.w,i]); if(!dir) A.push([e.b,e.a,e.w,i]); }); return A; }
+function dijk(n,E,s,dir,lim=99){ const d=Array(n).fill(Infinity), perm=Array(n).fill(0), hist=[...Array(n)].map(()=>[]), prev=Array(n).fill(-1), A=arcsW(E,dir); d[s]=0; hist[s].push(0); let last=null;
+  for(let k=1;k<=Math.min(n,lim);k++){ let u=-1; for(let i=0;i<n;i++) if(!perm[i]&&d[i]<Infinity&&(u<0||d[i]<d[u])) u=i; if(u<0) break; perm[u]=k; const upd=[];
+    A.forEach(([a,b,w,ei])=>{ if(a!==u||perm[b]) return; const nv=d[u]+w; if(nv<d[b]){ upd.push({v:b,old:d[b],nv,ei,better:true}); d[b]=nv; hist[b].push(nv); prev[b]=ei; } else upd.push({v:b,old:d[b],nv,ei,better:false}); });
+    last={u,k,upd}; }
+  return {d,perm,hist,prev,last,done:perm.filter(Boolean).length}; }
+const D7 = [[0,1,7],[0,2,5],[3,0,8],[1,3,6],[2,3,9],[1,4,10],[4,3,4],[5,3,7],[2,5,12],[4,5,11],[4,6,6],[5,6,5]].map(([a,b,w])=>({a,b,w,dir:1}));
+const treeEdges = (r) => r.prev.filter((p,i)=>p>=0&&r.perm[i]);
+function pathBack(E,r,t){ const p=[]; let x=t, g=0; while(r.prev[x]>=0&&g++<20){ const e=E[r.prev[x]]; p.unshift(r.prev[x]); x=e.a===x?e.b:e.a; } return p; }
+// Equipment replacement: buy at the start of year i, sell at the start of year j (year 5 = end of year 4). €000.
+const REP = { r:[0,6,4,3,1], m:[2,4,8,12] };
+const repM = a => REP.m.slice(0,a).reduce((s,x)=>s+x,0);
+const repP = (i,rise) => 12+rise*(i-1);
+const repC = (i,j,rise) => repP(i,rise)-REP.r[j-i]+repM(j-i);
+const RV = [["1",0,1],["2",.146,.293],["3",.5,0],["4",.854,.293],["5",1,1]];
+function repArcs(rise){ const E=[]; for(let i=1;i<5;i++) for(let j=i+1;j<=5;j++) E.push({a:i-1,b:j-1,w:repC(i,j,rise),dir:1}); return E; }
+function repBest(rise){ const f=[0,0,0,0,0], nx=[0,0,0,0,0]; f[4]=0; for(let i=4;i>=1;i--){ f[i-1]=Infinity; for(let j=i+1;j<=5;j++){ const s=repC(i,j,rise)+f[j-1]; if(s<f[i-1]){ f[i-1]=s; nx[i-1]=j; } } } return {f,nx}; }
+const planYears = rep => [1,...[2,3,4].filter(y=>rep.has(y)),5];
+const planCost = (ys,rise) => ys.slice(1).reduce((s,j,k)=>s+repC(ys[k],j,rise),0);
+// Random complete stage network: S, s middle stages of 3, T
+function randLayer(s){ const V=[["S",0,.5]], st=[0]; for(let k=1;k<=s;k++) [.06,.5,.94].forEach((y,j)=>{ V.push(["",k/(s+1),y]); st.push(k); }); V.push(["T",1,.5]); st.push(s+1);
+  const n=V.length, t=n-1, E=[], idx=k=>k===0?[0]:k===s+1?[t]:[1+3*(k-1),2+3*(k-1),3+3*(k-1)];
+  for(let k=0;k<=s;k++) idx(k).forEach(a=>idx(k+1).forEach(b=>E.push({a,b,w:randInt(1,9),dir:1})));
+  return {V,st,E,n,t}; }
+
+/* ================= COMPARING-ALGORITHMS MODELS ================= */
+const L6 = letters(6);
+// Nearest-neighbour route (greedy): go to the nearest unvisited neighbour until t. null if it gets stuck.
+function nearestRoute(n,E,s,t){ const seen=new Set([s]), r=[]; let x=s, g=0;
+  while(x!==t&&g++<n){ let b=-1; E.forEach((e,i)=>{ if(e.off) return; const v=e.a===x?e.b:e.b===x?e.a:-1; if(v<0||seen.has(v)) return; if(b<0||e.w<E[b].w) b=i; }); if(b<0) return null; const e=E[b]; x=e.a===x?e.b:e.a; seen.add(x); r.push(b); }
+  return x===t? r : null; }
+const NN7 = nearestRoute(7,E7,0,6), DJ7 = dijk(7,E7,0,false), DJ7P = pathBack(E7,DJ7,6), PR7 = primRun(7,E7,L7,0);
+// Coins: greedy (largest coin that fits) and dynamic programming (fewest coins for every amount up to A)
+const COINS = [[1,2,5,10,20,50],[1,3,4],[1,5,6,9],[1,10,25]];
+const COIN_NAMES = ["euro cent coins (1, 2, 5, 10, 20, 50)","coins 1, 3, 4","coins 1, 5, 6, 9","coins 1, 10, 25"];
+function greedyCoins(cs,a){ const out=[]; cs.slice().sort((x,y)=>y-x).forEach(c=>{ while(a>=c){ out.push(c); a-=c; } }); return out; }
+function dpCoins(cs,A){ const m=[0], last=[0]; for(let a=1;a<=A;a++){ m[a]=Infinity; last[a]=0; cs.forEach(c=>{ if(c<=a&&m[a-c]+1<m[a]){ m[a]=m[a-c]+1; last[a]=c; } }); }
+  const use=[]; let a=A; while(a>0&&last[a]){ use.push(last[a]); a-=last[a]; } return {m,last,use:use.sort((x,y)=>y-x)}; }
+function firstFail(cs,max=99){ const D=dpCoins(cs,max); for(let a=1;a<=max;a++) if(greedyCoins(cs,a).length>D.m[a]) return a; return 0; }
+// Allocation of resources: 4 staff, 3 shops. Extra weekly sales (€000) for 0..4 staff.
+const SHOPS = ["A","B","C"];
+const ALLOC = [ {A:[0,5,8,9,10],B:[0,2,10,13,15],C:[0,4,6,7,7]}, {A:[0,5,8,9,10],B:[0,6,9,11,12],C:[0,4,6,7,7]} ];
+const allocVal = (T,x) => x.reduce((s,n,k)=>s+T[SHOPS[k]][n],0);
+function allocGreedy(T,U=4){ const x=[0,0,0], steps=[]; for(let u=0;u<U;u++){ const gains=[0,1,2].map(k=>T[SHOPS[k]][x[k]+1]-T[SHOPS[k]][x[k]]); let b=0; gains.forEach((g,k)=>{ if(g>gains[b]) b=k; }); steps.push({k:b,gains}); x[b]++; } return {x,steps,total:allocVal(T,x)}; }
+function allocDP(T,U=4){ const fC=T.C.slice(0,U+1), fBC=[], bB=[], optsBC=[];
+  for(let s=0;s<=U;s++){ fBC[s]=-1; optsBC[s]=[]; for(let b=0;b<=s;b++){ const v=T.B[b]+fC[s-b]; optsBC[s].push(v); if(v>fBC[s]){ fBC[s]=v; bB[s]=b; } } }
+  let best=-1, bA=0; const optsA=[]; for(let a=0;a<=U;a++){ const v=T.A[a]+fBC[U-a]; optsA.push(v); if(v>best){ best=v; bA=a; } }
+  const b=bB[U-bA]; return {fC,fBC,bB,optsBC,optsA,best,x:[bA,b,U-bA-b]}; }
+// A one-way network where a negative arc B→A fools Dijkstra
+const NV = [["S",0,.5],["A",.5,.04],["B",.5,.96],["T",1,.5]];
+const negE = x => [[0,1,4],[0,2,6],[2,1,x],[1,3,3],[2,3,7]].map(([a,b,w])=>({a,b,w,dir:1}));
+function negTrue(x){ const routes=[["S→A→T",[0,3],7],["S→B→T",[1,4],13],["S→B→A→T",[1,2,3],9+x]]; const best=routes.reduce((p,r)=>r[2]<p[2]?r:p,routes[0]); return {routes,best}; }
+// Best spanning tree by checking every set of n − 1 edges
+function bestTreeAll(n,E){ const m=E.length, pick=[]; let best=Infinity, tree=null, count=0;
+  (function go(i){ if(pick.length===n-1){ if(ncomp(n,pick.map(j=>E[j]))===1){ count++; const s=pick.reduce((a,j)=>a+E[j].w,0); if(s<best){ best=s; tree=pick.slice(); } } return; }
+    if(m-i<n-1-pick.length) return; pick.push(i); go(i+1); pick.pop(); go(i+1); })(0);
+  return {best,tree,count}; }
+// One greedy-v-best test. mode r: stage route, quickest road first v Bellman. mode t: Kruskal v every spanning tree.
+function trialOne(mode){
+  if(mode==="r"){ const g=randLayer(3), B=bellman(g.n,g.E,g.st,g.t), gr=greedyRoute(g.E,0,g.t); return {mode, g, best:B.f[0], greedy:rsum(g.E,gr), bestE:routeFrom(g.E,B.best,0,g.t), grE:gr}; }
+  const G=randWG(V6P,V6C,L6,rnd(0,2)), K=kruskal(6,G.E,L6), A=bestTreeAll(6,G.E); return {mode, G, best:A.best, greedy:K.total, bestE:A.tree, grE:K.tree, count:A.count}; }
+// Work: check every option v an algorithm
+const fact = n => { let p=1; for(let k=2;k<=n;k++) p*=k; return p; };
+const WORK = {
+  s:{name:"Stage routes", size:"middle stages s (3 towns each, all joined)", sym:"s", all:s=>3**s, allName:"routes to check, 3ˢ", alg:s=>9*s-3, algName:"Bellman: additions, 9s − 3", note:"Bellman's method always gives the best route."},
+  m:{name:"Spanning trees", size:"towns n (every pair joined)", sym:"n", all:n=>n**(n-2), allName:"spanning trees to check, nⁿ⁻²", alg:n=>n*(n-1)/2, algName:"Kruskal: edges looked at, at most n(n − 1)/2", note:"Kruskal's algorithm always gives a minimum spanning tree (plus a sort of the edges first)."},
+  t:{name:"Visit every town", size:"towns n (every pair joined)", sym:"n", all:n=>fact(n-1)/2, allName:"round trips to check, (n − 1)!/2", alg:n=>n*(n-1)/2, algName:"nearest neighbour: about n(n − 1)/2 comparisons", note:"Nearest neighbour is quick but NOT always the shortest. No quick exact method is known (not on the course)."},
+};
+const sup = s => String(s).split("").map(c=>c==="-"?"⁻":"⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join("");
+const big = x => { if(x<1e7) return nf(x); const e=Math.floor(Math.log10(x)), m=x/10**e; return `${m.toFixed(1)} × 10${sup(e)}`; };
+const howLong = s => { if(s<1e-3) return "under a millisecond"; if(s<1) return `${Math.round(s*1000)} ms`; if(s<120) return `${Math.round(s)} s`; if(s<7200) return `${Math.round(s/60)} min`; if(s<86400*3) return `${(s/3600).toFixed(1)} hours`; if(s<86400*365*2) return `${Math.round(s/86400)} days`; return `${big(s/86400/365)} years`; };
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "greedy", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${LO_HEAD[i]}</small></span></label></li>`).join("");
+const loState=store.get("am25-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("am25-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("am25-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+const LEARN = {
+  greedy:{ vis:[["gr",{alg:"k",k:99}],["gr",{alg:"d",k:99}]], cap:"Kruskal's minimum spanning tree (top, 33 km) and Dijkstra's shortest-path tree from A (bottom). Both are built from greedy choices that are never undone.",
+    keys:[["→","A greedy algorithm makes the choice that looks best right now, then moves on. It never goes back to change a choice."],["4","Kruskal: cheapest edge anywhere that makes no cycle. Prim: cheapest edge leaving the tree. Dijkstra: the smallest working value becomes permanent."],["⚡","Greedy algorithms are simple and quick: one pass, little work. The question is always whether the result is the best."]],
+    f:"greedy = best choice now · never undone", mistake:"Thinking 'greedy' means 'wrong'. Kruskal, Prim and Dijkstra are greedy and are proven to give optimal answers. Greedy describes how the choices are made, not whether the answer is right." },
+  fail:{ vis:[["gr",{alg:"n",k:99,best:true}],["co",{s:1,a:6}]], cap:"Nearest neighbour from A (dashed) takes 24 km to reach G; the shortest route (red) is 18 km. With coins 1, 3, 4, greedy pays 6 c with three coins, but two are enough.",
+    keys:[["⚠","A choice that is best now can force worse choices later. The short first road A–C leads to long roads after it."],["1","To show a method is not always optimal, one counterexample is enough. Give the numbers and compare the totals."],["€","Greedy change works for euro coins, but not for every coin system. Whether greedy works depends on the problem."]],
+    f:"not always optimal ⇐ one counterexample", mistake:"Trying a few cases, finding greedy works, and saying it always works. Passing tests is not a proof, but one failure is a disproof." },
+  dp:{ vis:[["co",{s:1,a:6,table:true}],["al",{t:0,x:[1,2,1]}]], cap:"Top: the fewest coins for every amount up to 6 c, each found from smaller amounts. Bottom: dynamic programming shares 4 staff as A 1, B 2, C 1, worth €19 000 a week.",
+    keys:[["▦","Split the problem into smaller sub-problems: smaller amounts, fewer shops, or towns nearer the end."],["♻","Solve each sub-problem once and store the answer in a table. Build bigger answers from stored ones, e.g. m(a) = 1 + min { m(a − c) }."],["✓","Every option is compared at every stage, so dynamic programming gives the optimal answer, without checking every whole plan."]],
+    f:"m(a) = 1 + min { m(a − c) },   m(0) = 0", mistake:"Calling Dijkstra's algorithm dynamic programming because it uses labels. On this course Dijkstra is greedy; Bellman's method is the dynamic programming one." },
+  correct:{ vis:[["ng",{x:-3}]], cap:"B→A = −3. Dijkstra makes A permanent at 4 before it reaches B, so it says S to T is 7. The true shortest, S→B→A→T, is 6 + (−3) + 3 = 6 (dashed green).",
+    keys:[["✔","Correct: for every allowed input the algorithm finishes and gives a right answer. Optimal: that answer is the best possible."],["≥0","Dijkstra is proven optimal when every weight is 0 or more: a route can never get shorter by going further. One negative arc can break it."],["∑","Kruskal and Prim are proven to give a minimum spanning tree. Bellman's method is proven on networks with no cycles (stage networks)."]],
+    f:"justify = finishes · correct · optimal · conditions", mistake:"Saying an algorithm is optimal without saying when. State the conditions: Dijkstra needs no negative weights; Bellman needs stages (no cycles)." },
+  test:{ vis:[["te",{}]], cap:"Random networks tested on this device: each point is (best answer, greedy answer). Kruskal's points (green) all sit on y = x. Quickest-road-first route points (terracotta) are often above it.",
+    keys:[["🧪","Run the method on many random problems. Record the best answer (by checking every option, or by Bellman) and the greedy answer."],["📈","Plot greedy against best and fit y = mx through the origin. m = 1 means greedy was optimal every time; m = 1.1 means about 10% worse on average."],["🔍","Tests can find a counterexample. They cannot prove that a method always works: that needs a proof."]],
+    f:"m = Σxy ÷ Σx²", mistake:"Using m = 1 on a set of tests to claim greedy is always optimal. Tests are evidence only. Kruskal is always optimal because it has been proven." },
+  choose:{ vis:[["wk",{p:"m",n:10}]], cap:"Spanning trees of 10 towns with every pair joined: 10⁸ trees to check, but Kruskal looks at no more than 45 edges.",
+    keys:[["∑","Check every option: always optimal and easy to explain, but the number of options explodes: 3ˢ routes, nⁿ⁻² trees, (n − 1)!/2 round trips."],["⚡","Greedy: quick. Use it when it is proven optimal (Kruskal, Prim, Dijkstra with weights ≥ 0), or as a quick estimate when nothing better is known."],["DP","Dynamic programming: optimal on stage problems and far less work than checking every option, but it needs a stored answer for every state."]],
+    f:"evaluate = correct? · optimal? · how much work?", mistake:"Choosing a method only because it is quick. In an evaluation, first ask whether it gives the best answer for this kind of problem, then compare the work." },
+};
+
+/* infographics */
+const CASES = [
+  ["coin","Giving change","var(--blush)",[["Problem","fewest coins for an amount"],["Method","greedy: biggest coin first"],["Works for","euro coins, not every coin system"]]],
+  ["nav","Sat-navs and maps","var(--apricot)",[["Problem","quickest route"],["Method","Dijkstra-style search (greedy)"],["Needs","no negative times"]]],
+  ["zip","File compression","var(--sage)",[["Problem","shortest code for a file"],["Method","Huffman coding (greedy)"],["Used in","ZIP, JPEG and MP3 files"]]],
+  ["dna","DNA and autocorrect","var(--cream)",[["Problem","how alike are two strings of letters?"],["Method","dynamic programming (edit distance)"],["Used in","genetics, spell-checkers"]]],
+  ["cal","Sharing a budget","var(--blush)",[["Problem","share staff, money or time"],["Method","dynamic programming (allocation)"],["Greedy?","only safe with diminishing returns"]]],
+];
+const AROUND = [
+  ["book","Bellman, 1950s","Richard Bellman developed dynamic programming at the RAND Corporation. 'Programming' meant planning, as in a programme of decisions, not computer code.",[["DP","real"],["History","neutral"]],"var(--apricot)"],
+  ["zip","Huffman, 1952","David Huffman, a student at MIT, found a greedy way to build the shortest code for a file. It is still used inside ZIP, JPEG and MP3 files.",[["Greedy","real"],["Technology","neutral"]],"var(--blush)"],
+  ["cup","Dijkstra, 1956–59","Edsger Dijkstra designed his shortest-path algorithm in 1956 and published it in 1959. It is proven correct when no weight is negative.",[["Greedy","real"],["Proof","neutral"]],"var(--sage)"],
+  ["trophy","An open problem","Nobody knows a quick method that always finds the shortest round trip through every town. It is linked to the P versus NP question, one of the Millennium Prize Problems ($1 million). Not on the course.",[["Extension","neutral"]],"var(--cream)"],
+];
+const MM = [
+  {id:"greedy",label:"Greedy",col:"var(--blush)",leaves:[["Best now","The choice that looks best at this step."],["Never undone","No going back."],["Kruskal, Prim","Greedy and optimal for MSTs."],["Dijkstra","Greedy; optimal if weights ≥ 0."]]},
+  {id:"fail",label:"Greedy fails",col:"var(--apricot)",leaves:[["Nearest neighbour","24 km v 18 km to G."],["Coins 1, 3, 4","6 c: 3 coins v 2."],["Counterexample","One is enough."]]},
+  {id:"dp",label:"Dynamic prog.",col:"var(--sage)",leaves:[["Sub-problems","Smaller versions."],["Store & reuse","Each solved once."],["Bellman","Work back from the end."],["Allocation","Share it out (max)."]]},
+  {id:"correct",label:"Correct",col:"var(--cream)",leaves:[["Finishes","Always terminates."],["Right answer","Every allowed input."],["Optimal","Proven best."],["Conditions","Weights ≥ 0, no cycles."]]},
+  {id:"test",label:"Test it",col:"var(--blush)",leaves:[["Random cases","Many networks."],["Plot","Greedy v best."],["y = mx","m = 1: always best."],["Not a proof","Evidence only."]]},
+  {id:"choose",label:"Choose",col:"var(--sage)",leaves:[["Check all","Optimal, slow."],["Greedy","Quick, check it's proven."],["DP","Optimal on stages."],["Evaluate","Correct, optimal, work."]]},
+];
+
+
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Comparing</text><text x="${cx}" y="${cy+22}" text-anchor="middle">algorithms</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+const CARDS = [
+  ["greedy","What is a greedy algorithm?","An algorithm that makes the choice that looks best at each step and never changes a choice once made."],
+  ["greedy","Name three greedy algorithms on the course.","Kruskal's algorithm, Prim's algorithm and Dijkstra's algorithm."],
+  ["greedy","What is Kruskal's greedy rule?","Add the cheapest edge anywhere in the network that does not make a cycle."],
+  ["greedy","What is Prim's greedy rule?","Add the cheapest edge that joins a vertex in the tree to a vertex not yet in it."],
+  ["greedy","What is Dijkstra's greedy step?","Make the smallest working value permanent. A permanent label is never changed."],
+  ["greedy","What is the nearest-neighbour method?","From where you are, go to the nearest vertex you have not visited yet."],
+  ["greedy","Why are greedy algorithms popular?","They are simple and quick: one pass with little work, even on big problems."],
+  ["fail","How do you show a method is not always optimal?","Give one counterexample: a case where it gives a worse answer than the best, with both totals."],
+  ["fail","Coins 1, 3, 4: how does greedy pay 6 c, and what is best?","Greedy: 4 + 1 + 1 (3 coins). Best: 3 + 3 (2 coins)."],
+  ["fail","Does greedy give the fewest coins with euro coins?","Yes, for euro coins greedy always gives the fewest coins. It fails for some other coin systems."],
+  ["fail","Nearest neighbour from A to G in the seven villages: route and length?","A→C→D→E→G = 5 + 9 + 4 + 6 = 24 km, while the shortest route A→D→E→G is 18 km."],
+  ["fail","Why can a greedy choice lead to a worse total?","It only looks one step ahead. A choice that is cheap now can force expensive choices later."],
+  ["dp","What is dynamic programming?","A method that splits a problem into smaller sub-problems, solves each one once, stores the answers and builds the best overall answer from them."],
+  ["dp","Which algorithm on the course uses dynamic programming?","Bellman's method (working backwards with f(x) = min { c(x, y) + f(y) })."],
+  ["dp","Fewest coins recurrence?","m(0) = 0 and m(a) = 1 + min { m(a − c) } over the coins c ≤ a."],
+  ["dp","Coins 1, 3, 4: find m(6) from the table m(2) = 2, m(3) = 1, m(5) = 2.","m(6) = 1 + min{m(5), m(3), m(2)} = 1 + min{2, 1, 2} = 2."],
+  ["dp","In an allocation problem, what are the stages and the state?","Stages: the shops (or projects) one at a time. State: how many units are still to share out."],
+  ["dp","Why is dynamic programming less work than checking every plan?","Each sub-problem is solved once and its answer reused, instead of being worked out again inside every plan."],
+  ["correct","What does it mean for an algorithm to be correct?","For every allowed input it finishes and gives a right answer."],
+  ["correct","What must you say to justify using an algorithm?","That it always finishes, gives a correct answer and is proven to give the optimal one, and under what conditions."],
+  ["correct","When can Dijkstra's algorithm give a wrong answer?","When the network has a negative weight: a permanent label could later be beaten, but Dijkstra never changes it."],
+  ["correct","What does Bellman's method need?","A directed network with no cycles, so it can be split into stages and worked backwards."],
+  ["correct","Are Kruskal's and Prim's algorithms always optimal?","Yes. Both are proven to give a minimum spanning tree of any connected weighted network."],
+  ["test","How can you test a greedy method with data?","Run it on many random problems, record the best answer and the greedy answer, and plot greedy against best."],
+  ["test","Points of (best, greedy) fit y = 1.12x. What does it mean?","On average greedy was about 12% worse than the best answer."],
+  ["test","Can tests prove an algorithm always works?","No. Tests can find a counterexample; only a proof covers every case."],
+  ["choose","What is exhaustive search?","Checking every possible option and keeping the best. Always optimal, but the work explodes as the problem grows."],
+  ["choose","How many spanning trees has a network where every pair of 10 towns is joined?","10⁸ = 100 000 000 (Cayley: nⁿ⁻²; not on the course). Kruskal looks at no more than 45 edges."],
+  ["choose","When is a greedy method a good choice?","When it is proven optimal for that kind of problem, or when a quick, good-enough answer is all you need and nothing better is known."],
+  ["choose","What three questions help you evaluate a method?","Is it correct? Does it give the optimal answer? How much work does it need as the problem grows?"],
+];
+
+
+let fcKnown = store.get("am25-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("am25-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("am25-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("am25-fc",fcKnown); fcBuild(); });
+fcBuild();
+const QUIZ = [
+  ["greedy","A greedy algorithm:",["checks every possible answer","makes the best-looking choice at each step and never changes it","works backwards from the end","always gives a wrong answer"],1,"Greedy = best choice now, never undone. It may or may not give the best total."],
+  ["greedy","Which of these is NOT a greedy algorithm?",["Kruskal's algorithm","Prim's algorithm","Dijkstra's algorithm","Bellman's method"],3,"Bellman's method uses dynamic programming. The other three are greedy."],
+  ["greedy","Kruskal's greedy rule is:",["add the cheapest edge leaving the tree","add the cheapest edge anywhere that makes no cycle","add the longest edge first","make the smallest label permanent"],1,"Prim adds the cheapest edge leaving the tree; Kruskal looks at the whole network."],
+  ["greedy","Prim's and Kruskal's algorithms on the same network give trees with:",["the same total weight","different total weights","different numbers of edges","no edges in common"],0,"Both always find a minimum spanning tree, so the totals are equal (the trees can differ if weights tie)."],
+  ["fail","With coins 1, 3, 4, greedy pays 6 c with:",["2 coins","3 coins","4 coins","6 coins"],1,"4 + 1 + 1 = 3 coins. The best is 3 + 3, 2 coins."],
+  ["fail","To show that a greedy method is not always optimal, you need:",["a proof for every case","one counterexample","tests on 100 cases","a graph of the results"],1,"One case where greedy loses is enough to show it is not always optimal."],
+  ["fail","Nearest neighbour from A to G (seven villages) gives 24 km. Dijkstra gives 18 km. So nearest neighbour is:",["optimal here","6 km too long here","shorter than Dijkstra","the same as Kruskal"],1,"24 − 18 = 6 km longer: a counterexample."],
+  ["fail","Coins 1, 5, 6, 9: greedy for 11 c gives 9 + 1 + 1. The fewest coins is:",["3","2 (5 + 6)","1","4"],1,"5 + 6 = 11 with two coins."],
+  ["dp","Dynamic programming:",["takes the best step now and never looks back","solves each smaller problem once, stores it, and builds the best answer","checks every complete plan","only works on trees"],1,"Stored sub-problem answers are reused, so every option is compared without checking every whole plan."],
+  ["dp","Coins 1, 3, 4. m(1) = 1, m(2) = 2, m(3) = 1, m(4) = 1. Find m(5).",["1","2","3","4"],1,"m(5) = 1 + min{m(4), m(2), m(1)} = 1 + min{1, 2, 1} = 2."],
+  ["dp","In the staff problem (4 staff, 3 shops), the state at each stage is:",["the shop's sales","the number of staff still to share out","the number of shops","the total sales so far"],1,"The decision (staff for this shop) changes how many are left for the rest."],
+  ["dp","Extra sales: shop B gains 2, then 8 more with a second person. Greedy compares one person at a time, so it:",["sees the 8 straight away","may never give B a second person","always staffs B first","gives B all the staff"],1,"With one person B only gains 2, which loses to the other shops' first gains."],
+  ["correct","Dijkstra's algorithm is proven to give shortest routes when:",["the network is a tree","every weight is 0 or more","the network has negative weights","the network is directed"],1,"A negative arc can make a permanent label wrong."],
+  ["correct","Bellman's method needs the network to be:",["undirected","without cycles (in stages)","a tree","complete"],1,"It works backwards stage by stage, which needs a directed network with no cycles."],
+  ["correct","To justify using an algorithm you should say:",["it is quick","it finishes, gives a correct answer and is proven optimal (with its conditions)","it was invented a long time ago","it uses a table"],1,"Correctness and optimality, with the conditions, are what 'justify' asks for."],
+  ["test","Greedy and best answers for 20 random networks fit y = 1.08x through the origin. This means:",["greedy is always optimal","on average greedy was about 8% worse","greedy was 8 units worse every time","the best answer was 8% worse"],1,"The gradient is greedy ÷ best on average: 1.08 means 8% worse."],
+  ["test","Kruskal matched the best tree in all 50 random tests. This:",["proves Kruskal is always optimal","is evidence, but only a proof shows it always works","shows Kruskal is greedy","shows exhaustive search is wrong"],1,"Tests support a claim; a proof covers every case. Kruskal has been proven."],
+  ["choose","Checking every route in a stage network with 20 stages of 3 towns means about:",["60 routes","3.5 × 10⁹ routes","400 routes","20 routes"],1,"3²⁰ ≈ 3.5 billion. Bellman needs 9 × 20 − 3 = 177 additions."],
+  ["choose","Why do sat-navs not check every route?",["It might give a wrong answer","The number of routes is far too large to check in time","Roads have no lengths","It only works for trees"],1,"Exhaustive search is always correct, but far too slow for big networks."],
+  ["choose","For a quick, good round trip through 50 towns, a company uses nearest neighbour. Best evaluation:",["It always finds the shortest trip","It is quick, but the trip may not be the shortest; checking every trip is impossible","It is dynamic programming","It is the same as Kruskal"],1,"A heuristic: quick, usually good, not guaranteed optimal."],
+];
+QUIZ.forEach((q,k)=>{ const r=(k*3+2)%q[2].length, o=q[2], ans=o[q[3]]; q[2]=o.map((_,i)=>o[(i+r)%o.length]); q[3]=q[2].indexOf(ans); });
+
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("am25-best",null); if(best==null||pct>best) store.set("am25-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[A-Za-z]/.test(g.t[0]) ? g.t[0].toUpperCase() : "#";
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Use","Carry out a method correctly, showing the steps.","Use Kruskal's algorithm to find a minimum spanning tree."],
+  ["Distinguish","Say clearly what makes two things different.","Distinguish between a greedy algorithm and dynamic programming."],
+  ["Justify","Support a choice or claim with evidence or reasons.","Justify the use of Dijkstra's algorithm for this network."],
+  ["Evaluate","Weigh up strengths and weaknesses, then judge.","Evaluate the nearest-neighbour method for finding a route from A to G."],
+  ["Show that","Give working that leads to the stated result.","Show that greedy does not give the fewest coins for 8 c."],
+  ["Explain","Give reasons for how or why.","Explain why Dijkstra's algorithm fails on this network."],
+  ["State","Give a short answer, no working needed.","State whether Prim's algorithm is greedy."],
+  ["Compare","Say what is the same and what is different.","Compare the work needed by Bellman's method and by checking every route."],
+  ["Find","Work out an answer, showing the method.","Find the fewest coins needed to pay 13 c."],
+  ["Interpret","Explain what a result means in context.","Interpret a gradient of 1.12 for the line through the origin."],
+];
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+
+// Calculation trainer
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const L5T = letters(5);
+const tableQ = E => `<span style="display:inline-block;margin:6px 0;max-width:100%;overflow-x:auto">${wtHTML(wMat(5,E),L5T)}</span>`;
+const vroute = (E,p,s,L) => { let x=s; const out=[L[s]]; p.forEach(i=>{ const e=E[i]; x=e.a===x?e.b:e.a; out.push(L[x]); }); return out.join("→"); };
+const coinSys = () => pick([[1,3,4],[1,4,5],[1,5,6,9],[1,6,10],[1,7,10]]);
+const cList = cs => cs.join(", ");
+const cSum = arr => arr.length? arr.join(" + ") : "0";
+function dpLines(cs,a){ const D=dpCoins(cs,a), out=[`m(0) = 0`];
+  for(let k=1;k<=a;k++){ const op=cs.filter(c=>c<=k); out.push(`m(${k}) = 1 + min{${op.map(c=>`m(${k-c})`).join(", ")}} = 1 + min{${op.map(c=>D.m[k-c]).join(", ")}} = ${D.m[k]}`); }
+  return {D, out:a>8? [out.slice(0,a-3).map(s=>s.split(" = ").pop()).join(", ").replace(/^/,"m(0) to m("+(a-4)+"): "), ...out.slice(a-3)] : out}; }
+function randAlloc(){ const mk=()=>{ const g=[rnd(2,7),rnd(1,6),rnd(0,4)]; return [0,g[0],g[0]+g[1],g[0]+g[1]+g[2]]; }; return {A:mk(),B:mk(),C:mk()}; }
+function alloc3DP(T){ const fC=T.C, fBC=[0,1,2,3].map(s=>Math.max(...[...Array(s+1).keys()].map(b=>T.B[b]+fC[s-b])));
+  const opts=[0,1,2,3].map(a=>T.A[a]+fBC[3-a]); return {fC,fBC,opts,best:Math.max(...opts)}; }
+const allocTxt = T => `Extra sales (€000 per week) for 0, 1, 2, 3 staff: shop A ${T.A.join(", ")}; shop B ${T.B.join(", ")}; shop C ${T.C.join(", ")}.`;
+function negData(){ const a=rnd(3,6), b=a+rnd(1,3), at=rnd(2,5), bt=a+at-b+rnd(2,5), x=(a-b)-rnd(1,3); return {a,b,at,bt,x,dj:a+at,tr:Math.min(a+at,b+bt,b+x+at)}; }
+const PTYPES = {
+  gcoin:{ name:"Greedy coins", gen(){ const cs=pick([[1,2,5,10,20,50],[1,3,4],[1,5,6,9],[1,10,25]]), a=rnd(6,40), g=greedyCoins(cs,a);
+      return { q:`The coins are ${cList(cs)} cent. Using the greedy method (always take the biggest coin that fits), how many coins are used to pay <b>${a} c</b>?`, ans:g.length, unit:"coins",
+        steps:[`Biggest coin that fits each time: ${cSum(g)} = ${a}`,`${g.length} coins`] }; } },
+  dpcoin:{ name:"Fewest coins (DP)", gen(){ const cs=coinSys(), a=rnd(6,14), {D,out}=dpLines(cs,a);
+      return { q:`The coins are ${cList(cs)} cent. Use dynamic programming, m(a) = 1 + min { m(a − c) }, to find the fewest coins needed to pay <b>${a} c</b>.`, ans:D.m[a], unit:"coins",
+        steps:[...out,`Fewest: ${D.m[a]} coins (${cSum(D.use)})`] }; } },
+  extra:{ name:"Greedy's extra coins", gen(){ const cs=coinSys(), a=rnd(6,20), g=greedyCoins(cs,a), D=dpCoins(cs,a);
+      return { q:`The coins are ${cList(cs)} cent. How many more coins does the greedy method use than the fewest possible, to pay <b>${a} c</b>? (0 if greedy is optimal.)`, ans:g.length-D.m[a], unit:"coins",
+        steps:[`Greedy: ${cSum(g)} → ${g.length} coins`,`Fewest (DP): ${cSum(D.use)} → ${D.m[a]} coins`,`Difference: ${g.length} − ${D.m[a]} = ${g.length-D.m[a]}`] }; } },
+  nn:{ name:"Nearest neighbour v shortest", gen(){ let E, nr; do{ E=randTable(); nr=nearestRoute(5,E,0,4); }while(!nr); const r=dijk(5,E,0,false), p=pathBack(E,r,4), nl=rsum(E,nr);
+      return { q:`The table shows road lengths (km) between five towns. A driver uses the nearest-neighbour method from <b>A</b> (always go to the nearest town not yet visited) until reaching <b>E</b>. How many km longer is this than the shortest route from A to E? (0 if it is the same.)<br>${tableQ(E)}`, ans:nl-r.d[4], unit:"km",
+        steps:[`Nearest neighbour: ${vroute(E,nr,0,L5T)} = ${nr.map(i=>E[i].w).join(" + ")} = ${nl} km`,`Dijkstra: shortest A to E = ${r.d[4]} km (${vroute(E,p,0,L5T)})`,`Difference: ${nl} − ${r.d[4]} = ${nl-r.d[4]} km`] }; } },
+  adp:{ name:"Share out (DP)", gen(){ const T=randAlloc(), R=alloc3DP(T);
+      return { q:`3 staff are to be shared between 3 shops. ${allocTxt(T)} Use dynamic programming to find the greatest total extra sales (€000).`, ans:R.best, unit:"€000",
+        steps:[`Stage 1, shop C alone: f(s) = ${R.fC.join(", ")} for s = 0 to 3`,`Stage 2, shops B and C: f(s) = max{B(b) + f_C(s − b)} = ${R.fBC.join(", ")} for s = 0 to 3`,`Stage 3, all three with 3 staff: max{${[0,1,2,3].map(a=>`${T.A[a]} + ${R.fBC[3-a]}`).join(", ")}} = ${R.best}`] }; } },
+  agr:{ name:"Share out (greedy)", gen(){ const T=randAlloc(), G=allocGreedy(T,3);
+      return { q:`3 staff are to be shared between 3 shops. ${allocTxt(T)} Each person in turn goes to the shop that gains most from them now (on a tie, the shop first in the alphabet). Find the total extra sales (€000).`, ans:G.total, unit:"€000",
+        steps:[...G.steps.map((s,u)=>`Person ${u+1}: gains A ${s.gains[0]}, B ${s.gains[1]}, C ${s.gains[2]} → shop ${SHOPS[s.k]}`),`Staff A ${G.x[0]}, B ${G.x[1]}, C ${G.x[2]}: ${T.A[G.x[0]]} + ${T.B[G.x[1]]} + ${T.C[G.x[2]]} = ${G.total}`] }; } },
+  neg:{ name:"Negative arc", gen(){ const N=negData();
+      return { q:`A one-way network has arcs S→A ${N.a}, S→B ${N.b}, B→A −${-N.x}, A→T ${N.at}, B→T ${N.bt}. Dijkstra's algorithm is used from S. By how much is Dijkstra's answer for S to T longer than the true shortest distance?`, ans:N.dj-N.tr, unit:"",
+        steps:[`Dijkstra: S 0; A ${N.a} is the smallest working value, so A is permanent and T gets ${N.dj}. B (${N.b}) is made permanent later, but A can no longer change. Answer: ${N.dj}`,`Routes: S→A→T = ${N.dj}, S→B→T = ${N.b+N.bt}, S→B→A→T = ${N.b} + (−${-N.x}) + ${N.at} = ${N.b+N.x+N.at}`,`True shortest = ${N.tr}; difference ${N.dj} − ${N.tr} = ${N.dj-N.tr}`] }; } },
+  count:{ name:"Count the options", gen(){ const k=rnd(0,2);
+      if(k===0){ const t=rnd(2,4), s=rnd(2,5), r=t**s; return { q:`A stage network has ${s} middle stages of ${t} towns. Every town is joined to every town in the next stage, S to the first stage and the last stage to T. How many routes would exhaustive search check?`, ans:r, unit:"routes", steps:[`${t} choices at each of ${s} stages: ${t}${sup(s)} = ${nf(r)}`] }; }
+      if(k===1){ const n=rnd(3,6), r=n**(n-2); return { q:`Every pair of ${n} towns is joined. Cayley's formula says there are nⁿ⁻² spanning trees. How many would exhaustive search check?`, ans:r, unit:"trees", steps:[`${n}${sup(n-2)} = ${nf(r)}`] }; }
+      const n=rnd(4,8), r=fact(n-1)/2; return { q:`Every pair of ${n} towns is joined. How many different round trips visit every town once and return to the start? Use (n − 1)!/2.`, ans:r, unit:"trips", steps:[`(${n} − 1)!/2 = ${n-1}!/2 = ${nf(fact(n-1))}/2 = ${nf(r)}`] }; } },
+};
+
+let pType="gcoin", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{
+  const raw=$("paIn").value.replace(/[^\d.,\-]/g,"").replace(/,(?=\d{3}(\D|$))/g,"").replace(",",".");
+  const x=parseFloat(raw);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a number first, for example 16 or 30.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= Math.max(0.051, Math.abs(pCur.ans)*0.005);
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Greedy: follow its rule exactly, one step at a time. Dynamic programming: fill the table from the smallest case up and compare every option. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+
+// Quick-fire drill: greedy, DP or check every option? / does greedy give the fewest coins?
+let pd = { k:null, shown:false, sel:null, streak:0 };
+let predC=null;
+const KINDS = ["Greedy","Dynamic programming","Check every option"];
+const SORT = [["Kruskal's algorithm",0,"It adds the cheapest edge that makes no cycle and never removes it."],["Prim's algorithm",0,"It adds the cheapest edge leaving the tree and never removes it."],["Dijkstra's algorithm",0,"It makes the smallest working value permanent and never changes it."],["Bellman's method",1,"It works backwards, building f values from values already found."],["The nearest-neighbour route",0,"It goes to the nearest unvisited vertex each time, without looking ahead."],["A table of the fewest coins for every amount up to the target",1,"Each entry is built from stored answers for smaller amounts."],["Take the biggest coin that fits, then repeat",0,"It takes the best-looking coin now and never reconsiders."],["List every spanning tree and add up each one",2,"Every option is checked: always optimal but slow."],["Work backwards from T with f(x) = min { c(x, y) + f(y) }",1,"That is Bellman's recurrence."],["Give each new member of staff to the shop that gains most from them now",0,"Each person is placed on the best gain right now."],["Find the best share for shop C, then for B and C together, then for all three",1,"Each stage uses stored best answers for the shops after it."],["Write down all 14 routes from S to T and their times",2,"Every route is checked."],["Huffman coding: always join the two rarest symbols first",0,"It makes the cheapest join now and never undoes it."],["Try all (n − 1)!/2 round trips through the towns",2,"Every round trip is checked."]];
+function pdGen(){
+  if(Math.random()<0.5){ const it=pick(SORT); return { type:"s", it, opts:KINDS.slice(), ansIdx:it[1] }; }
+  const cs=pick([[1,3,4],[1,4,5],[1,5,6,9],[1,2,5,10,20,50],[1,6,10]]), a=rnd(5,24), g=greedyCoins(cs,a), D=dpCoins(cs,a), d=Math.min(2,g.length-D.m[a]);
+  return { type:"c", cs, a, g, D, opts:["Yes, that is the fewest","No: one coin fewer is possible","No: two or more fewer"], ansIdx:d }; }
+function pdNew(){ pd={...pd,k:pdGen(),shown:false,sel:null}; const g=pd.k;
+  $("predOpts").querySelector(".btns").innerHTML = g.opts.map((s,k)=>`<button data-a="${k}">${s}</button>`).join("");
+  $("predFb").innerHTML="";
+  $("predQ").innerHTML = g.type==="s" ? `Does this method use a <b>greedy</b> approach, <b>dynamic programming</b>, or <b>check every option</b>?`
+    : `Coins ${cList(g.cs)} cent. Greedy pays <b>${g.a} c</b> with the ${g.g.length} coins shown. Is that the fewest possible?`;
+  if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const g=pd.k, ok=pd.sel===g.ansIdx; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  const why = g.type==="s" ? `${KINDS[g.it[1]]}. ${g.it[2]}`
+    : `Greedy: ${cSum(g.g)} (${g.g.length} coins). Fewest: ${cSum(g.D.use)} (${g.D.m[g.a]} coins).${g.g.length===g.D.m[g.a]?" Greedy is optimal here.":" A counterexample: greedy is not always optimal for these coins."}`;
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> ${why}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+
+// Long questions
+const LONGQ = [
+  { title:"Making change", intro:"A country has coins of 1 c, 4 c and 5 c. m(a) is the fewest coins needed to pay a cent.",
+    parts:[["a","Use the greedy method (always take the biggest coin that fits) to pay 8 c. How many coins does it use?",4,"5 + 1 + 1 + 1 (2), 4 coins (2)."],
+      ["b","Show that the greedy method does not always give the fewest coins.",4,"8 c = 4 + 4 uses only 2 coins (2), fewer than greedy's 4, so 8 c is a counterexample (2)."],
+      ["c","Use dynamic programming, with m(0) = 0 and m(a) = 1 + min { m(a − c) }, to find m(1) to m(8). Show your working for m(6), m(7) and m(8).",12,"m(1) to m(5): 1, 2, 3, 1, 1 (3). m(6) = 1 + min{m(5), m(2), m(1)} = 1 + min{1, 2, 1} = 2 (3); m(7) = 1 + min{m(6), m(3), m(2)} = 1 + min{2, 3, 2} = 3 (3); m(8) = 1 + min{m(7), m(4), m(3)} = 1 + min{3, 1, 3} = 2 (3)."],
+      ["d","Distinguish between the greedy method and dynamic programming, using this example.",6,"Greedy makes the best choice now (the 5 c coin) and never changes it (3). Dynamic programming solves every smaller amount first, stores m values and builds m(8) by comparing every last coin, so it finds 4 + 4 (3)."],
+      ["e","A euro shop till gives change using the greedy method. Justify this choice.",4,"For euro coins the greedy method always gives the fewest coins (2), and it is very quick and simple to carry out (2)."]] },
+  { title:"Sharing out staff", intro:"A firm has 4 new staff for shops A, B and C. Extra weekly sales (€000) for 0, 1, 2, 3, 4 staff: A 0, 5, 8, 9, 10; B 0, 2, 10, 13, 15; C 0, 4, 6, 7, 7.",
+    parts:[["a","Each new person in turn goes to the shop that gains most from them now. Find the allocation and the total extra sales.",8,"Person 1: gains A 5, B 2, C 4 → A; person 2: A 3, B 2, C 4 → C; person 3: A 3, B 2, C 2 → A; person 4: A 1, B 2, C 1 → B (5). A 2, B 1, C 1: 8 + 2 + 4 = €14 000 (3)."],
+      ["b","Use dynamic programming to find the greatest total. Work with shop C, then shops B and C, then all three.",14,"Shop C alone: f(s) = 0, 4, 6, 7, 7 (2). B and C: f(1) = max{0 + 4, 2 + 0} = 4; f(2) = max{0 + 6, 2 + 4, 10 + 0} = 10; f(3) = max{0 + 7, 2 + 6, 10 + 4, 13 + 0} = 14; f(4) = max{0 + 7, 2 + 7, 10 + 6, 13 + 4, 15 + 0} = 17 (6). All three with 4 staff: max{0 + 17, 5 + 14, 8 + 10, 9 + 4, 10 + 0} = 19 (6)."],
+      ["c","State the optimal policy and its value.",4,"A 1, B 2, C 1 (2): €19 000 per week (2)."],
+      ["d","Explain why the greedy method did not find the best allocation.",4,"Shop B gains little from its first person (2) but a lot from its second; greedy only looks at the next person, so it never sees the gain of 8 (2)."],
+      ["e","State the stages, the state and the decision, and give one assumption of the model.",6,"Stages: the shops (1); state: number of staff still to share (2); decision: how many staff this shop gets (1). Assumption, any one (2): the sales figures are accurate and do not change; shops do not affect each other's sales; all staff are equally good."]] },
+  { title:"Greedy on a network", intro:"Roads between seven villages, lengths in km: AB 7, AC 5, AD 8, BD 6, CD 9, BE 10, DE 4, DF 7, CF 12, EF 11, EG 6, FG 5.",
+    parts:[["a","Use Kruskal's algorithm to find a minimum spanning tree. List the edges in the order you choose them and give the total length.",8,"DE 4, AC 5, FG 5, BD 6, EG 6, AB 7 (6); total 33 km (2)."],
+      ["b","A driver goes from A to G using the nearest-neighbour method: always drive to the nearest village not yet visited. Find the route and its length.",6,"A→C (5), C→D (9), D→E (4), E→G (6) (4): 24 km (2)."],
+      ["c","Dijkstra's algorithm gives the shortest route A→D→E→G, 18 km. Comment on the nearest-neighbour method.",4,"It is 6 km longer than the shortest route (2), so this is a counterexample: the method is quick but not always optimal (2)."],
+      ["d","Kruskal's algorithm and the nearest-neighbour method are both greedy. Explain why only one of them is guaranteed to give an optimal answer.",4,"Kruskal's algorithm is proven to give a minimum spanning tree for every connected network (2). The nearest-neighbour method has no such proof, and part (c) shows it can fail (2)."],
+      ["e","A one-way network has arcs S→A 4, S→B 6, B→A −3, A→T 3, B→T 7. Use Dijkstra's algorithm to find the distance from S to T, and show that its answer is wrong.",8,"S 0; working A 4, B 6 (1); A permanent 4, T 7 (2); B permanent 6, A cannot change (1); T permanent 7 (1). But S→B→A→T = 6 − 3 + 3 = 6 < 7 (2), because of the negative arc (1)."],
+      ["f","Explain why Bellman's method gives the right answer for the network in (e), and use it to find the distance.",4,"The network has no cycles, so it can be worked backwards in stages (1). f(T) = 0, f(A) = 3, f(B) = min{−3 + 3, 7} = 0, f(S) = min{4 + 3, 6 + 0} = 6 (3)."]] },
+];
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const RAG = ["Say what makes an algorithm greedy","Name the greedy algorithms (Kruskal, Prim, Dijkstra) and the DP one (Bellman)","State the greedy rule of Kruskal, Prim and Dijkstra","Use the nearest-neighbour method and compare it with the shortest route","Use greedy and dynamic programming to make change","Show a method is not optimal with one counterexample","Explain sub-problems, storing answers and building up (DP)","Solve an allocation problem with a DP table","Distinguish greedy algorithms from dynamic programming","Justify an algorithm: finishes, correct, optimal, conditions","Explain why Dijkstra can fail with a negative weight","Explain why tests are evidence but not a proof","Evaluate checking every option, greedy and DP for a problem"];
+const ragState=store.get("am25-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("am25-rag",ragState); ragRender(); });
+ragRender();
+const SKILLS = [["State the method you chose","Name the algorithm and say why it suits the problem.","Four greedy algorithms"],["Justify it","Say it finishes, gives a correct answer and is optimal, and under what conditions.","Break Dijkstra"],["Look for counterexamples","Try cases that might break a quick method, and report them.","Make change"],["Show the method","Tables for DP, the order of choices for greedy, so a reader can follow every step.","Share the staff"],["Collect data and fit a model","Test many random cases, plot them and fit a line; interpret the gradient.","Greedy on trial: collect & fit"],["Evaluate","Compare correctness, optimality and the work as the problem grows.","Count the work"]];
+const skState=store.get("am25-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("am25-skills",skState); });
+/* ================= DRAWINGS ================= */
+// Small label boxes beside vertices. kind: perm (red, Dijkstra permanent), work (working value), f (Bellman value)
+function drawTags(ctx,w,h,V,tags,cp){ const R=cp?10:15, fs=cp?9:11;
+  V.forEach((v,i)=>{ const tg=tags[i]; if(!tg) return; const [x,y]=gpos(w,h,v,cp); ctx.font=M(fs); const tw=ctx.measureText(tg.t).width+8, th=fs+7, below=v[2]<0.2;
+    const ty=below? y+R+3 : y-R-3-th, tx=Math.max(2,Math.min(w-tw-2,x-tw/2)); rr(ctx,tx,ty,tw,th,5);
+    ctx.fillStyle=tg.kind==="perm"?C.terra:C.surface; ctx.fill(); ctx.strokeStyle=tg.kind==="perm"?C.terra:tg.kind==="f"?C.olive:C.apricot; ctx.lineWidth=1.6; ctx.stroke();
+    text(ctx,tg.t,tx+tw/2,ty+th/2+1,tg.kind==="perm"?(C["on-accent"]||"#fff"):C.ink,M(fs),"center","middle"); }); }
+// Stage network. route: red arcs · dash: terra dashed · good: green dashed · fvals: Bellman values · stages: stage labels
+function drawStage(ctx,w,h,o){ const V=o.V||SV, E=o.E||SE, R=new Set(o.route||[]), D=new Set(o.dash||[]), G=new Set(o.good||[]), cp=o.compact||w<440, last=V.length-1;
+  const E2=E.map((e,i)=>({...e, hl:R.has(i), dash:!R.has(i)&&(D.has(i)||G.has(i)), col:R.has(i)?undefined:D.has(i)?C.terra:G.has(i)?C.good:o.fade?C.line:undefined}));
+  const vcol=V.map((v,i)=>i===0||i===last?C.sage:(o.vcol&&o.vcol[i])||C.apricot);
+  const P=drawGraph(ctx,w,h,{V,E:E2,compact:o.compact,bgc:o.bgc,sel:o.sel,vcol});
+  if(o.stages){ for(let k=1;k<=4;k++){ const x1=gpos(w,h,["",(k-1)/4,0],cp)[0], x2=gpos(w,h,["",k/4,0],cp)[0]; text(ctx,`stage ${k}`,(x1+x2)/2,h-4,C.muted,F(cp?9:11),"center"); } }
+  if(o.fvals) drawTags(ctx,w,h,V,o.fvals.map(f=>f==null||f===Infinity?null:{t:`f=${f}`,kind:"f"}),cp);
+  return P; }
+// Dijkstra state: permanent boxes "order | label", working values, shortest-path tree so far
+function drawDij(ctx,w,h,o){ const V=o.V||V7, E=o.E, n=V.length, cp=o.compact||w<440, r=o.r||dijk(n,E,o.s||0,!!o.dir,o.lim==null?99:o.lim);
+  const tree=new Set(o.path? o.path : o.routeTo!=null? pathBack(E,r,o.routeTo) : treeEdges(r)), up=new Set(o.upd||[]);
+  const E2=E.map((e,i)=>({...e, dir:o.dir?1:undefined, hl:tree.has(i), col:tree.has(i)?undefined:up.has(i)?C.apricot:(o.routeTo!=null||o.path)?C.line:undefined}));
+  const vcol=V.map((v,i)=>i===(o.s||0)?C.sage:r.perm[i]?C.blush:C.apricot);
+  const P=drawGraph(ctx,w,h,{V,E:E2,compact:o.compact,bgc:o.bgc,sel:o.sel,vcol});
+  drawTags(ctx,w,h,V,V.map((v,i)=>r.perm[i]?{t:`${r.perm[i]} | ${r.d[i]}`,kind:"perm"}:r.d[i]<Infinity?{t:String(r.d[i]),kind:"work"}:null),cp);
+  return {P,r}; }
+// Equipment replacement network (years 1..5)
+function drawRep(ctx,w,h,o){ const rise=o.rise==null?1:o.rise, E=repArcs(rise), ys=o.ys||[], bs=o.bestYs||[], cp=o.compact||w<440;
+  const onP=(a,b,list)=>list.some((y,k)=>k&&list[k-1]===a+1&&y===b+1);
+  const E2=E.map(e=>{ const mine=onP(e.a,e.b,ys), best=onP(e.a,e.b,bs); return {...e, w:+e.w.toFixed(1), hl:mine, dash:!mine&&best, col:mine?undefined:best?C.good:C.line, lt:e.b-e.a===1?0.5:0.5}; });
+  const P=drawGraph(ctx,w,h,{V:RV,E:E2,compact:o.compact,bgc:o.bgc,vcol:RV.map((v,i)=>i===0||i===4?C.sage:C.apricot)});
+  if(o.f){ const B=repBest(rise); drawTags(ctx,w,h,RV,B.f.map(f=>({t:`f=${+f.toFixed(1)}`,kind:"f"})),cp); }
+  return P; }
+
+
+/* ================= DRAWINGS (2.5) ================= */
+const KR7 = kruskal(7,E7,L7);
+const GR_MAX = {k:KR7.steps.length, p:PR7.order.length, d:6, n:NN7.length};
+// Seven villages with a greedy algorithm part-way. alg: k Kruskal, p Prim from A, d Dijkstra from A, n nearest neighbour A→G (best: show the shortest route too)
+function drawGreedy(ctx,w,h,o){ const k=Math.min(o.k,GR_MAX[o.alg]);
+  if(o.alg==="d") return drawDij(ctx,w,h,{E:E7,lim:k+1,compact:o.compact,bgc:o.bgc}).P;
+  let E2, vcol=V7.map((v,i)=>i===0&&o.alg!=="k"?C.sage:C.apricot);
+  if(o.alg==="k"){ const st=KR7.steps.slice(0,k), acc=new Set(st.filter(s=>s.ok).map(s=>s.i)), rej=new Set(st.filter(s=>!s.ok).map(s=>s.i));
+    const cid=comps(7,E7.map((e,i)=>({...e,off:!acc.has(i)}))), size=cid.map(c=>cid.filter(x=>x===c).length);
+    vcol=cid.map((c,i)=>size[i]>1?C[COMPCOL[c%COMPCOL.length]]:C.apricot);
+    E2=E7.map((e,i)=>({...e, hl:acc.has(i), dash:rej.has(i), col:acc.has(i)?undefined:rej.has(i)?C.bad:C.line})); }
+  else if(o.alg==="p"){ const ord=new Set(PR7.order.slice(0,k)), inT=PR7.verts.slice(0,k+1), cand=new Set(k<GR_MAX.p?primCand(E7,L7,inT):[]);
+    vcol=V7.map((v,i)=>inT.includes(i)?C.blush:C.apricot); vcol[0]=C.sage;
+    E2=E7.map((e,i)=>({...e, hl:ord.has(i), dash:cand.has(i), col:ord.has(i)?undefined:cand.has(i)?C.apricot:C.line})); }
+  else { const nn=new Set(NN7.slice(0,k)), bp=new Set(o.best?DJ7P:[]); vcol[6]=C.sage;
+    E2=E7.map((e,i)=>({...e, hl:o.best?bp.has(i):nn.has(i), dash:o.best&&nn.has(i)&&!bp.has(i), col:(o.best?bp.has(i):nn.has(i))?undefined:(o.best&&nn.has(i))?C.terra:C.line})); }
+  return drawGraph(ctx,w,h,{V:V7,E:E2,compact:o.compact,bgc:o.bgc,vcol}); }
+// Coins: greedy row and fewest-coins (DP) row; table: bars of m(a) for every amount
+function drawCoins(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cs=COINS[o.s]||o.cs, a=o.a, g=greedyCoins(cs,a), D=dpCoins(cs,a), cp=o.compact||w<440;
+  const rows=o.hideDP? [["Greedy",g,C.terra]] : [["Greedy",g,C.terra],["Fewest (DP)",D.use,C.good]];
+  const tabH=o.table? Math.max(70,Math.min(h*0.42,120)) : 0, top=6, rowH=(h-tabH-top)/rows.length;
+  const lw=cp?74:104, n=Math.max(g.length,D.use.length,1), R=Math.max(6,Math.min(cp?14:20,(w-lw-12)/(2.25*n)));
+  rows.forEach(([lab,arr,col],r)=>{ const y=top+rowH*(r+0.5);
+    text(ctx,lab,8,y-6,col,F(cp?10:13),"left","middle"); text(ctx,`${arr.length} coin${arr.length===1?"":"s"}`,8,y+(cp?8:11),C.muted,M(cp?9:11),"left","middle");
+    arr.forEach((c,i)=>{ const x=lw+R+i*R*2.25, fill=c>=10?C.apricot:c>=5?C.blush:C["surface-2"]; circle(ctx,x,y,R,fill,C.olive,1.5); text(ctx,String(c),x,y+1,c>=5?"#3b2b21":C.ink,F(Math.max(8,Math.round(R*0.8))),"center","middle"); }); });
+  if(o.table){ const y0=h-tabH, mx=Math.max(1,...D.m.slice(1,a+1)), bw=(w-24)/a, base=h-16, hh=tabH-48;
+    line(ctx,8,y0,w-8,y0,C.line,1);
+    text(ctx,"m(a) = fewest coins for each amount a",10,y0+12,C.muted,F(cp?9:11),"left","middle");
+    for(let k=1;k<=a;k++){ const bh=hh*D.m[k]/mx, x=12+(k-1)*bw; ctx.fillStyle=k===a?C.terra:C.sage; ctx.fillRect(x+1,base-bh,Math.max(1,bw-2),bh);
+      if(bw>=11) text(ctx,String(D.m[k]),x+bw/2,base-bh-3,C.ink,M(cp?8:10),"center");
+      if(bw>=16||k%5===0) text(ctx,String(k),x+bw/2,h-3,C.muted,M(cp?8:10),"center"); } } }
+// Staff: return bars for 0..4 staff at each shop, the current allocation in terracotta
+function drawAlloc(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const T=ALLOC[o.t], x=o.x, cp=o.compact||w<440, pw=(w-16)/3, top=cp?30:38, bot=cp?30:36, maxV=16;
+  SHOPS.forEach((s,k)=>{ const x0=8+k*pw, R=T[s], bw=(pw-16)/5;
+    text(ctx,`Shop ${s}: ${x[k]} → ${R[x[k]]}`,x0+pw/2,cp?14:18,C.ink,F(cp?10:13),"center");
+    line(ctx,x0+6,h-bot,x0+pw-6,h-bot,C.ink,1.2);
+    R.forEach((v,n)=>{ const bh=(h-top-bot)*v/maxV, bx=x0+8+n*bw, on=n===x[k];
+      ctx.save(); ctx.globalAlpha=on?1:0.6; ctx.fillStyle=on?C.terra:C.sage; ctx.fillRect(bx+2,h-bot-bh,bw-4,bh); ctx.restore();
+      text(ctx,String(v),bx+bw/2,h-bot-bh-4,on?C.terra:C.muted,M(cp?9:11),"center");
+      text(ctx,String(n),bx+bw/2,h-bot+(cp?11:14),C.muted,M(cp?9:11),"center"); });
+  });
+  text(ctx,"number of staff",8,h-3,C.muted,F(cp?9:10),"left");
+  text(ctx,`total €${nf(allocVal(T,x)*1000)}`,w-8,h-3,C.terra,M(cp?9:11),"right"); }
+// Negative arc: Dijkstra's labels and route (red); the true shortest route dashed green when Dijkstra is wrong
+function drawNeg(ctx,w,h,o){ const E=negE(o.x), r=dijk(4,E,0,true), tr=negTrue(o.x), cp=o.compact||w<440, dp=new Set(pathBack(E,r,3)), wrong=tr.best[2]<r.d[3], tp=new Set(tr.best[1]);
+  const E2=E.map((e,i)=>({...e, w:e.w<0?"−"+(-e.w):e.w, hl:dp.has(i), dash:wrong&&tp.has(i)&&!dp.has(i), col:dp.has(i)?undefined:(wrong&&tp.has(i))?C.good:(i===2&&o.x<0)?C.bad:undefined}));
+  const P=drawGraph(ctx,w,h,{V:NV,E:E2,compact:o.compact,bgc:o.bgc,vcol:NV.map((v,i)=>i===0?C.sage:C.blush)});
+  drawTags(ctx,w,h,NV,NV.map((v,i)=>r.perm[i]?{t:`${r.perm[i]} | ${r.d[i]}`,kind:"perm"}:null),cp);
+  if(wrong) text(ctx,`true shortest ${tr.best[2]}`,w-8,h-6,C.good,F(cp?10:12),"right");
+  return P; }
+// Latest random test network: best answer red, greedy dashed
+function drawTrialNet(ctx,w,h,t,o={}){ if(!t){ bg(ctx,w,h,o.bgc); text(ctx,"Press a button to test a network.",w/2,h/2,C.muted,F(13),"center","middle"); return; }
+  const B=new Set(t.bestE), G=new Set(t.grE), V=t.mode==="r"?t.g.V:t.G.V, E=t.mode==="r"?t.g.E:t.G.E, last=V.length-1;
+  drawGraph(ctx,w,h,{V,E:E.map((e,i)=>({a:e.a,b:e.b,w:e.w,dir:e.dir,hl:B.has(i),dash:!B.has(i)&&G.has(i),col:B.has(i)?undefined:G.has(i)?C.terra:C.line})),compact:true,bgc:o.bgc,vcol:V.map((v,i)=>t.mode==="r"&&(i===0||i===last)?C.sage:C.apricot)}); }
+const fitM = r => { const sxx=r.reduce((s,p)=>s+p.best*p.best,0); return sxx? r.reduce((s,p)=>s+p.best*p.greedy,0)/sxx : null; };
+// Scatter of (best, greedy) with y = x (dashed) and the fitted line y = mx
+function drawScatter(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const r=o.rows, cp=o.compact||w<440, mx=Math.max(10,...r.map(p=>Math.max(p.best,p.greedy))), top=Math.ceil(mx*1.1/5)*5;
+  const fr=frame(ctx,w,h,{x0:0,x1:top,y0:0,y1:top,xl:"best answer",yl:"greedy answer",compact:cp});
+  line(ctx,fr.X(0),fr.Y(0),fr.X(top),fr.Y(top),C.muted,1.5,[5,5]); text(ctx,"y = x",fr.X(top)-4,fr.Y(top)+14,C.muted,M(cp?9:11),"right");
+  const m=r.length>=2?fitM(r):null; if(m){ const xe=Math.min(top,top/m); line(ctx,fr.X(0),fr.Y(0),fr.X(xe),fr.Y(m*xe),C.terra,2.5); text(ctx,`y = ${m.toFixed(2)}x`,fr.X(xe*0.55)-6,fr.Y(m*xe*0.55)-8,C.terra,M(cp?10:12),"right"); }
+  r.forEach(p=>circle(ctx,fr.X(p.best),fr.Y(p.greedy),cp?3.5:4.5,p.mode==="t"?C.good:C.terra,C.surface,1.2)); }
+// Work against size on a powers-of-ten scale
+function poly(ctx,pts,col,lw){ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.beginPath(); pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke(); ctx.restore(); }
+function drawWork(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const P=WORK[o.p], cp=o.compact||w<440, ns=[...Array(18)].map((_,i)=>i+3);
+  const la=ns.map(n=>Math.log10(P.all(n))), lg=ns.map(n=>Math.log10(Math.max(1,P.alg(n)))), y1=Math.ceil(Math.max(...la)/2)*2+2;
+  const fr=frame(ctx,w,h,{x0:2,x1:21,y0:0,y1,xl:P.sym==="s"?"stages s":"towns n",yl:"work: power of 10",compact:cp,xt:cp?4:2,yt:y1>16?4:2});
+  const day=Math.log10(86400e9); if(day<y1){ line(ctx,fr.X(2),fr.Y(day),fr.X(21),fr.Y(day),C.olive,1.5,[6,5]); text(ctx,"1 day at 10⁹ a second",fr.X(2)+6,fr.Y(day)-5,C["olive-ink"]||C.olive,F(cp?9:11)); }
+  line(ctx,fr.X(o.n),fr.Y(0),fr.X(o.n),fr.Y(y1),C.line,2);
+  poly(ctx,ns.map((n,i)=>[fr.X(n),fr.Y(la[i])]),C.terra,2.5); poly(ctx,ns.map((n,i)=>[fr.X(n),fr.Y(lg[i])]),C.good,2.5);
+  const i=o.n-3; circle(ctx,fr.X(o.n),fr.Y(la[i]),cp?5:6,C.terra,C.surface,2); circle(ctx,fr.X(o.n),fr.Y(lg[i]),cp?5:6,C.good,C.surface,2);
+  text(ctx,"● check every option",fr.L+10,fr.T+(cp?26:34),C.terra,F(cp?10:12)); text(ctx,"● algorithm",fr.L+10,fr.T+(cp?40:52),C.good,F(cp?10:12)); }
+// A card for the drill
+function drawCard(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=w<440, fs=cp?16:21, pad=24; rr(ctx,pad/2,pad/2,w-pad,h-pad,16); ctx.fillStyle=C.surface; ctx.fill(); ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.stroke();
+  ctx.font=F(fs); const words=o.t.split(" "), lines=[]; let cur="";
+  words.forEach(wd=>{ const t=cur?cur+" "+wd:wd; if(ctx.measureText(t).width>w-pad*2.5&&cur){ lines.push(cur); cur=wd; } else cur=t; }); if(cur) lines.push(cur);
+  const lh=fs*1.3, y0=h/2-(lines.length-1)*lh/2-10; lines.forEach((l,i)=>text(ctx,l,w/2,y0+i*lh,C.ink,F(fs),"center","middle"));
+  text(ctx,o.sub,w/2,h-pad-4,C.muted,F(cp?10:12),"center"); }
+
+/* ================= LABS ================= */
+// 1. Four greedy algorithms
+const gr = { alg:"k", k:0, P:[] };
+const GR_NAME = {k:"Kruskal",p:"Prim from A",d:"Dijkstra from A",n:"Nearest neighbour A→G"};
+const GR_RULE = {k:"cheapest edge anywhere that makes no cycle",p:"cheapest edge joining the tree to a new village",d:"smallest working value becomes permanent",n:"go to the nearest village not yet visited"};
+function grUpd(){ const max=GR_MAX[gr.alg], k=gr.k, done=k>=max; let total, msg, res="–";
+  if(gr.alg==="k"){ const st=KR7.steps.slice(0,k); total=`${st.filter(s=>s.ok).reduce((s,x)=>s+E7[x.i].w,0)} km`;
+    msg = k? `<b>Step ${k}:</b> the cheapest edge not yet looked at is ${ew(E7[st[k-1].i],L7)}. ${st[k-1].ok?"It joins two separate parts (different colours), so add it.":"It would make a cycle, so reject it."}` : `Kruskal first sorts the edges: ${sortedIdx(E7,L7).map(i=>ew(E7[i],L7)).join(", ")}. Press <b>Next step</b>.`;
+    if(done){ res="33 km: a minimum spanning tree"; msg+=` <b>Finished:</b> 6 edges join all 7 villages. Kruskal is proven to give a minimum spanning tree.`; } }
+  else if(gr.alg==="p"){ total=`${rsum(E7,PR7.order.slice(0,k))} km`;
+    if(k){ const i=PR7.order[k-1], before=PR7.verts.slice(0,k), cand=primCand(E7,L7,before); msg=`<b>Step ${k}:</b> tree {${before.map(v=>L7[v]).join(", ")}}. Edges leaving it: ${cand.map(j=>ew(E7[j],L7)).join(", ")}. Cheapest is ${ew(E7[i],L7)}, so ${L7[PR7.verts[k]]} joins the tree.`; }
+    else msg=`Start the tree at A. Edges leaving it (dashed): ${primCand(E7,L7,[0]).map(j=>ew(E7[j],L7)).join(", ")}. Press <b>Next step</b>.`;
+    if(done){ res="33 km: a minimum spanning tree"; msg+=` <b>Finished.</b> A different order from Kruskal, the same total. Prim is proven to give a minimum spanning tree.`; } }
+  else if(gr.alg==="d"){ const r=dijk(7,E7,0,false,k+1), lu=r.last, wv=[...Array(7).keys()].filter(i=>!r.perm[i]&&r.d[i]<Infinity).sort((a,b)=>r.d[a]-r.d[b]);
+    total=`${r.done} of 7 permanent`;
+    msg = k? `<b>Step ${k}:</b> ${L7[lu.u]} had the smallest working value, ${r.d[lu.u]}, so its label is now permanent and will never change. ${wv.length?`Working values now: ${wv.map(v=>`${L7[v]} ${r.d[v]}`).join(", ")}.`:""}` : `A gets the permanent label 0. Working values: ${wv.map(v=>`${L7[v]} ${r.d[v]}`).join(", ")}. Press <b>Next step</b>.`;
+    if(done){ res="A to G: 18 km (shortest)"; msg+=` <b>Finished:</b> shortest distances from A to every village. Proven optimal because no weight is negative.`; } }
+  else { const p=NN7.slice(0,k), vis=[0]; p.forEach(i=>{ const e=E7[i], x=vis[vis.length-1]; vis.push(e.a===x?e.b:e.a); }); const x=vis[vis.length-1]; total=`${rsum(E7,p)} km`;
+    if(!done){ const nb=E7.map((e,i)=>({e,i,v:e.a===x?e.b:e.b===x?e.a:-1})).filter(o=>o.v>=0&&!vis.includes(o.v)).sort((a,b)=>a.e.w-b.e.w);
+      msg=`At <b>${L7[x]}</b>${k?` after ${vis.map(v=>L7[v]).join("→")}`:""}. Villages next door not yet visited: ${nb.map(o=>`${L7[o.v]} ${o.e.w}`).join(", ")}. Nearest: ${L7[nb[0].v]}. Press <b>Next step</b>.`; }
+    else { res="24 km: NOT the shortest (18 km)"; msg=`<b>Reached G:</b> ${vis.map(v=>L7[v]).join("→")} = ${p.map(i=>E7[i].w).join(" + ")} = 24 km (dashed). The shortest route (red) is ${vroute(E7,DJ7P,0,L7)}, 18 km. The cheap first road A–C led to long roads later: a counterexample, so this greedy rule is not always optimal.`; } }
+  setReadout($("grOut"),[["Algorithm",GR_NAME[gr.alg]],["Greedy rule",GR_RULE[gr.alg]],["Step",`${Math.min(k,max)} of ${max}`],["So far",total],["Result",res]]);
+  $("grWork").innerHTML=msg; if(grC) grC.redraw(); }
+$("grAlg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("grAlg").querySelectorAll("button")],b); gr.alg=b.dataset.a; gr.k=0; grUpd(); });
+$("grStep").addEventListener("click",()=>{ gr.k=Math.min(GR_MAX[gr.alg],gr.k+1); grUpd(); });
+$("grAll").addEventListener("click",()=>{ gr.k=GR_MAX[gr.alg]; grUpd(); });
+$("grReset").addEventListener("click",()=>{ gr.k=0; grUpd(); });
+// 2. Make change
+const co = { s:0, a:6, msg:"" };
+function coUpd(){ const cs=COINS[co.s], g=greedyCoins(cs,co.a), D=dpCoins(cs,co.a), ff=firstFail(cs,99), op=cs.filter(c=>c<=co.a), cols=[...Array(co.a+1).keys()];
+  $("coAO").textContent=`${co.a} c`; $("coA").value=co.a;
+  $("coTab").innerHTML=`<table class="adj"><tr><th>amount a</th>${cols.map(k=>`<th>${k}</th>`).join("")}</tr><tr><th>m(a)</th>${cols.map(k=>`<td class="${k===co.a?"one":""}">${D.m[k]}</td>`).join("")}</tr><tr><th>last coin</th>${cols.map(k=>`<td>${k?D.last[k]:"–"}</td>`).join("")}</tr></table>`;
+  setReadout($("coOut"),[["Coins",COIN_NAMES[co.s]],["Greedy",`${g.length} coin${g.length>1?"s":""}`],["Fewest (DP)",`${D.m[co.a]} coin${D.m[co.a]>1?"s":""}`],["Greedy optimal here?",g.length===D.m[co.a]?"yes":"no"],["First amount where greedy fails",ff?`${ff} c`:"none up to 99 c"]]);
+  const diff=g.length-D.m[co.a];
+  $("coWork").innerHTML=co.msg+`<b>Greedy:</b> ${cSum(g)} = ${co.a} c, ${g.length} coin${g.length>1?"s":""}. <b>Dynamic programming:</b> m(${co.a}) = 1 + min{${op.map(c=>`m(${co.a-c})`).join(", ")}} = 1 + min{${op.map(c=>D.m[co.a-c]).join(", ")}} = ${D.m[co.a]}, using ${cSum(D.use)}. Each m value comes from smaller amounts already in the table. `
+    + (diff>0? `<b style="color:var(--bad)">Counterexample:</b> greedy uses ${diff} more coin${diff>1?"s":""} than needed, so greedy is not always optimal for these coins.` : co.s===0? `For euro coins greedy always gives the fewest coins.` : `Greedy happens to be optimal for this amount. Try others.`);
+  co.msg=""; if(coC) coC.redraw(); }
+$("coSys").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("coSys").querySelectorAll("button")],b); co.s=+b.dataset.s; coUpd(); });
+$("coA").addEventListener("input",e=>{ co.a=+e.target.value; coUpd(); });
+$("coFail").addEventListener("click",()=>{ const ff=firstFail(COINS[co.s],40); if(ff) co.a=ff; else co.msg=`Greedy never fails for ${COIN_NAMES[co.s]} up to 40 c. `; coUpd(); });
+// 3. Share the staff
+const al = { t:0, x:[2,1,1], show:"" };
+function alUpd(){ const T=ALLOC[al.t], G=allocGreedy(T), D=allocDP(T), sum=al.x.reduce((a,b)=>a+b,0), v=allocVal(T,al.x);
+  $("alYou").innerHTML = SHOPS.map((s,k)=>`<button data-k="${k}" data-d="-1" aria-label="One fewer at shop ${s}" ${al.x[k]?"":"disabled"}>−</button><span class="mono" style="align-self:center;padding:0 2px">${s} ${al.x[k]}</span><button data-k="${k}" data-d="1" aria-label="One more at shop ${s}" ${sum<4?"":"disabled"}>+</button>`).join("");
+  let h=`<table class="adj"><tr><th>staff</th>${SHOPS.map(s=>`<th>shop ${s}</th>`).join("")}</tr>${[0,1,2,3,4].map(n=>`<tr><th>${n}</th>${SHOPS.map((s,k)=>`<td class="${al.x[k]===n?"one":""}">${T[s][n]}</td>`).join("")}</tr>`).join("")}</table>`;
+  if(al.show==="dp") h+=`<p class="result" style="margin:10px 0 6px">Dynamic programming, one shop per stage. State s = staff still to share.</p><table class="adj"><tr><th>s</th><th>shop C alone: f<sub>C</sub>(s)</th><th>shops B and C: f<sub>BC</sub>(s) = max{B(b) + f<sub>C</sub>(s − b)}</th><th>best b</th></tr>${[0,1,2,3,4].map(s=>`<tr><th>${s}</th><td>${D.fC[s]}</td><td style="text-align:left">max{${D.optsBC[s].join(", ")}} = <b>${D.fBC[s]}</b></td><td>${D.bB[s]}</td></tr>`).join("")}</table><p class="result" style="margin:6px 0 0">All three shops, 4 staff: max{${[0,1,2,3,4].map(a=>`${T.A[a]} + ${D.fBC[4-a]}`).join(", ")}} = max{${D.optsA.join(", ")}} = <b>${D.best}</b></p>`;
+  $("alTab").innerHTML=h;
+  setReadout($("alOut"),[["Staff placed",`${sum} of 4`],["Your total",`€${nf(v*1000)}`],["Greedy",al.show?`€${nf(G.total*1000)} (A ${G.x[0]}, B ${G.x[1]}, C ${G.x[2]})`:"press Greedy"],["Best (DP)",al.show==="dp"?`€${nf(D.best*1000)} (A ${D.x[0]}, B ${D.x[1]}, C ${D.x[2]})`:"press DP"]]);
+  const gs=G.steps.map((s,u)=>`person ${u+1}: gains A ${s.gains[0]}, B ${s.gains[1]}, C ${s.gains[2]} → ${SHOPS[s.k]}`).join("; ");
+  $("alWork").innerHTML = (sum<4? `Place all 4 staff (${4-sum} left). ` : v===D.best? `<b style="color:var(--good)">✓ Your allocation is optimal: €${nf(v*1000)}.</b> ` : `Your allocation: €${nf(v*1000)}. `)
+    + (al.show==="g"? `<b>Greedy:</b> ${gs}. Total €${nf(G.total*1000)}.${G.total<D.best?" It never sees that shop B's second person is worth 8.":""}` : "")
+    + (al.show==="dp"? `<b>Greedy</b> gave €${nf(G.total*1000)}. <b>Dynamic programming</b> compares every split at every stage, using stored best answers for the shops after it: best €${nf(D.best*1000)} with A ${D.x[0]}, B ${D.x[1]}, C ${D.x[2]}. ${G.total<D.best?"Greedy is not optimal here.":"With diminishing returns, greedy matches the best here."}` : "");
+  if(alC) alC.redraw(); }
+$("alYou").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; const k=+b.dataset.k, d=+b.dataset.d, s=al.x.reduce((a,c)=>a+c,0); if(d>0&&s>=4) return; al.x[k]=Math.max(0,al.x[k]+d); alUpd(); });
+$("alSet").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("alSet").querySelectorAll("button")],b); al.t=+b.dataset.t; al.show=""; alUpd(); });
+$("alGreedy").addEventListener("click",()=>{ al.show="g"; al.x=allocGreedy(ALLOC[al.t]).x.slice(); alUpd(); });
+$("alDP").addEventListener("click",()=>{ al.show="dp"; al.x=allocDP(ALLOC[al.t]).x.slice(); alUpd(); });
+// 4. Break Dijkstra
+const ng = { x:2 };
+function ngUpd(){ const x=ng.x, E=negE(x), r=dijk(4,E,0,true), T=negTrue(x), ok=T.best[2]>=r.d[3], NL=NV.map(v=>v[0]), fB=Math.min(x+3,7), fS=Math.min(7,6+fB), xs=x<0?`(−${-x})`:String(x);
+  $("ngWO").textContent = x<0?`−${-x}`:String(x);
+  $("ngTab").innerHTML = `<table class="adj"><tr><th>Vertex</th>${NL.map(l=>`<th>${l}</th>`).join("")}</tr><tr><th>Dijkstra order</th>${NL.map((l,i)=>`<td>${r.perm[i]||""}</td>`).join("")}</tr><tr><th>Dijkstra label</th>${NL.map((l,i)=>`<td><b>${r.d[i]}</b></td>`).join("")}</tr></table>
+    <table class="adj" style="margin-top:10px"><tr><th>Route S to T</th>${T.routes.map(q=>`<th>${q[0]}</th>`).join("")}</tr><tr><th>Length</th>${T.routes.map(q=>`<td class="${q===T.best?"one":""}">${q[2]}</td>`).join("")}</tr></table>`;
+  setReadout($("ngOut"),[["Weight of B→A",x<0?`−${-x}`:x],["Dijkstra: S to T",r.d[3]],["True shortest",`${T.best[2]} (${T.best[0]})`],["Bellman: f(S)",fS],["Dijkstra correct?",ok?"yes":"no"]]);
+  $("ngWork").innerHTML = `<b>Dijkstra:</b> S 0. A (4) has the smallest working value, so A is made permanent; T gets 4 + 3 = 7. Then B (6). The arc B→A would give A 6 + ${xs} = ${6+x}, but A is permanent, so it is never changed. T = 7. `
+    + (ok? `Here that is right: going via B is no shorter. ` : `<b style="color:var(--bad)">Wrong:</b> S→B→A→T = 6 + ${xs} + 3 = ${9+x} &lt; 7. Dijkstra's proof needs every weight to be 0 or more. `)
+    + `<b>Bellman</b> (no cycles, so work backwards): f(T) = 0, f(A) = 3, f(B) = min{${xs} + 3, 7} = ${fB}, f(S) = min{4 + 3, 6 + ${fB}} = ${fS}${fS===T.best[2]?" ✓":""}.`;
+  if(ngC) ngC.redraw(); }
+$("ngW").addEventListener("input",e=>{ ng.x=+e.target.value; ngUpd(); });
+// 5. Greedy on trial: collect & fit
+const te = { mode:"r", rows:[], last:null };
+function teRec(n){ for(let i=0;i<n;i++){ const t=trialOne(te.mode); te.last=t; te.rows.push({mode:t.mode,best:t.best,greedy:t.greedy}); } teUpd(); }
+function teUpd(){ const n=te.rows.length, m=fitM(te.rows), same=te.rows.filter(r=>r.greedy===r.best).length, mixed=te.rows.some(r=>r.mode==="r")&&te.rows.some(r=>r.mode==="t");
+  $("teTable").innerHTML = te.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.mode==="r"?"route":"tree"}</td><td>${r.best}</td><td>${r.greedy}</td><td>${(r.greedy/r.best).toFixed(2)}${r.greedy===r.best?" ✓":""}</td></tr>`).reverse().join("") || `<tr><td colspan="5">No data yet. Press a button.</td></tr>`;
+  $("teResult").innerHTML = n<2? "Test at least two networks to fit a line." : `Line through the origin: <b>greedy = ${m.toFixed(3)} × best</b>. Greedy was optimal in ${same} of ${n} networks${m>1.0005?`; on average it was about ${Math.round((m-1)*100)}% worse`:""}. ${mixed?"You have mixed both problems: clear the data to compare them.":te.rows[0].mode==="t"?"Kruskal matched the best tree every time, as its proof says it must.":"Each test where greedy is above the line is a counterexample."}`;
+  if(teC){ teC.redraw(); teG.redraw(); } }
+$("teMode").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("teMode").querySelectorAll("button")],b); te.mode=b.dataset.m; });
+$("teRec").addEventListener("click",()=>teRec(1));
+$("teTen").addEventListener("click",()=>teRec(10));
+$("teClear").addEventListener("click",()=>{ te.rows=[]; te.last=null; teUpd(); });
+// 6. Count the work
+const wk = { p:"s", n:10 };
+function wkUpd(){ const P=WORK[wk.p], n=wk.n, A=P.all(n), G=P.alg(n), gr=P.all(n+1)/A; $("wkNO").textContent=n;
+  setReadout($("wkOut"),[["Problem",P.name],["Size",`${P.sym} = ${n}`],["Check every option",big(A)],["…at 10⁹ a second",howLong(A/1e9)],["Algorithm",nf(G)],["…at 10⁹ a second",howLong(G/1e9)]]);
+  $("wkWork").innerHTML = `<b>${P.size}.</b> ${P.allName}: ${big(A)}. ${P.algName}: ${nf(G)}. One more ${P.sym==="s"?"stage":"town"} multiplies the options by about ${gr<100?gr.toFixed(1):big(gr)}, but adds only ${nf(P.alg(n+1)-G)} to the algorithm's work. ${P.note}`;
+  if(wkC) wkC.redraw(); }
+$("wkP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pressGroup([...$("wkP").querySelectorAll("button")],b); wk.p=b.dataset.p; wkUpd(); });
+$("wkN").addEventListener("input",e=>{ wk.n=+e.target.value; wkUpd(); });
+
+/* ================= INFOGRAPHICS ================= */
+$("cases").innerHTML = CASES.map(([i,n,tn,rows])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${n}</h3></div><ul>${rows.map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join("")}</ul></div>`).join("");
+$("cmpT").innerHTML = `<tr><th>Method</th><th>Type</th><th>Always optimal?</th><th>Work</th><th>Needs</th></tr>` + [
+  ["Check every option","exhaustive search","yes","explodes: 3ˢ, nⁿ⁻², (n − 1)!/2","time"],
+  ["Kruskal","greedy","yes (minimum spanning tree)","small","a connected network"],
+  ["Prim","greedy","yes (minimum spanning tree)","small","a connected network"],
+  ["Dijkstra","greedy","yes, if no weight is negative","small","weights ≥ 0"],
+  ["Bellman","dynamic programming","yes","one addition per arc","no cycles (stages)"],
+  ["Nearest neighbour","greedy","no","small","–"],
+  ["Biggest coin first","greedy","only for some coin systems (e.g. euro)","small","–"],
+  ["Fewest-coins table","dynamic programming","yes","one entry per amount","–"],
+].map(r=>`<tr>${r.map((c,i)=>i?`<td style="text-align:left">${c}</td>`:`<th style="text-align:left">${c}</th>`).join("")}</tr>`).join("");
+$("workT").innerHTML = `<tr><th>towns n</th><th>spanning trees nⁿ⁻²</th><th>Kruskal: at most n(n − 1)/2 edges</th><th>checking every tree at 10⁹ a second</th></tr>` + [4,5,6,8,10,12,15,20,30].map(n=>`<tr><td>${n}</td><td>${big(n**(n-2))}</td><td>${n*(n-1)/2}</td><td>${howLong(n**(n-2)/1e9)}</td></tr>`).join("");
+$("workRes").innerHTML = "With 20 towns there are about 2.6 × 10²³ spanning trees: millions of years to check them all at a billion a second. Kruskal's algorithm looks at no more than 190 edges and is proven to find the minimum.";
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= CREATE CANVASES ================= */
+let grC=null, coC=null, alC=null, ngC=null, teC=null, teG=null, wkC=null;
+const hero = makeCanvas($("heroCanvas"), 0.62, 240, s => { const t=reduce?99:Math.floor(heroT*0.9)%9; drawGreedy(s.ctx,s.w,s.h,{alg:"n",k:Math.min(4,t),best:t>=5}); }, 420);
+grC = makeCanvas($("grC"), 0.55, 280, s => { gr.P=drawGreedy(s.ctx,s.w,s.h,{alg:gr.alg,k:gr.k,best:gr.alg==="n"&&gr.k>=GR_MAX.n}); }, 440);
+coC = makeCanvas($("coC"), 0.5, 270, s => drawCoins(s.ctx,s.w,s.h,{s:co.s,a:co.a,table:true}), 420);
+alC = makeCanvas($("alC"), 0.45, 230, s => drawAlloc(s.ctx,s.w,s.h,{t:al.t,x:al.x}), 380);
+ngC = makeCanvas($("ngC"), 0.5, 240, s => drawNeg(s.ctx,s.w,s.h,{x:ng.x}), 400);
+teC = makeCanvas($("teC"), 0.42, 200, s => drawTrialNet(s.ctx,s.w,s.h,te.last), 320);
+teG = makeCanvas($("teG"), 0.75, 220, s => drawScatter(s.ctx,s.w,s.h,{rows:te.rows,compact:true}), 340);
+wkC = makeCanvas($("wkC"), 0.5, 260, s => drawWork(s.ctx,s.w,s.h,{p:wk.p,n:wk.n}), 420);
+predC = makeCanvas($("predC"), 0.5, 200, s => { const g=pd.k||pdGen(), b=C["surface-2"];
+  if(g.type==="c") drawCoins(s.ctx,s.w,s.h,{cs:g.cs,a:g.a,hideDP:!pd.shown,bgc:b,compact:true});
+  else drawCard(s.ctx,s.w,s.h,{t:g.it[0],sub:pd.shown?KINDS[g.it[1]]:"greedy · dynamic programming · check every option",bgc:b}); }, 300);
+pdNew();
+let SAMPLE=null;
+const sample = () => SAMPLE || (SAMPLE = [...Array(12)].map(()=>trialOne("r")).concat([...Array(12)].map(()=>trialOne("t"))).map(t=>({mode:t.mode,best:t.best,greedy:t.greedy})));
+const MINI = {
+  gr:(s,o)=>drawGreedy(s.ctx,s.w,s.h,o),
+  co:(s,o)=>drawCoins(s.ctx,s.w,s.h,o),
+  al:(s,o)=>drawAlloc(s.ctx,s.w,s.h,o),
+  ng:(s,o)=>drawNeg(s.ctx,s.w,s.h,o),
+  te:(s,o)=>drawScatter(s.ctx,s.w,s.h,{rows:sample()}),
+  wk:(s,o)=>drawWork(s.ctx,s.w,s.h,o),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 170, s=>MINI[kind](s,o), 380); });
+const INFO = {
+  k:s=>drawGreedy(s.ctx,s.w,s.h,{alg:"k",k:99,compact:true,bgc:C["surface-2"]}),
+  n:s=>drawGreedy(s.ctx,s.w,s.h,{alg:"n",k:99,best:true,compact:true,bgc:C["surface-2"]}),
+  c:s=>drawCoins(s.ctx,s.w,s.h,{s:1,a:6,compact:true,bgc:C["surface-2"]}),
+};
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const fn=INFO[el.dataset.mini]; makeCanvas(el,0.62,160,fn); });
+grUpd(); coUpd(); alUpd(); ngUpd(); teUpd(); wkUpd();
+/* ================= LOOP / THEME / START ================= */
+let lastT=null;
+(function loop(t){ const dt=lastT==null?0:Math.min(0.05,(t-lastT)/1000); lastT=t; heroT=t/1000;
+  if(!reduce){ if(view==="overview" && hero.el.offsetParent) hero.redraw(); }
+  requestAnimationFrame(loop); })(0);
+
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
