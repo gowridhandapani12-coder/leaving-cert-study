@@ -79,3 +79,4 @@ localStorage prefix `es14-`.
 | 2026-11-21 | I.2 Making plans (5-hour scheduled run, 2nd page after English unseen poetry) | 23% → 26% (5-hour window 18% → 39%) |
 | 2026-11-26 | I.3 Weather and climate (5-hour scheduled run) | 1% → 4% (5-hour window 7% → 29%) |
 | 2026-11-29 | I.4 Travel and transport (5-hour scheduled run, 2nd page after English Question B). preview_start declined (unattended): checks ran in headless Edge via CDP on the local file (all views and labs at 1280 and 375 px: no console errors after one fix, no zero-size canvases, scrollWidth 375). Stopped after this page: 5-hour window reached 40%. | 27% → 30% (5-hour window 17% → 40%) |
+| 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |

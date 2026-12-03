@@ -77,3 +77,4 @@ Labs: Route by stages (delivery van S→T, 4 stages, 10 states, 18 arcs; tap tow
 | 2026-11-22 | 2.3 Minimum spanning trees (5-hour scheduled run, 1 page) | 43% → 45% (5-hour window 22% → 36%) |
 | 2026-11-26 | Nothing (weekly run 2026-11-25/26: not reached. The run started at 21:44 (weekly 62%), spent its time on Physics 3.6 (left as a draft), and the computer slept past the weekly reset (2026-11-26 09:00), so it stopped without building.) | 62% → 3% (new week) |
 | 2026-11-29 | 2.4 Shortest paths and dynamic programming (5-hour scheduled run, 2nd page after Physics 3.6) | 22% → 24% (5-hour window 6% → 20%) |
+| 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |
