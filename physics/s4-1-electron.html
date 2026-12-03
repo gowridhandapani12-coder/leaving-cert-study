@@ -1,0 +1,1829 @@
+<title>The Electron</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.predopts .btns button{min-width:92px}
+</style>
+
+<style>
+:root{--band-ink:#3b2b21}
+.homelink{display:block;font-weight:800;text-decoration:none;color:var(--terra-ink);margin:0 0 10px}
+.xlink{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);background:var(--surface)}
+.xlink:hover{border-color:var(--terra)}
+.working.wrap{white-space:normal;font-family:var(--f-body);font-size:.9rem}
+.spec-bullets{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:.92rem}
+</style>
+<style>
+.srt{display:grid;gap:8px;padding:12px 16px}
+.srt .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}
+.srt .row span{flex:1 1 220px;min-width:0}
+.srt .row.ok{border-color:var(--good)} .srt .row.no{border-color:var(--bad)}
+.srt .row small{display:block;color:var(--muted);font-size:.8rem}
+.rc-card{display:grid;gap:8px;padding:16px}
+.rc-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.rc-card .ico svg{width:24px;height:24px}
+.rc-card p{font-size:.9rem;margin:0}
+.rc-card p b{color:var(--terra)}
+</style>
+<style>
+.cases .rc-card canvas{width:100%;display:block;border-radius:12px}
+.sec td,.sec th{padding:4px 8px;text-align:right;font-family:var(--f-mono);font-size:.85rem;white-space:nowrap}
+.sec{border-collapse:collapse;width:100%}
+.sec tr+tr td{border-top:1px solid var(--line)}
+.secwrap{overflow-x:auto}
+.srt .row .btns button{padding:6px 10px;font-size:.85rem}
+.predopts .btns button{min-width:84px}
+</style>
+
+
+
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v9a6 6 0 0012 0V3"/><path d="M10 3v9a2 2 0 004 0V3"/></svg></div>
+        <div style="min-width:0"><b>The Electron</b><span>Leaving Cert Physics · Strand 4 · Section 4.1</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html" class="on" aria-current="page">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12M6 20h12M8 4l6 8-6 8"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <a class="homelink" href="index.html">⌂ Course home</a>
+      <details><summary>1 · Forces &amp; Motion</summary><ol><li class="link"><a href="s1-1-motion.html"><span class="mono">1.1</span>Motion in a straight line</a></li><li class="link"><a href="s1-2-forces.html"><span class="mono">1.2</span>Forces on a particle</a></li><li class="link"><a href="s1-3-hookes-law.html"><span class="mono">1.3</span>Stretching &amp; compressing</a></li><li class="link"><a href="s1-4-work-energy.html"><span class="mono">1.4</span>Work and energy</a></li><li class="link"><a href="s1-5-gravity.html"><span class="mono">1.5</span>Gravitational fields</a></li><li class="link"><a href="s1-6-circular-motion.html"><span class="mono">1.6</span>Circular motion</a></li></ol></details>
+      <details><summary>2 · Waves &amp; Energy</summary><ol><li class="link"><a href="s2-1-heat.html"><span class="mono">2.1</span>Heat &amp; temperature</a></li><li class="link"><a href="s2-2-travelling-waves.html"><span class="mono">2.2</span>Travelling waves</a></li><li class="link"><a href="refraction-lenses.html"><span class="mono">2.3</span>Refraction &amp; lenses</a></li><li class="link"><a href="s2-4-electromagnetic-energy.html"><span class="mono">2.4</span>Electromagnetic energy</a></li><li class="link"><a href="s2-5-sound-energy.html"><span class="mono">2.5</span>Sound</a></li><li class="link"><a href="s2-6-superposition.html"><span class="mono">2.6</span>Superposition</a></li><li class="link"><a href="s2-7-doppler.html"><span class="mono">2.7</span>Doppler effect</a></li></ol></details>
+      <details><summary>3 · Electricity &amp; Magnetism</summary><ol><li class="link"><a href="s3-1-charge.html"><span class="mono">3.1</span>Charge interactions</a></li><li class="link"><a href="s3-2-electric-fields.html"><span class="mono">3.2</span>Electric fields</a></li><li class="link"><a href="s3-3-circuits.html"><span class="mono">3.3</span>Electric circuits</a></li><li class="link"><a href="s3-4-magnetic-fields.html"><span class="mono">3.4</span>Magnetic fields</a></li><li class="link"><a href="s3-5-motor-effect.html"><span class="mono">3.5</span>Force on a current</a></li><li class="link"><a href="s3-6-induction.html"><span class="mono">3.6</span>Induction</a></li></ol></details>
+      <details open><summary>4 · Modern Physics</summary><ol><li class="here"><span class="mono">4.1</span>The electron</li><li><span class="mono">4.2</span>Photoelectric effect</li><li><span class="mono">4.3</span>Models of the atom</li><li><span class="mono">4.4</span>Radioactivity</li><li><span class="mono">4.5</span>E = mc²</li><li><span class="mono">4.6</span>Nuclear energy</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 4 · Section 4.1 · The electron</span>
+          <h1 style="margin-top:12px">Heat a metal.<br>Free its electrons.<br><em>Steer them with fields.</em></h1>
+          <p class="lede">The electron carries the smallest piece of charge there is. Balance a charged oil drop to find it, boil electrons off a hot cathode, test cathode rays the way the Victorians did, catch a beam in a metal cup, and bend it with electric and magnetic fields.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="A cathode ray tube: electrons leave a hot cathode, pass through the anode and are bent towards a positive plate before hitting a glowing screen"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/3</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the NCCA specification</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list">
+          <li><label><input type="checkbox" id="lo1"><span class="mono">4.1.1</span><span>analyse evidence supporting the existence and properties of the electron</span></label></li>
+          <li><label><input type="checkbox" id="lo2"><span class="mono">4.1.2</span><span>verify the basic principles of thermionic emission using secondary evidence</span></label></li>
+          <li><label><input type="checkbox" id="lo3"><span class="mono">4.1.3</span><span>predict the deflection of a beam of electrons in an electric and magnetic field</span></label></li>
+        </ul>
+        <p class="result" style="margin-top:10px">Students learn about:</p>
+        <ul class="spec-bullets"><li>the electron as the indivisible quantity of charge e = 1.602 × 10⁻¹⁹ C</li><li>hot cathodes (which are negative) producing cathode rays which were identified as beams of electrons</li><li>beams of electrons being deflected in uniform electric and magnetic fields.</li><li>electrons absorbed by metals.</li></ul>
+        <p class="result" style="margin-top:10px">The specification gives one value for 4.1: e = 1.602 × 10⁻¹⁹ C. The other relationships on this page come from earlier sections and are used to model the electron: Q = ne and I = Q/t (3.1, 3.3), energy gained eV = ½mv² (3.2 and 1.4), F = eE and E = V/d (3.2), F = Bev (3.5) and circular motion (1.6). Electron mass m = 9.11 × 10⁻³¹ kg.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Balance an oil drop, heat a cathode, test cathode rays, catch a beam in a metal cup and steer electrons with electric and magnetic fields. Every number updates live.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="charge">
+        <div class="labhead"><span class="pill t">Experiment: Millikan's oil drop (charge comes in lumps)</span><p class="goal">A tiny charged oil drop floats between two horizontal plates 5.0 mm apart. Adjust the voltage until the electric force up balances the weight down and the drop hangs still. Then qV/d = mg, so q = mgd/V. Record many drops and look at the charges.</p></div>
+        <div class="panel sim">
+          <canvas id="odC" aria-label="An oil drop between two charged plates, with its weight and the electric force drawn as arrows"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="odV">Voltage across the plates V <output id="odVo"></output></label><input type="range" id="odV" min="0" max="1000" step="1" value="200"></div>
+            <div class="ctl"><span class="lbl">Fine tune</span><div class="btns"><button id="odM10">−10 V</button><button id="odM1">−1 V</button><button id="odP1">+1 V</button><button id="odP10">+10 V</button></div></div>
+            <div class="ctl" style="grid-column:1/-1"><div class="btns"><button class="primary" id="odRec">Record this drop</button><button id="odNew">New drop</button><button id="odAuto">Measure 10 drops for me</button><button id="odClear">Clear table</button></div></div>
+          </div>
+          <div class="readout" id="odOut"></div>
+          <div class="working wrap" id="odWork"></div>
+          <div class="datapanel">
+            <div class="tablewrap"><table><thead><tr><th>drop</th><th>V (V)</th><th>q (×10⁻¹⁹ C)</th><th>n</th></tr></thead><tbody id="odTable"></tbody></table><div class="empty" id="odEmpty">No drops yet. Balance a drop and record it, or let the computer measure ten.</div></div>
+            <div class="graphbox"><canvas id="odGraph" aria-label="Graph of the charge on each drop against the whole number n"></canvas><p class="result" id="odResult"></p></div>
+          </div>
+        </div>
+        <p class="result">Simulated drops: radius 0.40–0.80 μm, oil density 880 kg m⁻³ (in the real experiment the mass comes from timing the drop as it falls). A drop counts as balanced when the two forces agree to within 2%. n is the whole number that best fits q ÷ e, where e is the biggest charge that fits every drop.</p>
+        <div class="tries"><div class="try"><b>1</b>Balance one drop. Is its charge a whole number times 1.6 × 10⁻¹⁹ C?</div><div class="try"><b>2</b>Measure ten drops. Why are there no drops with 2.4 × 10⁻¹⁹ C?</div><div class="try"><b>3</b>Turn the voltage to zero. Why does the drop fall? Make the voltage too big. What happens?</div></div>
+      </div>
+
+      <div class="lab" data-lab="therm" hidden>
+        <div class="labhead"><span class="pill t">Thermionic emission in a vacuum diode</span><p class="goal">A heated filament (the cathode) gives off electrons from its surface. A positive anode pulls them across the vacuum, and a milliammeter shows the current. Change the temperature and the anode voltage and see when a current flows.</p></div>
+        <div class="panel sim">
+          <canvas id="thC" aria-label="A vacuum diode: hot filament cathode, anode plate, heater supply, anode supply and milliammeter"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Heater</span><div class="btns" id="thOn"><button data-o="1" aria-pressed="true">On</button><button data-o="0" aria-pressed="false">Off (cold cathode)</button></div></div>
+            <div class="ctl"><label for="thT">Cathode temperature <output id="thTo"></output></label><input type="range" id="thT" min="1900" max="2500" step="50" value="2300"></div>
+            <div class="ctl"><label for="thV">Anode voltage <output id="thVo"></output></label><input type="range" id="thV" min="-60" max="200" step="5" value="100"></div>
+          </div>
+          <div class="readout" id="thOut"></div>
+          <div class="working wrap" id="thWork"></div>
+          <div class="graphbox" style="padding:0 16px 14px"><canvas id="thG" aria-label="Graph of anode current against anode voltage at this temperature"></canvas></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><span class="pill">Secondary evidence · LO 4.1.2</span><p class="goal">Saturation current from a tungsten filament at different temperatures (typical values, worked out from the Richardson–Dushman equation for a filament of area 10 mm²). Use the table to test the principles.</p></div>
+          <div class="secwrap" style="padding:0 16px"><table class="sec" id="thTable"></table></div>
+          <div class="graphbox" style="padding:10px 16px 14px"><canvas id="thS" aria-label="Graph of saturation current against filament temperature"></canvas></div>
+        </div>
+        <p class="result">Model: the cathode can give off at most a saturation current that rises steeply with temperature. Below saturation the electrons crowd near the cathode (space charge) and the current grows with the anode voltage. A negative anode repels the electrons, so no current flows. The tube is evacuated so electrons are not stopped by gas molecules.</p>
+        <div class="tries"><div class="try"><b>1</b>Make the anode negative. Why does the current stop? What does this tell you about the charge of the particles?</div><div class="try"><b>2</b>Turn the heater off. Why is there no current, even with a big anode voltage?</div><div class="try"><b>3</b>Use the table: by roughly what factor does the current rise for each 100 K? Why does the graph level off at high anode voltage?</div></div>
+      </div>
+
+      <div class="lab" data-lab="cathode" hidden>
+        <div class="labhead"><span class="pill t">Cathode rays: the evidence</span><p class="goal">In the 1800s, a high voltage across a tube with very little gas left in it made the glass glow opposite the cathode. Something travelled from the cathode. Try four classic tests and decide what each one shows about these "cathode rays".</p></div>
+        <div class="panel sim">
+          <canvas id="crC" aria-label="A cathode ray tube showing the chosen test"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Test</span><div class="btns" id="crMode"><button data-m="cross" aria-pressed="true">Maltese cross</button><button data-m="wheel" aria-pressed="false">Paddle wheel</button><button data-m="magnet" aria-pressed="false">Magnetic field</button><button data-m="plates" aria-pressed="false">Charged plates</button></div></div>
+            <div class="ctl"><span class="lbl">Field or plates</span><div class="btns" id="crPol"><button data-p="1" aria-pressed="true">Into page / top +</button><button data-p="-1" aria-pressed="false">Out of page / top −</button></div></div>
+            <div class="ctl"><span class="lbl">High voltage</span><div class="btns" id="crOn"><button data-o="1" aria-pressed="true">On</button><button data-o="0" aria-pressed="false">Off</button></div></div>
+          </div>
+          <div class="readout" id="crOut"></div>
+          <div class="working wrap" id="crWork"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><span class="pill">Analyse the evidence · LO 4.1.1</span><p class="goal">What does each observation tell you about the electron?</p></div>
+          <div class="srt" id="evList"></div>
+          <div class="readout" id="evOut"></div>
+          <div class="btns" style="padding:0 16px 14px"><button id="evReset">Shuffle and restart</button></div>
+        </div>
+        <p class="result">In 1897 J. J. Thomson measured the charge-to-mass ratio of cathode rays. It was the same whatever metal the cathode was made of, and about 1800 times bigger than for a hydrogen ion. Cathode rays are beams of electrons: tiny negative particles found in all matter.</p>
+        <div class="tries"><div class="try"><b>1</b>Maltese cross: why is the shadow sharp? What would a fuzzy shadow suggest?</div><div class="try"><b>2</b>Charged plates: the top plate is positive. Which way does the beam bend, and what does that tell you?</div><div class="try"><b>3</b>Magnetic field: reverse the field. Use the left-hand rule (remember the current is opposite to the electrons' motion).</div></div>
+      </div>
+
+      <div class="lab" data-lab="absorb" hidden>
+        <div class="labhead"><span class="pill t">Electrons absorbed by a metal (Perrin's cup)</span><p class="goal">A beam of electrons is bent by a magnet. Steer it into a metal cup connected to an electroscope. The cup absorbs the electrons, gains their charge and gets warm. Earth the cup and the charge flows away as a current.</p></div>
+        <div class="panel sim">
+          <canvas id="cpC" aria-label="An electron beam bent by a magnetic field into a metal cup that is connected to a gold-leaf electroscope"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="cpB">Magnetic field (bends the beam) <output id="cpBo"></output></label><input type="range" id="cpB" min="0" max="100" step="1" value="30"></div>
+            <div class="ctl"><label for="cpI">Beam current <output id="cpIo"></output></label><input type="range" id="cpI" min="1" max="20" step="1" value="5"></div>
+            <div class="ctl" style="grid-column:1/-1"><div class="btns"><button class="primary" id="cpEarth">Earth the cup</button><button id="cpRun" aria-pressed="true">Pause</button></div></div>
+          </div>
+          <div class="readout" id="cpOut"></div>
+          <div class="working wrap" id="cpWork"></div>
+        </div>
+        <p class="result">Model: accelerating voltage 2.0 kV, so each electron arrives with 2.0 keV (3.2 × 10⁻¹⁶ J), which becomes heat in the cup. The electroscope leaves open fully at about 200 nC. Time runs 5 times faster than real time.</p>
+        <div class="tries"><div class="try"><b>1</b>Steer the beam into the cup. What sign of charge does the electroscope gain?</div><div class="try"><b>2</b>Steer the beam away. Why does the charge stop growing?</div><div class="try"><b>3</b>Earth the cup. Where do the absorbed electrons go? How many leave each second when the beam current is 10 nA?</div></div>
+      </div>
+
+      <div class="lab" data-lab="efield" hidden>
+        <div class="labhead"><span class="pill t">Predict: an electron beam in a uniform electric field</span><p class="goal">An electron gun accelerates electrons through a voltage, then they pass between two parallel plates 5.0 cm long and 2.0 cm apart. The uniform field pushes them towards the positive plate: a parabola, like a ball thrown sideways. Predict where the spot lands, then check.</p></div>
+        <div class="panel sim">
+          <canvas id="efC" aria-label="An electron gun firing a beam between two parallel plates onto a screen"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="efA">Accelerating voltage <output id="efAo"></output></label><input type="range" id="efA" min="500" max="5000" step="100" value="2000"></div>
+            <div class="ctl"><label for="efP">Voltage across the plates (top plate) <output id="efPo"></output></label><input type="range" id="efP" min="-300" max="300" step="10" value="100"></div>
+          </div>
+          <div class="readout" id="efOut"></div>
+          <div class="working wrap" id="efWork"></div>
+        </div>
+        <p class="result">Screen 20 cm beyond the plates. Vertical distances are drawn bigger than horizontal ones so you can see the bend. Gravity is ignored: on an electron it is about 10¹⁴ times smaller than the electric force.</p>
+        <div class="tries"><div class="try"><b>1</b>Make the top plate negative. Which way does the beam go now?</div><div class="try"><b>2</b>Double the accelerating voltage. The electrons are faster, so do they bend more or less? By what factor does the spot move?</div><div class="try"><b>3</b>Find a setting where the beam hits a plate. How could you stop that happening?</div></div>
+      </div>
+
+      <div class="lab" data-lab="bfield" hidden>
+        <div class="labhead"><span class="pill t">Experiment: an electron beam in a magnetic field (fine beam tube)</span><p class="goal">Electrons from a gun enter a uniform magnetic field at right angles. The force Bev is always at right angles to their motion, so they go round in a circle of radius r = mv/(eB). Measure the radius at different accelerating voltages and find e/m from a graph.</p></div>
+        <div class="panel sim">
+          <canvas id="fbC" aria-label="A glass sphere with a glowing circular electron beam inside a magnetic field"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="fbV">Accelerating voltage V <output id="fbVo"></output></label><input type="range" id="fbV" min="100" max="300" step="10" value="200"></div>
+            <div class="ctl"><label for="fbB">Flux density B <output id="fbBo"></output></label><input type="range" id="fbB" min="0.8" max="2" step="0.05" value="1.2"></div>
+            <div class="ctl"><span class="lbl">Magnetic field</span><div class="btns" id="fbDir"><button data-d="1" aria-pressed="true">Out of the page (•)</button><button data-d="-1" aria-pressed="false">Into the page (×)</button></div></div>
+            <div class="ctl"><label for="fbE">Crossed electric field: plate voltage <output id="fbEo"></output></label><input type="range" id="fbE" min="0" max="1200" step="5" value="0"></div>
+            <div class="ctl" style="grid-column:1/-1"><div class="btns"><button class="primary" id="fbGo">Measure the radius</button><button id="fbSweep">Take a full set</button><button id="fbClear">Clear table</button></div></div>
+          </div>
+          <div class="readout" id="fbOut"></div>
+          <div class="working wrap" id="fbWork"></div>
+          <div class="datapanel">
+            <div class="tablewrap"><table><thead><tr><th>V (V)</th><th>r (cm)</th><th>r² (cm²)</th></tr></thead><tbody id="fbTable"></tbody></table><div class="empty" id="fbEmpty">No readings yet. Set the plate voltage to zero and take six or more.</div></div>
+            <div class="graphbox"><canvas id="fbGraph" aria-label="Graph of radius squared against accelerating voltage"></canvas><p class="result" id="fbResult"></p></div>
+          </div>
+        </div>
+        <p class="result">Simulated radius readings (from the glowing ring against a scale) with about ±2% scatter. eV = ½mv² and r = mv/(eB) give r² = (2m/(eB²)) V, so r² against V is a straight line through the origin with slope 2m/(eB²). Changing B clears the table. The crossed electric field comes from plates 5.0 cm apart; when eE = Bev the beam goes straight, so v = E/B.</p>
+        <div class="tries"><div class="try"><b>1</b>Raise the accelerating voltage. Does the circle get bigger or smaller? Why?</div><div class="try"><b>2</b>Take a full set and use the slope to find e/m. Compare it with 1.76 × 10¹¹ C kg⁻¹.</div><div class="try"><b>3</b>Turn up the plate voltage until the beam goes straight. Use v = E/B and check it against the speed from eV = ½mv².</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of the electron"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Three big pictures · LO 4.1.1 and 4.1.3</p><h2>The electron at a glance</h2></div><p>A cathode ray tube from end to end, charge that comes in lumps, and two different paths in two different fields.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Electrons in numbers</p><h2>How many, how fast?</h2></div><p>Worked out with Q = ne, I = Q/t, eV = ½mv² and r = mv/(eB).</p></div>
+        <div class="secwrap"><table class="sec" id="strT"></table></div>
+        <p class="result" style="margin-top:10px">Rounded values. At 25 kV the simple formula ½mv² = eV slightly overestimates the speed, because electrons are starting to get close to the speed of light (relativity, beyond this course).</p>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">Electron beams all around you · LO 4.1.1</p><h2>Where electron beams are used</h2></div><p>Starting points for your own research with secondary sources.</p></div>
+      <div class="around" id="around"></div>
+    </section>
+
+    <!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How the new exam works, what the question words mean, and unlimited practice with worked solutions.</p></div>
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Assessment split: 60% written exam, 40% investigation">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="218.7 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">60 / 40</text><text x="80" y="96" text-anchor="middle" class="dn2">of your grade</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Written exam · 60%</b><p>June of 6th year. Higher or Ordinary level. Covers all four strands.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Physics in Practice Investigation · 40%</b><p>One investigation from a brief set by the SEC, done in 6th year. The same task for both levels.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this chapter</h3>
+          <ol class="tips">
+            <li>e = <b>1.602 × 10⁻¹⁹ C</b>. Every charge is a whole number of e: Q = ne. Number of electrons = Q ÷ e.</li>
+            <li>Electrons per second in a current: <b>I ÷ e</b>. 1 A is 6.24 × 10¹⁸ electrons a second.</li>
+            <li>Thermionic emission needs a <b>hot cathode</b>, a <b>positive anode</b> and a <b>vacuum</b>. Say why each is needed.</li>
+            <li>Energy gained through a voltage V: <b>eV = ½mv²</b>. Use m = 9.11 × 10⁻³¹ kg.</li>
+            <li>Electric field: the beam bends towards the <b>positive plate</b> in a <b>parabola</b>. F = eE with E = V/d (d in metres).</li>
+            <li>Magnetic field: the force <b>Bev</b> is at right angles to the motion, so the path is a <b>circle</b> and the speed doesn't change. Left-hand rule with the current <b>opposite</b> to the electrons' motion.</li>
+            <li>r = mv/(eB): faster electrons make bigger circles; a stronger field makes smaller ones.</li>
+            <li>Analyse evidence: link each observation to a property (shadow → straight lines; bends to + plate → negative; same e/m for every cathode → in all matter).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Command words</h2></div><p>The learning outcomes for this section use analyse, verify and predict.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Unlimited practice</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="text" placeholder="e.g. 6.24e18 or 2.65e7" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill · LO 4.1.3</p><h2>Predict it</h2></div></div>
+          <canvas id="predC" aria-label="A beam of electrons, a diode or an oil drop for a prediction question"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns" data-g="0"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">40% of your grade</p><h2>Investigation skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">The labs on this page practise the skills the Physics in Practice Investigation rewards. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Learn the definitions: "define" questions want them word for word.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: thermionic, cathode, e/m, anode…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formula sheet</h2></div><p>The value of e from the specification, and the relationships from earlier sections used to model electrons.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill">Charge of the electron</span><span class="big">e = 1.602 × 10⁻¹⁹ C</span><dl><dt>sign</dt><dd>negative: −e</dd><dt>mass</dt><dd>m = 9.11 × 10⁻³¹ kg</dd><dt>e/m</dt><dd>1.76 × 10¹¹ C kg⁻¹</dd></dl><div class="ex">The smallest free charge: it cannot be split</div></div>
+        <div class="panel fcell"><span class="pill">Quantised charge</span><span class="big">Q = ne</span><dl><dt>n</dt><dd>a whole number of electrons</dd><dt>number</dt><dd>n = Q / e</dd></dl><div class="ex">1.0 nC = 6.24 × 10⁹ electrons</div></div>
+        <div class="panel fcell"><span class="pill">Electrons per second</span><span class="big">n/t = I / e</span><dl><dt>I</dt><dd>current, A</dd><dt>from</dt><dd>I = Q/t (3.3)</dd></dl><div class="ex">2.0 μA: 1.25 × 10¹³ electrons per second</div></div>
+        <div class="panel fcell"><span class="pill">Energy gained</span><span class="big">eV = ½mv²</span><dl><dt>V</dt><dd>accelerating voltage, V</dd><dt>1 eV</dt><dd>1.602 × 10⁻¹⁹ J</dd></dl><div class="ex">2000 V: v = 2.65 × 10⁷ m s⁻¹</div></div>
+        <div class="panel fcell"><span class="pill">Electric field</span><span class="big">F = eE</span><dl><dt>E</dt><dd>V/d between parallel plates, V m⁻¹</dd><dt>a</dt><dd>eE/m, towards the + plate</dd><dt>path</dt><dd>parabola</dd></dl><div class="ex">100 V, 2.0 cm: E = 5000 V m⁻¹, F = 8.0 × 10⁻¹⁶ N</div></div>
+        <div class="panel fcell"><span class="pill">Magnetic field</span><span class="big">F = Bev</span><dl><dt>direction</dt><dd>left-hand rule, current opposite to the electrons</dd><dt>path</dt><dd>circle (speed unchanged)</dd></dl><div class="ex">5.0 mT, 2.0 × 10⁷ m s⁻¹: F = 1.6 × 10⁻¹⁴ N</div></div>
+        <div class="panel fcell"><span class="pill a">Radius of the circle</span><span class="big">r = mv / (eB)</span><dl><dt>from</dt><dd>Bev = mv²/r (1.6)</dd><dt>fine beam tube</dt><dd>r² = (2m/(eB²)) V</dd></dl><div class="ex">200 V, 1.2 mT: r = 4.0 cm</div></div>
+        <div class="panel fcell"><span class="pill a">Crossed fields</span><span class="big">v = E / B</span><dl><dt>when</dt><dd>eE = Bev: the beam goes straight</dd><dt>use</dt><dd>velocity selector (Thomson)</dd></dl><div class="ex">E = 8400 V m⁻¹, B = 1.0 mT: v = 8.4 × 10⁶ m s⁻¹</div></div>
+        <div class="panel fcell"><span class="pill a">Oil drop</span><span class="big">q = mgd / V</span><dl><dt>balanced</dt><dd>qE = mg with E = V/d</dd><dt>result</dt><dd>q is always a whole number × e</dd></dl><div class="ex">m = 4.6 × 10⁻¹⁶ kg, d = 5.0 mm, 141 V: q = 1.6 × 10⁻¹⁹ C</div></div>
+      </div>
+      <footer>
+        <p>Built on section 4.1 of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/physics/" target="_blank" rel="noopener">Leaving Certificate Physics Specification</a> (NCCA, for introduction September 2025). Learning outcomes and content are quoted from the specification. Experiment readings are simulated; thermionic data are typical values from a model, not measurements.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font (shared keys with the other pages) ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--cream","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent","--band-ink"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("rl-theme","auto"), font = store.get("rl-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("rl-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("rl-font",font); applyFont(); });
+/* ---------- icons + topics ---------- */
+const ICON = {
+  charge:'<circle cx="12" cy="9" r="4"/><path d="M10 9h4"/><path d="M4 19h16M4 3h16"/>',
+  therm:'<path d="M5 18c1-2 2 2 3 0s2 2 3 0"/><path d="M17 5v14"/><path d="M10 12h4M12 10l2 2-2 2"/><circle cx="12" cy="12" r="10"/>',
+  cathode:'<path d="M3 9v6M3 12h3"/><path d="M6 8l13-4v16L6 16z"/><path d="M14 10l2 2-2 2"/>',
+  absorb:'<path d="M7 9v9a2 2 0 002 2h6a2 2 0 002-2V9"/><path d="M3 4c4 0 8 2 9 8"/><path d="M12 20v2"/>',
+  efield:'<path d="M4 5h16M4 19h16"/><path d="M3 12c6 0 11-1 16-5"/><path d="M9 5v-2M15 5v-2"/>',
+  bfield:'<circle cx="12" cy="12" r="9"/><path d="M12 21a6 6 0 010-12"/><circle cx="7" cy="7" r=".8"/><circle cx="17" cy="7" r=".8"/><circle cx="17" cy="17" r=".8"/>',
+  tv:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  micro:'<path d="M6 21h12M9 21v-3h6v3M10 18l-2-8 4-6 3 2-2 4 3 8"/>',
+  xray:'<path d="M12 3v18M7 7l10 10M17 7L7 17"/><circle cx="12" cy="12" r="3"/>',
+  weld:'<path d="M12 3v8"/><path d="M8 11h8l-4 6z"/><path d="M5 21h14"/>',
+  ring:'<circle cx="12" cy="12" r="8"/><path d="M12 4v3M20 12h-3M12 20v-3M4 12h3"/>',
+  aurora:'<path d="M3 18c3-6 6-6 9 0s6 6 9 0"/><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>',
+  amp:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>',
+  scope:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M5 11c2-4 3 4 5 0s3-4 5 0 3 4 4 0"/><path d="M8 20h8"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"charge", name:"The charge e", short:"Charge comes in lumps of e = 1.602 × 10⁻¹⁹ C. Balance an oil drop and find out for yourself.", tint:"var(--blush)"},
+  {id:"therm", name:"Thermionic emission", short:"A hot metal gives off electrons from its surface. A positive anode collects them across a vacuum.", tint:"var(--apricot)"},
+  {id:"cathode", name:"Cathode rays", short:"Rays from a hot, negative cathode cast shadows and bend in fields. They are beams of electrons.", tint:"var(--sage)"},
+  {id:"absorb", name:"Absorbed by metals", short:"A metal that catches a beam gains negative charge and gets hot. Earth it and the charge flows away.", tint:"var(--cream)"},
+  {id:"efield", name:"Electric deflection", short:"Between charged plates, electrons bend towards the positive plate in a parabola: F = eE.", tint:"var(--blush)"},
+  {id:"bfield", name:"Magnetic deflection", short:"In a magnetic field the force Bev is at right angles to the motion, so the beam goes in a circle.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const GG=9.8, TAU=2*Math.PI, QE=1.602e-19, ME=9.11e-31, EM=QE/ME;
+
+/* ---------- glossary: [term, also known as, definition, topic, formula] ---------- */
+const GLOSS = [
+  ["Electron","e⁻","A tiny particle with a negative charge of 1.602 × 10⁻¹⁹ C and a mass of 9.11 × 10⁻³¹ kg, found in every atom.","charge"],
+  ["Elementary charge","e","The charge on one electron (negative) or one proton (positive): 1.602 × 10⁻¹⁹ C. It is the smallest free charge.","charge","e = 1.602 × 10⁻¹⁹ C"],
+  ["Quantised charge","","Charge comes only in whole-number multiples of e. You can have 3e or 7e of charge, but never 2.5e.","charge","Q = ne"],
+  ["Coulomb","C","The unit of charge. One coulomb is the charge of about 6.24 × 10¹⁸ electrons.","charge"],
+  ["Electron mass","m","9.11 × 10⁻³¹ kg, about 1/1836 of the mass of a proton.","charge"],
+  ["Millikan's oil drop experiment","","Charged oil drops were held still between charged plates. Every charge measured was a whole number times the same small charge, e.","charge","q = mgd / V"],
+  ["Balanced drop","","An oil drop that hangs still because the electric force up equals its weight down: qV/d = mg.","charge","qE = mg"],
+  ["Thermionic emission","","The emission of electrons from the surface of a hot metal.","therm"],
+  ["Cathode","","The negative electrode. A hot cathode gives off electrons.","therm"],
+  ["Anode","","The positive electrode. It attracts the electrons from the cathode.","therm"],
+  ["Filament","heater","A thin wire heated by a current. In many tubes the filament itself is the cathode.","therm"],
+  ["Vacuum","","A space with (almost) no gas. Electrons can cross it without hitting gas molecules.","therm"],
+  ["Vacuum diode","thermionic valve","A glass tube with a hot cathode and an anode. Current flows only one way: when the anode is positive.","therm"],
+  ["Saturation current","","The biggest current a cathode can give at a given temperature: every electron it emits reaches the anode.","therm"],
+  ["Space charge","","The cloud of emitted electrons near the cathode. It repels new electrons, so below saturation the current depends on the anode voltage.","therm"],
+  ["Work function","","The minimum energy needed to free an electron from the surface of a metal (about 4.5 eV for tungsten). Heating gives some electrons enough energy.","therm"],
+  ["Richardson–Dushman equation","","A model for thermionic emission: the saturation current rises very steeply with temperature.","therm"],
+  ["Cathode rays","","Streams of electrons travelling from a negative cathode in an evacuated tube.","cathode"],
+  ["Crookes tube","discharge tube","An early glass tube with very little gas left inside, in which cathode rays were studied.","cathode"],
+  ["Maltese cross tube","","A cathode ray tube with a metal cross in the beam. The sharp shadow shows the rays travel in straight lines.","cathode"],
+  ["Paddle wheel tube","","A light wheel on rails in a cathode ray tube. It rolls away from the cathode, once taken as evidence the rays have momentum (partly a heating effect).","cathode"],
+  ["Fluorescence","","Glowing when struck by radiation or electrons. The glass or screen of a tube glows where cathode rays hit it.","cathode"],
+  ["Specific charge","e/m","The charge-to-mass ratio of a particle. For the electron it is 1.76 × 10¹¹ C kg⁻¹.","cathode","e/m = 1.76 × 10¹¹ C kg⁻¹"],
+  ["J. J. Thomson","","Measured e/m for cathode rays in 1897. It was the same for every cathode metal, so he concluded the rays were tiny particles in all matter: electrons.","cathode"],
+  ["Electron gun","","A hot cathode and a positive anode with a hole in it. Electrons are accelerated towards the anode and shoot through the hole as a narrow beam.","cathode"],
+  ["Cathode ray tube","CRT","An evacuated tube with an electron gun, deflecting plates or coils and a fluorescent screen. Used in old televisions and oscilloscopes.","cathode"],
+  ["Faraday cup","Perrin's cup","A metal cup that collects a beam of charged particles so their charge can be measured.","absorb"],
+  ["Gold-leaf electroscope","electroscope","A device that shows charge: its leaves spread apart when it is charged (section 3.1).","absorb"],
+  ["Earthing","grounding","Connecting a conductor to earth so charge can flow to or from it (section 3.1).","absorb"],
+  ["Beam current","","The charge carried by an electron beam each second. Electrons per second = I ÷ e.","absorb","n/t = I / e"],
+  ["Free electrons","conduction electrons","Electrons in a metal that can move about. Electrons absorbed by a metal join them.","absorb"],
+  ["Electronvolt","eV","The energy an electron gains when it is accelerated through 1 V: 1 eV = 1.602 × 10⁻¹⁹ J.","efield","1 eV = 1.602 × 10⁻¹⁹ J"],
+  ["Accelerating voltage","V","The potential difference between cathode and anode. Each electron gains energy eV.","efield","eV = ½mv²"],
+  ["Uniform electric field","","A field with the same strength and direction everywhere, as between parallel plates: E = V/d.","efield","E = V / d"],
+  ["Electric field strength","E","The force per unit charge, in N C⁻¹ or V m⁻¹ (section 3.2).","efield","E = F / q"],
+  ["Deflecting plates","","Parallel plates that bend an electron beam with an electric field. The beam bends towards the positive plate.","efield"],
+  ["Parabola","","The curved path of a particle with a steady sideways speed and a steady acceleration at right angles to it, like a ball thrown sideways.","efield"],
+  ["Magnetic flux density","B","The strength of a magnetic field, in tesla (T).","bfield"],
+  ["Force on a moving charge","F = Bev","A charge e moving at speed v at right angles to a field B feels a force Bev, at right angles to both (section 3.5).","bfield","F = Bev"],
+  ["Fleming's left-hand rule","","First finger Field, seCond finger Current, thuMb Motion (force). For electrons, the current points opposite to their motion.","bfield"],
+  ["Centripetal force","","The force towards the centre that keeps an object moving in a circle: F = mv²/r (section 1.6).","bfield","F = mv² / r"],
+  ["Fine beam tube","","A glass sphere with a little low-pressure gas that glows along the electron beam, so you can see the circle the beam makes in a magnetic field.","bfield"],
+  ["Helmholtz coils","","A pair of coils that make a uniform magnetic field between them. They provide B in the fine beam tube.","bfield"],
+  ["Crossed fields","velocity selector","Electric and magnetic fields at right angles. Electrons with v = E/B go straight through.","bfield","v = E / B"],
+  ["Radius of the path","r","r = mv/(eB): faster electrons or a weaker field give a bigger circle.","bfield","r = mv / (eB)"],
+];
+GLOSS.forEach((g,i)=>{ GLOSS[i]={t:g[0],aka:g[1],d:g[2],topic:g[3],f:g[4],id:"g-"+g[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")}; });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["thermionic emission","Thermionic emission"],["cathode rays","Cathode rays"],["anode","Anode"],["vacuum","Vacuum"],["electronvolt","Electronvolt"],["saturation","Saturation current"],["space charge","Space charge"],["work function","Work function"],["Thomson","J. J. Thomson"],["electron gun","Electron gun"],["Faraday cup","Faraday cup"],["electroscope","Gold-leaf electroscope"],["parabola","Parabola"],["left-hand rule","Fleming's left-hand rule"],["centripetal","Centripetal force"],["fine beam tube","Fine beam tube"],["quantised","Quantised charge"],["specific charge","Specific charge"]];
+
+
+/* ---------- glossary links + canvas helpers ---------- */
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\w*)(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function arrowHead(ctx,x,y,ang,color,size=8){ ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,-size*.5); ctx.lineTo(-size,size*.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function arrow(ctx,x1,y1,x2,y2,color,w=2.2){ line(ctx,x1,y1,x2,y2,color,w); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,9); }
+function dbl(ctx,x1,y1,x2,y2,color,w=2){ line(ctx,x1,y1,x2,y2,color,w); const a=Math.atan2(y2-y1,x2-x1); arrowHead(ctx,x2,y2,a,color,8); arrowHead(ctx,x1,y1,a+Math.PI,color,8); }
+function dimArrow(ctx,xa,xb,y,label,col){ line(ctx,xa,y,xb,y,col,1.4); arrowHead(ctx,xa,y,Math.PI,col,7); arrowHead(ctx,xb,y,0,col,7); line(ctx,xa,y-5,xa,y+5,col,1.2); line(ctx,xb,y-5,xb,y+5,col,1.2); if(label) text(ctx,label,(xa+xb)/2,y-5,col,F(12),"center"); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rrect(ctx,x,y,w,h,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.roundRect? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const s3 = x => (+x.toPrecision(3)).toString();
+const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup = n => String(n).split("").map(c=>SUP[c]||c).join("");
+function sci(x,d=3){ if(x===0) return "0"; let e=Math.floor(Math.log10(Math.abs(x))), ms=(x/Math.pow(10,e)).toFixed(d-1);
+  if(Math.abs(+ms)>=10){ e++; ms=(x/Math.pow(10,e)).toFixed(d-1); } return e===0? ms : `${ms} × 10${sup(e)}`; }
+function niceStep(r){ const p=Math.pow(10,Math.floor(Math.log10(r))); const m=r/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
+function trim(v){ return Math.abs(v)<1e-9? "0" : (+v.toPrecision(3)).toString(); }
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+function coilV(ctx,x,y1,y2,n,wd,col,lw=2){ const lead=Math.min(8,(y2-y1)*0.12), a=y1+lead, b=y2-lead, seg=(b-a)/(2*n);
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,a);
+  for(let i=0;i<2*n;i++) ctx.lineTo(x+(i%2?-1:1)*wd/2, a+seg*(i+0.5)); ctx.lineTo(x,b); ctx.lineTo(x,y2); ctx.stroke(); ctx.restore(); }
+function coilH(ctx,x1,x2,y,n,ht,col,lw=2){ const lead=Math.min(8,(x2-x1)*0.12), a=x1+lead, b=x2-lead, seg=(b-a)/(2*n);
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(a,y);
+  for(let i=0;i<2*n;i++) ctx.lineTo(a+seg*(i+0.5), y+(i%2?-1:1)*ht/2); ctx.lineTo(b,y); ctx.lineTo(x2,y); ctx.stroke(); ctx.restore(); }
+function massBlock(ctx,x,y,wd,ht,label){ rrect(ctx,x-wd/2,y,wd,ht,5,C.apricot,C.ink,1.4); text(ctx,label,x,y+ht/2+4,"#3b2b21",F(11),"center"); }
+function vdim(ctx,x,ya,yb,label,col){ line(ctx,x,ya,x,yb,col,1.4); line(ctx,x-5,ya,x+5,ya,col,1.2); line(ctx,x-5,yb,x+5,yb,col,1.2);
+  if(Math.abs(yb-ya)>16){ const d=yb>ya?1:-1; arrowHead(ctx,x,ya,-d*Math.PI/2,col,7); arrowHead(ctx,x,yb,d*Math.PI/2,col,7); }
+  if(label) text(ctx,label,x+8,(ya+yb)/2+4,col,F(12)); }
+function linfit(pts){ const n=pts.length; let sx=0,sy=0,sxx=0,sxy=0; pts.forEach(([x,y])=>{sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}); const m=(n*sxy-sx*sy)/(n*sxx-sx*sx); return [m,(sy-m*sx)/n]; }
+function linfit0(pts){ let sxx=0,sxy=0; pts.forEach(([x,y])=>{sxx+=x*x;sxy+=x*y;}); return [sxy/sxx,0]; }
+function plus(ctx,x,y,s,col,lw=2){ line(ctx,x-s,y,x+s,y,col,lw); line(ctx,x,y-s,x,y+s,col,lw); }
+function minus(ctx,x,y,s,col,lw=2.2){ line(ctx,x-s,y,x+s,y,col,lw); }
+function qsym(ctx,x,y,sg,s=4.5){ if(sg>0) plus(ctx,x,y,s,C.terra,2.2); else if(sg<0) minus(ctx,x,y,s,C.ray2,2.6); }
+function earthSym(ctx,x,y,col){ line(ctx,x-12,y,x+12,y,col,2); line(ctx,x-8,y+5,x+8,y+5,col,2); line(ctx,x-4,y+10,x+4,y+10,col,2); }
+const fq = q => (q>0?"+":q<0?"−":"")+s3(Math.abs(q));
+
+function scatter(s, pts, o){
+  const {ctx,w,h}=s; bg(ctx,w,h,o.bgc);
+  const padL=46,padR=12,padT=12,padB=34;
+  const xs=pts.map(p=>p[0]).concat(o.xr), ys=pts.map(p=>p[1]).concat(o.yr);
+  let x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  if(x1-x0<1e-9) x1+=1; if(y1-y0<1e-9) y1+=1;
+  const X=v=>padL+(v-x0)/(x1-x0)*(w-padL-padR), Y=v=>h-padB-(v-y0)/(y1-y0)*(h-padT-padB);
+  const ticks=(a,b)=>{ const st=niceStep((b-a)/4); const out=[]; for(let v=Math.ceil(a/st)*st; v<=b+1e-9; v+=st) out.push(+v.toFixed(10)); return out; };
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  ticks(x0,x1).forEach(v=>{ ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),h-padB); ctx.stroke(); text(ctx,trim(v),X(v),h-padB+14,C.muted,M(10),"center"); });
+  ticks(y0,y1).forEach(v=>{ ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(w-padR,Y(v)); ctx.stroke(); text(ctx,trim(v),padL-5,Y(v)+3,C.muted,M(10),"right"); });
+  text(ctx,o.xl,w-padR,h-6,C.ink,F(11),"right"); text(ctx,o.yl,padL+4,padT+10,C.ink,F(11));
+  if(o.fit){ const [m,c]=o.fit; ctx.save(); ctx.beginPath(); ctx.rect(padL,padT,w-padL-padR,h-padT-padB); ctx.clip(); line(ctx,X(x0),Y(m*x0+c),X(x1),Y(m*x1+c),C.olive,2,[6,4]); ctx.restore(); }
+  pts.forEach(p=>{ if(p[2]) circle(ctx,X(p[0]),Y(p[1]),4.5,null,C.olive,2); else { ctx.fillStyle=C.terra; ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),4.5,0,7); ctx.fill(); } });
+}
+/* ================= VIEWS / NAVIGATION ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "charge", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+const loIds=["lo1","lo2","lo3"]; const loState=store.get("s41-lo",{});
+loIds.forEach(id=>{ $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("s41-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=loIds.filter(id=>$(id).checked).length; $("stLO").textContent=`${lo}/${loIds.length}`; $("stLOb").style.width=(lo/loIds.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("s41-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+/* ================= LEARN ================= */
+const LEARN = {
+  charge:{ vis:[["oil",{V:141,m:4.6e-16,n:1,y:0.5}]], cap:"An oil drop with one extra electron hangs still between plates 5.0 mm apart at 141 V: the electric force up (qV/d) equals its weight (mg). Every drop ever balanced carried a whole number of these charges.",
+    keys:[["e","The electron carries the smallest free charge, e = 1.602 × 10⁻¹⁹ C. It cannot be split into smaller pieces."],["n","Charge is quantised: any charge is a whole number of electrons' worth, Q = ne. So the number of electrons in a charge is Q ÷ e."],["⚖","Millikan balanced charged oil drops: qV/d = mg. All his charges were whole-number multiples of the same e."]],
+    f:"Q = ne, with e = 1.602 × 10⁻¹⁹ C", mistake:"Thinking a drop could carry 2.4 × 10⁻¹⁹ C. That is 1.5e: half an electron does not exist." },
+  therm:{ vis:[["diode",{T:2300,on:1,Va:100,I:0.6}]], cap:"A vacuum diode: the hot filament (cathode) gives off electrons; the positive anode pulls them across the vacuum, and the milliammeter shows a current.",
+    keys:[["🔥","Thermionic emission: a hot metal gives off electrons from its surface. Heating gives some free electrons enough energy to escape (more than the work function)."],["+","A positive anode attracts the electrons, so a current flows. Make the anode negative and the electrons are pushed back: no current. Current flows only one way."],["∅","The tube is a vacuum so electrons are not stopped by gas molecules (and the hot filament doesn't burn). Hotter cathode, many more electrons: the current rises steeply."]],
+    f:"Hot cathode (−) → vacuum → anode (+)", mistake:"Saying the anode gives off the electrons. They come from the hot, negative cathode; the anode only collects them." },
+  cathode:{ vis:[["crt",{mode:"cross",on:1,pol:1,t:0.4}]], cap:"A Maltese cross in the path of cathode rays casts a sharp shadow on the glowing end of the tube: the rays travel in straight lines from the cathode.",
+    keys:[["→","Cathode rays come from a hot, negative cathode and travel in straight lines (sharp shadows). Where they hit the glass, it glows."],["−","They bend towards a positive plate and are bent by a magnet as a negative current would be: they are negatively charged."],["e","Thomson found the same e/m whatever the cathode metal, about 1800 times bigger than for hydrogen ions. Cathode rays are beams of electrons, found in all matter."]],
+    f:"e/m = 1.76 × 10¹¹ C kg⁻¹", mistake:"Calling cathode rays a kind of light. Light is not bent by electric or magnetic fields; cathode rays are, because they are charged particles." },
+  absorb:{ vis:[["cup",{bend:0.62,Q:120e-9,earthed:0,t:0.3}]], cap:"A magnet steers the beam into a metal cup. The cup absorbs the electrons, so it and the electroscope connected to it become negatively charged.",
+    keys:[["−","A metal that absorbs a beam of electrons gains their negative charge. This was Perrin's evidence (1895) that cathode rays carry negative charge."],["⏚","Earth the metal and the absorbed electrons flow away to earth as a current. Electrons per second = I ÷ e."],["🔥","Each electron arrives with kinetic energy eV, which becomes heat in the metal. A beam of current I through voltage V delivers power VI."]],
+    f:"electrons per second = I / e · power = VI", mistake:"Thinking the absorbed electrons vanish. They join the metal's free electrons: an insulated target charges up, an earthed one passes them on as a current." },
+  efield:{ vis:[["ef",{Va:2000,Vp:150}]], cap:"Electrons accelerated through 2000 V pass between plates with the top one positive. They bend up in a parabola, then travel straight to the screen.",
+    keys:[["⚡","An electron accelerated through V gains energy eV = ½mv². Through 2000 V it reaches about 2.7 × 10⁷ m s⁻¹."],["↑","Between parallel plates the field E = V/d is uniform, so the force F = eE is steady and points towards the positive plate."],["⌒","Steady speed along the plates plus steady acceleration across them gives a parabola, like a ball thrown sideways. After the plates it goes straight."]],
+    f:"F = eE · E = V/d · eV = ½mv²", mistake:"Bending the beam towards the negative plate. Electrons are negative: they are attracted to the positive plate." },
+  bfield:{ vis:[["beam",{V:200,B:1.2,dir:1,Ep:0}]], cap:"In a fine beam tube the glowing beam goes round in a circle. At 200 V in a 1.2 mT field the radius is 4.0 cm.",
+    keys:[["⊥","A magnetic field pushes a moving electron with a force F = Bev, at right angles to both the field and the motion."],["○","The force is always at right angles to the velocity, so it does no work: the speed stays the same and the path is a circle. Bev = mv²/r gives r = mv/(eB)."],["✋","Use the left-hand rule with the current pointing opposite to the electrons' motion. Reverse the field and the beam curves the other way."]],
+    f:"F = Bev · r = mv/(eB)", mistake:"Forgetting the electron is negative in the left-hand rule. Point your second finger opposite to the way the electrons move." },
+};
+
+/* ================= INFOGRAPHICS ================= */
+const CASES = [
+  ["crt","Inside a cathode ray tube","Hot cathode, accelerating anode, deflecting plates, glowing screen. The same idea lit every old television and oscilloscope.","cathode","var(--blush)"],
+  ["lumps","Charge comes in lumps","Charges measured on oil drops line up on steps of 1.6 × 10⁻¹⁹ C. There is nothing in between.","charge","var(--apricot)"],
+  ["paths","Two fields, two paths","Top: an electric field gives a parabola towards the positive plate. Bottom: a magnetic field gives a circle at constant speed.","bfield","var(--sage)"],
+];
+$("cases").innerHTML = CASES.map(([k,t,p,topic,tint])=>`<div class="panel rc-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tint}">${svg(topic)}</div><h3>${t}</h3></div><canvas data-case="${k}" aria-label="${t}"></canvas><p>${p}</p><div class="btns"><button data-go="labs" data-lab="${topic}">Open the lab</button></div></div>`).join("");
+const STR = [["Electrons in 1.0 C of charge","1.0 ÷ 1.602 × 10⁻¹⁹","6.24 × 10¹⁸"],["Electrons per second in a 2.0 A phone charger lead","2.0 ÷ 1.602 × 10⁻¹⁹","1.25 × 10¹⁹ s⁻¹"],["Speed after 1 V (1 eV of energy)","√(2 × 1.602 × 10⁻¹⁹ ÷ 9.11 × 10⁻³¹)","5.9 × 10⁵ m s⁻¹"],["Fine beam tube at 200 V","√(2 × 1.602 × 10⁻¹⁹ × 200 ÷ 9.11 × 10⁻³¹)","8.4 × 10⁶ m s⁻¹"],["Its circle in a 1.2 mT field","9.11 × 10⁻³¹ × 8.39 × 10⁶ ÷ (1.602 × 10⁻¹⁹ × 1.2 × 10⁻³)","4.0 cm"],["Old colour TV at 25 kV","simple formula 9.4 × 10⁷; with relativity","about 9 × 10⁷ m s⁻¹"],["Weight of an electron v electric force in 5000 V m⁻¹","8.9 × 10⁻³⁰ N v 8.0 × 10⁻¹⁶ N","about 10¹⁴ times smaller"]];
+$("strT").innerHTML = `<tr><th style="text-align:left">Situation</th><th>Working</th><th>Result</th></tr>` + STR.map(([n,wk,r])=>`<tr><td style="text-align:left;white-space:normal">${n}</td><td>${wk}</td><td>${r}</td></tr>`).join("");
+const AROUND = [
+  ["tv","Old televisions","A colour CRT TV had three electron guns. Coils deflected the beams across the screen 50 times a second. Research: why flat screens replaced them.",[["Cathode rays","real"]],"var(--blush)"],
+  ["scope","Oscilloscopes","Plates deflect the beam up and down with the signal voltage and sweep it across with a timebase. Research: how a modern digital oscilloscope does the same job.",[["Electric deflection","real"]],"var(--apricot)"],
+  ["micro","Electron microscopes","Magnetic coils focus electron beams the way glass lenses focus light, showing details far smaller than a light microscope can. Research: the smallest things they can image.",[["Magnetic deflection","real"]],"var(--sage)"],
+  ["xray","X-ray tubes","A hot cathode fires electrons at a metal target; when they are absorbed, a small part of their energy comes out as X-rays (section 4.2). Most becomes heat.",[["Absorbed by metals","real"]],"var(--cream)"],
+  ["weld","Electron beam welding","A focused beam is absorbed by metal parts, heating them enough to melt and join them, in a vacuum. Research: where it is used (aircraft, car parts).",[["Absorbed by metals","real"]],"var(--blush)"],
+  ["ring","Particle accelerators","Electric fields speed up electrons and magnetic fields bend them round a ring. Research: what synchrotron light sources are used for.",[["Magnetic deflection","real"]],"var(--sage)"],
+  ["aurora","Aurora","Fast charged particles from the Sun (including electrons) are steered by Earth's magnetic field towards the poles, where they make air glow. Research: why Ireland sometimes sees it.",[["Magnetic deflection","real"]],"var(--apricot)"],
+  ["amp","Valve amplifiers","Guitar amplifiers and old radios used thermionic valves: hot cathodes, anodes and a control grid. Research: why some musicians still prefer valves.",[["Thermionic emission","real"]],"var(--cream)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"charge",label:"Charge e",col:"var(--blush)",leaves:[["1.602 × 10⁻¹⁹ C","The smallest free charge."],["Q = ne","Whole numbers of e only."],["Oil drop","Millikan balanced drops."]]},
+  {id:"therm",label:"Thermionic",col:"var(--apricot)",leaves:[["Hot cathode","Emits electrons."],["Positive anode","Collects them."],["Vacuum","No collisions."],["One way","No current if anode −."]]},
+  {id:"cathode",label:"Cathode rays",col:"var(--sage)",leaves:[["Shadow","Straight lines."],["Bend to +","Negative charge."],["Same e/m","Electrons in all matter."]]},
+  {id:"absorb",label:"Absorbed",col:"var(--cream)",leaves:[["Cup charges −","Perrin's evidence."],["Earthed","Charge flows away."],["Heat","Energy eV each."]]},
+  {id:"efield",label:"Electric field",col:"var(--blush)",leaves:[["eV = ½mv²","Gun speeds them up."],["F = eE","Towards + plate."],["Parabola","Like a thrown ball."]]},
+  {id:"bfield",label:"Magnetic field",col:"var(--sage)",leaves:[["F = Bev","At right angles."],["Circle","Speed unchanged."],["r = mv/eB","Size of the circle."],["v = E/B","Crossed fields."]]},
+];
+
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["charge","What is the charge on an electron?","−1.602 × 10⁻¹⁹ C (written −e)."],
+  ["charge","What does it mean to say charge is quantised?","Charge only comes in whole-number multiples of e: Q = ne."],
+  ["charge","How many electrons make up a charge of 3.2 × 10⁻¹⁸ C?","n = Q/e = 3.2 × 10⁻¹⁸ ÷ 1.602 × 10⁻¹⁹ ≈ 20 electrons."],
+  ["charge","In Millikan's experiment, what two forces balance on a still oil drop?","The electric force up (qV/d) and the weight down (mg)."],
+  ["charge","What did Millikan's results show?","Every charge was a whole number times the same smallest charge, e."],
+  ["therm","What is thermionic emission?","The emission of electrons from the surface of a hot metal."],
+  ["therm","Name the electrode that emits electrons in a vacuum diode.","The cathode, which is heated and negative."],
+  ["therm","Why must a thermionic tube be evacuated?","So electrons are not stopped by collisions with gas molecules (and the hot filament does not burn away)."],
+  ["therm","Why does no current flow when the anode is negative?","The anode repels the negative electrons, so none reach it."],
+  ["therm","What happens to the saturation current as the cathode gets hotter?","It rises very steeply: many more electrons get enough energy to escape."],
+  ["therm","What is the saturation current?","The largest current at a given cathode temperature, when every emitted electron reaches the anode."],
+  ["cathode","What are cathode rays?","Beams of electrons from the negative cathode of an evacuated tube."],
+  ["cathode","What does the sharp shadow of a Maltese cross show?","Cathode rays travel in straight lines."],
+  ["cathode","How do we know cathode rays are negatively charged?","They bend towards a positive plate, are bent by a magnet like a negative current, and charge a collecting cup negatively."],
+  ["cathode","What did Thomson find when he measured e/m for different cathode metals?","The same value every time, so the particles are found in all matter."],
+  ["cathode","What is the specific charge (e/m) of the electron?","About 1.76 × 10¹¹ C kg⁻¹."],
+  ["absorb","What happens to an insulated metal cup that collects an electron beam?","It becomes negatively charged."],
+  ["absorb","What happens to the absorbed electrons if the cup is earthed?","They flow away to earth as a current."],
+  ["absorb","Why does a metal target hit by an electron beam get hot?","Each electron's kinetic energy (eV) becomes internal energy (heat) in the metal."],
+  ["absorb","How many electrons per second does a beam current of 1.0 μA deliver?","I/e = 1.0 × 10⁻⁶ ÷ 1.602 × 10⁻¹⁹ = 6.24 × 10¹² per second."],
+  ["efield","What energy does an electron gain when accelerated through a voltage V?","eV (joules). This becomes kinetic energy: eV = ½mv²."],
+  ["efield","What is one electronvolt?","The energy an electron gains through 1 V: 1.602 × 10⁻¹⁹ J."],
+  ["efield","Which way is an electron beam bent between charged plates?","Towards the positive plate."],
+  ["efield","What shape is an electron's path between parallel charged plates?","A parabola."],
+  ["efield","Why can the weight of an electron be ignored in a beam?","It is about 10¹⁴ times smaller than the electric force."],
+  ["bfield","What force acts on an electron moving at right angles to a magnetic field?","F = Bev, at right angles to both the field and the velocity."],
+  ["bfield","Why does a magnetic field not change an electron's speed?","The force is always at right angles to the motion, so it does no work."],
+  ["bfield","What is the radius of an electron's circular path in a field B?","r = mv/(eB)."],
+  ["bfield","When do crossed electric and magnetic fields let a beam go straight through?","When eE = Bev, that is v = E/B."],
+  ["bfield","How do you use the left-hand rule for an electron beam?","Point the second finger (current) opposite to the electrons' motion."],
+];
+
+
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">The</text><text x="${cx}" y="${cy+22}" text-anchor="middle">electron</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+
+let fcKnown = store.get("s41-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter((c,j)=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("s41-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("s41-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ shuffle(fcOrder); fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("s41-fc",fcKnown); fcBuild(); });
+fcBuild();
+/* ================= QUIZ ================= */
+// Written with the correct option first; the options are then rotated so the right answer moves between A, B, C and D.
+const QUIZ_SRC = [
+  ["charge","The charge on an electron is:",["−1.602 × 10⁻¹⁹ C","+1.602 × 10⁻¹⁹ C","−9.11 × 10⁻³¹ C","−1.0 C"],"The electron carries the elementary charge e, and it is negative."],
+  ["charge","Which of these charges could an oil drop carry?",["4.806 × 10⁻¹⁹ C","2.403 × 10⁻¹⁹ C","0.801 × 10⁻¹⁹ C","1.0 × 10⁻¹⁹ C"],"4.806 × 10⁻¹⁹ C = 3e. The others are not whole numbers of e (2.403 × 10⁻¹⁹ C is 1.5e)."],
+  ["charge","How many electrons pass a point each second when the current is 1.0 A?",["6.24 × 10¹⁸","1.602 × 10¹⁹","1.602 × 10⁻¹⁹","1.10 × 10³⁰"],"n/t = I/e = 1.0 ÷ 1.602 × 10⁻¹⁹ = 6.24 × 10¹⁸."],
+  ["therm","Thermionic emission is:",["The emission of electrons from the surface of a hot metal","The emission of light from a hot gas","The emission of electrons when light falls on a metal","The emission of heat from a metal"],"That is the definition. Electrons freed by light is the photoelectric effect (section 4.2)."],
+  ["therm","In a vacuum diode, a current flows only when:",["The cathode is hot and the anode is positive","The cathode is cold and the anode is positive","The cathode is hot and the anode is negative","Both electrodes are cold"],"Electrons must be emitted (hot cathode) and attracted across (positive anode)."],
+  ["therm","Why is a thermionic tube evacuated?",["So electrons are not stopped by collisions with gas molecules","So the cathode heats up faster","To give the electrons their negative charge","To make the glass glow"],"Gas molecules would scatter and stop the electrons (and the hot filament would burn)."],
+  ["therm","The cathode of a diode is made hotter. The saturation current:",["Increases steeply","Decreases","Stays the same","Reverses"],"Many more electrons get enough energy to escape from the surface."],
+  ["cathode","Cathode rays were identified as:",["Beams of electrons","Beams of protons","Electromagnetic waves","Beams of helium nuclei"],"Thomson's e/m measurements in 1897 showed they are tiny negative particles: electrons."],
+  ["cathode","A Maltese cross in a cathode ray tube casts a sharp shadow. This shows that cathode rays:",["Travel in straight lines","Are negatively charged","Have a large mass","Are a kind of light"],"A sharp shadow needs rays that travel in straight lines from the cathode."],
+  ["cathode","Cathode rays bend towards a positively charged plate. This shows they:",["Are negatively charged","Are positively charged","Have no charge","Travel in straight lines"],"Opposite charges attract."],
+  ["cathode","Thomson found the same e/m for cathode rays from every cathode metal. This suggests:",["Electrons are found in all matter","Each metal has its own kind of electron","Cathode rays are waves","The cathode is positive"],"The same particle comes out of every metal, so it is part of all atoms."],
+  ["absorb","An insulated metal cup collects a beam of electrons in a vacuum. The cup becomes:",["Negatively charged","Positively charged","Neutral","Magnetised"],"It absorbs the electrons and so gains their negative charge (Perrin, 1895)."],
+  ["absorb","A beam current of 2.0 μA falls on an earthed metal target. How many electrons does it absorb each second?",["1.25 × 10¹³","3.2 × 10⁻¹³","2.0 × 10⁶","1.6 × 10¹⁹"],"n/t = I/e = 2.0 × 10⁻⁶ ÷ 1.602 × 10⁻¹⁹ = 1.25 × 10¹³."],
+  ["absorb","A metal target hit by an electron beam gets hot. This shows that the beam carries:",["Energy","Positive charge","Protons","Light"],"Each electron's kinetic energy becomes heat when it is absorbed."],
+  ["efield","An electron is accelerated from rest through 1000 V. The energy it gains is:",["1.602 × 10⁻¹⁶ J","1.602 × 10⁻²² J","1000 J","9.11 × 10⁻²⁸ J"],"Energy = eV = 1.602 × 10⁻¹⁹ × 1000 = 1.602 × 10⁻¹⁶ J."],
+  ["efield","An electron beam passes between two horizontal plates, the top one positive. The beam:",["Bends upwards in a parabola","Bends downwards in a parabola","Goes round in a circle","Goes straight on"],"The force eE is steady and towards the positive plate, so the path is a parabola bending up."],
+  ["efield","Two plates 2.0 cm apart have 100 V across them. The force on an electron between them is:",["8.0 × 10⁻¹⁶ N","3.2 × 10⁻¹⁸ N","8.0 × 10⁻¹⁸ N","5.0 × 10³ N"],"E = V/d = 100 ÷ 0.020 = 5000 V m⁻¹; F = eE = 1.602 × 10⁻¹⁹ × 5000 = 8.0 × 10⁻¹⁶ N."],
+  ["efield","An electron is accelerated from rest through 500 V. Its speed is about:",["1.3 × 10⁷ m s⁻¹","1.8 × 10¹⁴ m s⁻¹","6.6 × 10⁶ m s⁻¹","3.0 × 10⁸ m s⁻¹"],"v = √(2eV/m) = √(2 × 1.602 × 10⁻¹⁹ × 500 ÷ 9.11 × 10⁻³¹) = 1.33 × 10⁷ m s⁻¹."],
+  ["bfield","An electron moves at right angles to a uniform magnetic field. Its path is:",["A circle","A parabola","A straight line","A spiral that speeds up"],"The force Bev is always at right angles to the motion, so it acts as a centripetal force."],
+  ["bfield","An electron moving at 2.0 × 10⁷ m s⁻¹ at right angles to a 5.0 mT field feels a force of:",["1.6 × 10⁻¹⁴ N","1.6 × 10⁻¹⁷ N","1.0 × 10⁵ N","6.4 × 10⁻¹⁵ N"],"F = Bev = 5.0 × 10⁻³ × 1.602 × 10⁻¹⁹ × 2.0 × 10⁷ = 1.6 × 10⁻¹⁴ N."],
+  ["bfield","Why does a magnetic field not change the speed of an electron moving through it?",["The force is at right angles to the motion, so it does no work","The electron is too light to feel it","The field is uniform","The force is zero"],"Work = force × distance moved along the force. Moving at right angles to the force means no work, so no change in kinetic energy."],
+  ["bfield","Electrons go straight through crossed electric and magnetic fields when:",["v = E/B","v = B/E","v = EB","E = B"],"Straight through when eE = Bev, so v = E/B."],
+];
+const QUIZ = QUIZ_SRC.map(([t,q,opts,why],i)=>{ const r=i%4, o=opts.slice(r).concat(opts.slice(0,r)); return [t,q,o,(4-r)%4,why]; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Analyse","Study or examine something in detail, break it down to bring out its parts and find connections.","Analyse evidence supporting the existence and properties of the electron."],
+  ["Verify","Give evidence to support the truth of a statement.","Verify the basic principles of thermionic emission using secondary evidence."],
+  ["Predict","Give an expected result based on a model or pattern, before testing it.","Predict the deflection of a beam of electrons in an electric and magnetic field."],
+  ["Describe","Give a detailed account of the main points, using words, diagrams and examples.","Describe how cathode rays are produced."],
+  ["Explain","Give a detailed account including reasons or causes.","Explain why the tube must be evacuated."],
+  ["Calculate","Obtain a numerical answer, showing the relevant stages in the working.","Calculate the speed of an electron accelerated through 2000 V."],
+  ["State","Give a short answer with no explanation needed.","State the charge on an electron."],
+  ["Define","Give the precise meaning of a word or phrase.","Define thermionic emission."],
+];
+
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = shuffle(QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic));
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("s41-best",null); if(best==null||pct>best) store.set("s41-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[0-9]/.test(g.t[0]) ? "#" : g.t[0].toUpperCase();
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("") + `<p class="result" style="grid-column:1/-1">General meanings to help you answer; always read the full question and the marks available.</p>`;
+function parseNum(s){
+  s=String(s).trim().replace(/\s+/g,"").replace(/,/g,".").replace(/[−–]/g,"-");
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,ch=>({"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-"})[ch]);
+  s=s.replace(/[x×*]10\^?/i,"e");
+  return parseFloat(s);
+}
+// Calculation trainer (e = 1.602 × 10⁻¹⁹ C, m = 9.11 × 10⁻³¹ kg, g = 9.8 m s⁻²)
+const eS="1.602 × 10⁻¹⁹", mS="9.11 × 10⁻³¹";
+const PTYPES = {
+  num:{ name:"Electrons in Q", gen(){ const a=pick([1,2,4,5,8]), p=pick([-9,-12,-15]), Q=a*Math.pow(10,p), n=Q/QE;
+    return { q:`How many electrons make up a charge of <b>${sci(Q,1)} C</b>?`, ans:n, unit:"electrons", steps:["Q = ne, so n = Q / e",`n = ${sci(Q,1)} ÷ ${eS}`,`n = ${sci(n)} electrons`] }; } },
+  flow:{ name:"Electrons per second", gen(){ const I=pick([0.5,1,2,5,10,20]), u=pick(["mA","μA"]), Ia=I*(u==="mA"?1e-3:1e-6), n=Ia/QE;
+    return { q:`An electron beam carries a current of <b>${I} ${u}</b>. How many electrons pass a point each second?`, ans:n, unit:"per second", steps:[`I = ${sci(Ia,2)} A`,"electrons per second = I / e",`= ${sci(Ia,2)} ÷ ${eS} = ${sci(n)} s⁻¹`] }; } },
+  qne:{ name:"Q = ne", gen(){ const n=rnd(2,12), Q=n*QE;
+    return { q:`An oil drop has gained <b>${n} extra electrons</b>. Calculate the size of its charge.`, ans:Q, unit:"C", steps:["Q = ne",`Q = ${n} × ${eS}`,`Q = ${sci(Q,4)} C (negative)`] }; } },
+  ke:{ name:"Energy eV", gen(){ const V=pick([50,100,250,500,1500,2000,5000]), E=QE*V;
+    return { q:`An electron is accelerated from rest through a potential difference of <b>${V} V</b>. Calculate the kinetic energy it gains, in joules.`, ans:E, unit:"J", steps:["Energy gained = eV",`= ${eS} × ${V}`,`= ${sci(E)} J`] }; } },
+  speed:{ name:"Speed from eV", gen(){ const V=pick([100,200,250,500,1000,2000,3000]), v=Math.sqrt(2*QE*V/ME);
+    return { q:`An electron is accelerated from rest through <b>${V} V</b>. Calculate its final speed.`, ans:v, unit:"m s⁻¹", steps:["eV = ½mv², so v = √(2eV / m)",`v = √(2 × ${eS} × ${V} ÷ ${mS})`,`v = √${sci(2*QE*V/ME)} = ${sci(v)} m s⁻¹`] }; } },
+  force:{ name:"F = eE", gen(){ const V=pick([50,100,150,200,300]), d=pick([1,2,4,5]), E=V/(d/100), F=QE*E;
+    return { q:`Two parallel plates <b>${d} cm</b> apart have <b>${V} V</b> across them. Calculate the force on an electron between the plates.`, ans:F, unit:"N", steps:[`E = V / d = ${V} ÷ ${s3(d/100)} = ${s3(E)} V m⁻¹`,"F = eE",`F = ${eS} × ${s3(E)} = ${sci(F)} N`] }; } },
+  acc:{ name:"Acceleration eE/m", gen(){ const V=pick([50,100,200]), d=pick([2,4,5]), E=V/(d/100), a=QE*E/ME;
+    return { q:`An electron is between parallel plates <b>${d} cm</b> apart with <b>${V} V</b> across them. Calculate its acceleration.`, ans:a, unit:"m s⁻²", steps:[`E = V / d = ${s3(E)} V m⁻¹`,`F = eE = ${sci(QE*E)} N`,`a = F / m = ${sci(QE*E)} ÷ ${mS} = ${sci(a)} m s⁻²`] }; } },
+  bev:{ name:"F = Bev", gen(){ const B=pick([0.5,1,2,5,10]), v=pick([1,2,3,5,8])*1e6, F=B*1e-3*QE*v;
+    return { q:`An electron moves at <b>${sci(v,1)} m s⁻¹</b> at right angles to a magnetic field of <b>${B} mT</b>. Calculate the force on it.`, ans:F, unit:"N", steps:["F = Bev",`F = ${s3(B*1e-3)} × ${eS} × ${sci(v,1)}`,`F = ${sci(F)} N`] }; } },
+  rad:{ name:"Radius r = mv/eB", gen(){ const B=pick([1,1.5,2,2.5]), v=pick([4,5,6,8])*1e6, r=ME*v/(QE*B*1e-3);
+    return { q:`An electron moving at <b>${sci(v,1)} m s⁻¹</b> enters a uniform magnetic field of <b>${B} mT</b> at right angles. Calculate the radius of its circular path.`, ans:r, unit:"m", steps:["Bev = mv²/r, so r = mv / (eB)",`r = ${mS} × ${sci(v,1)} ÷ (${eS} × ${s3(B*1e-3)})`,`r = ${sci(r)} m`] }; } },
+  sel:{ name:"Crossed: v = E/B", gen(){ const V=pick([200,300,400,500,600]), d=pick([2,4,5]), B=pick([1,2,2.5,4]), E=V/(d/100), v=E/(B*1e-3);
+    return { q:`In crossed fields, plates <b>${d} cm</b> apart have <b>${V} V</b> across them, and the magnetic field is <b>${B} mT</b>. Electrons go straight through undeflected. Calculate their speed.`, ans:v, unit:"m s⁻¹", steps:[`E = V / d = ${s3(E)} V m⁻¹`,"Undeflected: eE = Bev, so v = E / B",`v = ${s3(E)} ÷ ${s3(B*1e-3)} = ${sci(v)} m s⁻¹`] }; } },
+  oil:{ name:"Oil drop q", gen(){ const n=rnd(1,5), m=pick([2.0,3.0,4.0,5.0])*1e-16, d=pick([4,5,6]), V=+(m*GG*d/1000/(n*QE)).toPrecision(3), q=m*GG*(d/1000)/V;
+    return { q:`An oil drop of mass <b>${sci(m,2)} kg</b> is held still between plates <b>${d} mm</b> apart when the voltage is <b>${V} V</b>. Calculate the charge on the drop. How many electrons is that?`, ans:q, unit:"C", steps:["Balanced: qV/d = mg, so q = mgd / V",`q = ${sci(m,2)} × 9.8 × ${s3(d/1000)} ÷ ${V}`,`q = ${sci(q)} C = ${s3(q/QE)} e, so ${n} electron${n>1?"s":""}`] }; } },
+  em:{ name:"Find e/m", gen(){ const V=pick([150,200,250,300]), B=pick([1,1.2,1.5]), r=+(Math.sqrt(2*V/(EM*(B*1e-3)**2))*100).toPrecision(3), k=2*V/((B*1e-3)**2*(r/100)**2);
+    return { q:`In a fine beam tube, electrons accelerated through <b>${V} V</b> move in a circle of radius <b>${r} cm</b> in a field of <b>${B} mT</b>. Calculate e/m for the electron.`, ans:k, unit:"C kg⁻¹", steps:["eV = ½mv² and r = mv/(eB) give e/m = 2V / (B²r²)",`e/m = 2 × ${V} ÷ ((${s3(B*1e-3)})² × (${s3(r/100)})²)`,`e/m = ${sci(k)} C kg⁻¹`] }; } },
+};
+
+// Drill: predict it
+const WOPTS = { ef:["Up","Down"], bf:["Up","Down"], th:["Yes","No"], q:["Yes","No"] };
+function wwNew(){ const type=pick(["ef","bf","th","q"]), q={type};
+  if(type==="ef"){ q.top=pick([1,-1]); q.ans=q.top>0?0:1;
+    q.txt=`An electron beam travels to the right between two horizontal plates. The <b>top plate is ${q.top>0?"positive":"negative"}</b>. Which way is the beam deflected?`;
+    q.why=`Electrons are negative, so they are pulled towards the positive plate: the ${q.top>0?"top":"bottom"} one. The path is a parabola.`; }
+  else if(type==="bf"){ q.vd=pick([1,-1]); q.bd=pick([1,-1]); const up=q.vd*q.bd>0; q.ans=up?0:1;
+    q.txt=`An electron moves to the <b>${q.vd>0?"right":"left"}</b> through a magnetic field pointing <b>${q.bd>0?"out of":"into"}</b> the page. Which way is the force on it as it enters?`;
+    q.why=`Left-hand rule: first finger ${q.bd>0?"out of":"into"} the page (field), second finger to the ${q.vd>0?"left":"right"} (current is opposite to the electrons), so your thumb points ${up?"up":"down"}. The beam curves ${up?"up":"down"} in a circle.`; }
+  else if(type==="th"){ q.hot=pick([1,1,0]); q.pos=pick([1,-1]); const yes=q.hot&&q.pos>0; q.ans=yes?0:1;
+    q.txt=`In a vacuum diode the cathode is <b>${q.hot?"heated":"cold"}</b> and the anode is <b>${q.pos>0?"positive":"negative"}</b>. Does a current flow?`;
+    q.why= yes? "Yes: the hot cathode emits electrons and the positive anode attracts them across the vacuum." : !q.hot? "No: a cold cathode does not emit electrons, so there is nothing to carry the current." : "No: the negative anode repels the electrons, so they never reach it."; }
+  else { const k=pick([1,2,3,4,5,6,7,8]), half=pick([0,0,1]); q.val=half? (k+0.5)*QE : k*QE; q.ans=half?1:0;
+    q.txt=`Could an oil drop carry a charge of <b>${sci(q.val,4)} C</b>?`;
+    q.why=`${sci(q.val,4)} ÷ ${eS} = ${s3(q.val/QE)}. ${half?"That is not a whole number of electrons, so no.":"That is a whole number of electrons, so yes."}`; }
+  return q; }
+let dq = { q:null, sel:null, shown:false, streak:0 };
+let predC=null;
+function pdNew(){ dq={...dq,q:wwNew(),sel:null,shown:false};
+  $("predQ").innerHTML=dq.q.txt;
+  $("predOpts").querySelector(".btns").innerHTML=WOPTS[dq.q.type].map((t,i)=>`<button data-a="${i}">${t}</button>`).join("");
+  $("predFb").innerHTML=""; if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||dq.shown) return; dq.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(dq.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const ok=dq.sel===dq.q.ans; dq.streak=ok?dq.streak+1:0; dq.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> Answer: <b>${WOPTS[dq.q.type][dq.q.ans]}</b>. ${dq.q.why}${ok?` Streak: ${dq.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+
+// Long questions
+const LONGQ = [
+  { title:"Thermionic emission and the electron gun", intro:"In an electron gun, a heated cathode emits electrons, which are accelerated through a potential difference of 2500 V towards an anode with a small hole in it. The tube is evacuated.",
+    parts:[["a","Define thermionic emission.",6,"The emission of electrons (3) from the surface of a hot metal (3)."],
+      ["b","Explain why (i) the cathode is heated, (ii) the anode is positive, (iii) the tube is evacuated.",9,"(i) heating gives electrons enough energy to escape from the metal surface (3); (ii) the positive anode attracts and accelerates the negative electrons (3); (iii) so the electrons are not stopped by collisions with gas molecules (3)."],
+      ["c","Calculate the kinetic energy of an electron as it reaches the anode, in joules.",6,"E = eV (3) = 1.602 × 10⁻¹⁹ × 2500 = 4.0 × 10⁻¹⁶ J (3)."],
+      ["d","Calculate the speed of the electron at the anode.",9,"½mv² = eV (3); v² = 2 × 4.005 × 10⁻¹⁶ ÷ 9.11 × 10⁻³¹ = 8.79 × 10¹⁴ (3); v = 3.0 × 10⁷ m s⁻¹ (2.97 × 10⁷) (3)."],
+      ["e","The beam current is 0.50 mA. Calculate the number of electrons reaching the screen each second, and the power delivered to the screen.",9,"n/t = I/e = 0.50 × 10⁻³ ÷ 1.602 × 10⁻¹⁹ (3) = 3.1 × 10¹⁵ per second (3); power = VI = 2500 × 0.50 × 10⁻³ = 1.25 W (3)."]] },
+  { title:"Deflecting a beam with an electric field", intro:"Electrons travelling at 2.0 × 10⁷ m s⁻¹ enter the space between two horizontal parallel plates, midway between them. The plates are 4.0 cm long and 2.0 cm apart, with 150 V across them. The top plate is positive.",
+    parts:[["a","Calculate the electric field strength between the plates.",6,"E = V/d (3) = 150 ÷ 0.020 = 7500 V m⁻¹ (3)."],
+      ["b","Calculate the force on an electron between the plates and its acceleration.",9,"F = eE = 1.602 × 10⁻¹⁹ × 7500 = 1.2 × 10⁻¹⁵ N (3); a = F/m (3) = 1.2015 × 10⁻¹⁵ ÷ 9.11 × 10⁻³¹ = 1.3 × 10¹⁵ m s⁻² (3)."],
+      ["c","Calculate the time each electron spends between the plates.",6,"t = L/v (3) = 0.040 ÷ 2.0 × 10⁷ = 2.0 × 10⁻⁹ s (3)."],
+      ["d","Calculate how far the electrons are deflected by the time they leave the plates, and state the direction.",9,"s = ½at² (3) = 0.5 × 1.32 × 10¹⁵ × (2.0 × 10⁻⁹)² = 2.6 × 10⁻³ m = 2.6 mm (3); upwards, towards the positive plate (3)."],
+      ["e","Describe the shape of the path between the plates and after them. Explain why the weight of the electrons can be ignored.",9,"A parabola between the plates (3); a straight line after them (3); the weight (about 8.9 × 10⁻³⁰ N) is far smaller than the electric force (about 10⁻¹⁵ N) (3)."]] },
+  { title:"Electrons in a magnetic field", intro:"In a fine beam tube, electrons are accelerated through 250 V and then enter a uniform magnetic field of flux density 1.2 mT at right angles. Take e/m = 1.76 × 10¹¹ C kg⁻¹.",
+    parts:[["a","Calculate the speed of the electrons.",6,"½mv² = eV, so v = √(2(e/m)V) (3) = √(2 × 1.76 × 10¹¹ × 250) = 9.4 × 10⁶ m s⁻¹ (3)."],
+      ["b","Explain why the beam moves in a circle at a constant speed.",9,"The force Bev is at right angles to the velocity (3); it acts as a centripetal force towards a centre (3); it does no work, so the kinetic energy and speed do not change (3)."],
+      ["c","Show that r = mv/(eB) and calculate the radius of the circle.",9,"Bev = mv²/r (3), so r = mv/(eB) (3); r = 9.38 × 10⁶ ÷ (1.76 × 10¹¹ × 1.2 × 10⁻³) = 0.044 m = 4.4 cm (3)."],
+      ["d","A student measures the radius as 4.45 cm. Use eV = ½mv² and r = mv/(eB) to show that e/m = 2V/(B²r²), and calculate e/m from the measurement.",9,"From the two equations, v = 2V/(Br), so e/m = v²/(2V) = 2V/(B²r²) (3); e/m = 2 × 250 ÷ ((1.2 × 10⁻³)² × (0.0445)²) (3) = 1.75 × 10¹¹ C kg⁻¹ (3)."],
+      ["e","Predict what happens to the circle if (i) B is doubled, (ii) the field is reversed.",6,"(i) the radius halves (r ∝ 1/B) (3); (ii) the beam curves the other way (3)."]] },
+];
+const RAG = ["State the charge on an electron and its mass","Use Q = ne to count electrons","Use I/e to find electrons per second","Describe Millikan's oil drop experiment and what it showed","Define thermionic emission","Explain the roles of the hot cathode, positive anode and vacuum","Use secondary data to show how emission depends on temperature","Describe the evidence that cathode rays are negative particles","Explain what happens when a metal absorbs an electron beam","Use eV = ½mv² for an electron gun","Predict and calculate deflection between charged plates","Predict the direction of the force in a magnetic field (left-hand rule)","Use r = mv/(eB) and v = E/B"];
+const SKILLS = [["Control variables","Keep the plate spacing and drop mass fixed while you balance; change one thing at a time.","Oil drop lab"],["Collect primary data","Measure at least ten drops and repeat any that look odd.","Oil drop lab"],["Spot a pattern","Look for clusters in the charges: they sit on whole-number steps of e.","Oil drop lab"],["Use secondary data","Use a published table of emission current against temperature to test a claim, and judge how reliable it is.","Thermionic lab"],["Link evidence to a conclusion","For each observation, say which property of the electron it supports, and how strongly.","Cathode rays lab"],["Make and test a prediction","Predict where the spot lands before you change the plate voltage.","Electric deflection lab"],["Plot a linearising graph","Plot r² against V so the graph is a straight line; use its slope to find e/m.","Magnetic deflection lab"],["Work safely","Electron tubes use high voltages and thin glass: use the school's shielded apparatus and let a teacher set up the supplies.","All labs"]];
+let pType="num", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{
+  const x=parseNum($("paIn").value);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a number first, for example 0.25 or 3e-3.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= Math.abs(pCur.ans)*0.02;
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Check: use e = 1.602 × 10⁻¹⁹ C and m = 9.11 × 10⁻³¹ kg, convert cm to m and mT to T, and type powers of ten as e.g. 6.24e18. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const ragState=store.get("s41-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("s41-rag",ragState); ragRender(); });
+ragRender();
+const skState=store.get("s41-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("s41-skills",skState); });
+function sorter(listId,outId,DATA,NAMES,S){
+  $(listId).innerHTML = S.order.map(k=>{ const [d,c,note]=DATA[k], a=S.ans[k];
+    return `<div class="row ${a==null?"":a===c?"ok":"no"}"><span>${d}${a!=null?`<small>${a===c?"✓":"✗"} ${note}</small>`:""}</span><div class="btns">${Object.keys(NAMES).map(x=>`<button data-k="${k}" data-v="${x}" ${a!=null?"disabled":""}>${NAMES[x]}</button>`).join("")}</div></div>`; }).join("");
+  const done=Object.keys(S.ans).length, right=Object.entries(S.ans).filter(([k,a])=>a===DATA[k][1]).length;
+  setReadout($(outId),[["Sorted",`${done} / ${DATA.length}`],["Correct",`${right}`],["Score",done?Math.round(right/done*100)+"%":"–"]]);
+}
+/* ================= DRAWINGS ================= */
+const noise = f => 1+(Math.random()*2-1)*f;
+const lbl = (ctx,t,x,y,col,fs,al) => text(ctx,t,x,y,col||C.ink,F(fs||12),al||"center");
+function plotCurve(s,fn,o){ const {ctx,w,h}=s; bg(ctx,w,h,o.bgc); const padL=50,padR=12,padT=12,padB=30, [x0,x1]=o.xr, [y0,y1]=o.yr;
+  const X=v=>padL+(v-x0)/(x1-x0)*(w-padL-padR), Y=v=>h-padB-(v-y0)/(y1-y0)*(h-padT-padB);
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  o.xt.forEach(v=>{ ctx.beginPath(); ctx.moveTo(X(v),padT); ctx.lineTo(X(v),h-padB); ctx.stroke(); text(ctx,String(v),X(v),h-padB+14,C.muted,M(10),"center"); });
+  const st=niceStep((y1-y0)/4); for(let v=Math.ceil(y0/st)*st; v<=y1+1e-12; v+=st){ ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(w-padR,Y(v)); ctx.stroke(); text(ctx,trim(v),padL-5,Y(v)+3,C.muted,M(10),"right"); }
+  if(y0<0) line(ctx,padL,Y(0),w-padR,Y(0),C.muted,1.2);
+  if(x0<0) line(ctx,X(0),padT,X(0),h-padB,C.muted,1.2);
+  ctx.save(); ctx.strokeStyle=C.olive; ctx.lineWidth=2.2; ctx.beginPath(); for(let k=0;k<=240;k++){ const x=x0+(x1-x0)*k/240, y=fn(x); k?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore();
+  if(o.mx!=null) circle(ctx,X(o.mx),Y(fn(o.mx)),5.5,C.terra,C.surface,2);
+  text(ctx,o.xl,w-padR,h-6,C.ink,F(11),"right"); text(ctx,o.yl,padL+4,padT+10,C.ink,F(11)); }
+const eDot = (ctx,x,y,r=2.6) => circle(ctx,x,y,r,C.ray2);
+function glass(ctx,x,y,w,h,r){ rrect(ctx,x,y,w,h,r,C.glass,C["glass-edge"],1.6); }
+function battery(ctx,x,y,lab,col,fs){ line(ctx,x-7,y-9,x-7,y+9,col,2); line(ctx,x+3,y-5,x+3,y+5,col,3.4); if(lab) text(ctx,lab,x-2,y+22,col,F(fs||11),"center"); }
+function fieldDots(ctx,x0,y0,x1,y1,out,col,step){ const st=step||26; for(let x=x0+st/2;x<x1;x+=st) for(let y=y0+st/2;y<y1;y+=st){ if(out) circle(ctx,x,y,1.8,col); else { line(ctx,x-3,y-3,x+3,y+3,col,1.2); line(ctx,x-3,y+3,x+3,y-3,col,1.2); } } }
+
+// 1. Oil drop between plates
+const OD_D=0.005;
+function drawOil(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, top=h*0.16, bot=h*0.84, xl=w*(cp?0.08:0.1), xr=w*(cp?0.92:0.78);
+  rrect(ctx,xl,top-8,xr-xl,8,3,C.terra,C.ink,1.2); rrect(ctx,xl,bot,xr-xl,8,3,C.olive,C.ink,1.2);
+  text(ctx,`+ ${o.V} V`,xl+6,top-14,C.terra,F(fs)); text(ctx,"0 V",xl+6,bot+24,C.olive,F(fs));
+  if(!cp){ for(let k=1;k<=4;k++){ const x=xl+(xr-xl)*k/5; arrow(ctx,x,top+12,x,top+34,C.sage,1.4); } text(ctx,"E",xl+(xr-xl)*0.2+8,top+30,C.sage,F(11)); }
+  const cx=(xl+xr)/2, y=top+8+(bot-top-16)*o.y, W=o.m*GG, Fe=o.n*QE*o.V/OD_D, R=cp?6:8;
+  if(!cp){ circle(ctx,cx,y,26,null,C.line,1.2); line(ctx,cx-30,y,cx+30,y,C.line,1); text(ctx,"microscope view",cx+30,y-22,C.muted,F(10),"left"); }
+  const Lw=cp?26:40, Le=Math.min(cp?60:95,Lw*Fe/W);
+  if(Le>2) arrow(ctx,cx-(cp?8:10),y-R-1,cx-(cp?8:10),y-R-1-Le,C.terra,2.4);
+  arrow(ctx,cx+(cp?8:10),y+R+1,cx+(cp?8:10),y+R+1+Lw,C.olive,2.4);
+  circle(ctx,cx,y,R,C.apricot,C.ink,1.4);
+  text(ctx,`${o.n}e`,cx,y+4,"#3b2b21",F(cp?8:10),"center");
+  if(Le>2) text(ctx,"qV/d",cx-(cp?12:16),y-R-Le/2,C.terra,F(fs),"right");
+  text(ctx,"mg",cx+(cp?12:16),y+R+Lw/2+4,C.olive,F(fs),"left");
+  if(!cp){ const bx=xr+14; text(ctx,"d = 5.0 mm",bx,(top+bot)/2,C.muted,F(11)); vdim(ctx,bx-6,top,bot,"",C.muted); }
+}
+
+// 2. Vacuum diode
+const TH_K=2e-5, TH_AREA=1e-5;
+const thIs = T => 6e5*TH_AREA*T*T*Math.exp(-4.5/(8.617e-5*T));
+const thI = (T,Va,on) => (!on||Va<=0)? 0 : Math.min(thIs(T), TH_K*Math.pow(Va,1.5));
+function drawDiode(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, cx=w*0.5, cy=h*0.4, rx=Math.min(w*0.36,h*0.55), ry=h*0.28;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,7); ctx.fillStyle=C.glass; ctx.fill(); ctx.strokeStyle=C["glass-edge"]; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore();
+  const fx=cx-rx*0.55, ax=cx+rx*0.55, y1=cy-ry*0.55, y2=cy+ry*0.55, hot=o.on? Math.max(0,Math.min(1,(o.T-1800)/700)) : 0;
+  if(hot>0){ ctx.save(); ctx.globalAlpha=0.12+0.28*hot; circle(ctx,fx,cy,ry*0.42,C.apricot); ctx.restore(); }
+  coilV(ctx,fx,y1,y2,5,cp?8:12,hot>0.6?C.terra:hot>0?C.apricot:C.muted,2.2);
+  rrect(ctx,ax-3,y1-6,7,y2-y1+12,2,C.olive,C.ink,1.2);
+  if(!cp){ text(ctx,"cathode (hot)",fx,cy-ry-6,C.ink,F(11),"center"); text(ctx,"anode",ax,cy-ry-6,C.ink,F(11),"center"); text(ctx,"vacuum",cx,cy+ry*0.85,C.muted,F(10),"center"); }
+  // electrons
+  const n = o.I>0? Math.max(2,Math.round(14*Math.min(1,o.I/Math.max(o.Imax||o.I,1e-9)))) : 0;
+  for(let k=0;k<n;k++){ const ph=((o.t||0)*0.9 + k/n)%1, x=fx+8+(ax-fx-14)*ph, yy=cy+Math.sin(k*2.4)*ry*0.35; eDot(ctx,x,yy,cp?2:2.6); }
+  if(o.on && o.I<=0 && hot>0.3){ for(let k=0;k<7;k++){ const a=k*0.9+(o.t||0)*2; eDot(ctx,fx+10+6*Math.cos(a)+k*1.5,cy+ry*0.4*Math.sin(k*1.7+(o.t||0)),cp?2:2.4); } }
+  // circuits
+  const by=h*0.86;
+  line(ctx,fx,y2,fx,by,C.ink,1.6); line(ctx,ax,y2+6,ax,by,C.ink,1.6);
+  const mx=cx+(ax-cx)*0.2;
+  line(ctx,fx,by,mx-14,by,C.ink,1.6); line(ctx,mx+14,by,ax,by,C.ink,1.6);
+  circle(ctx,mx,by,13,C.surface,C.ink,1.6); text(ctx,"mA",mx,by+4,C.ink,F(cp?9:10),"center");
+  const bx=cx-(cx-fx)*0.35; ctx.save(); ctx.fillStyle=C.surface; ctx.fillRect(bx-10,by-12,20,24); ctx.restore();
+  const s=o.Va>=0?-1:1; line(ctx,bx-7*s,by-9,bx-7*s,by+9,C.ink,2); line(ctx,bx+3*s,by-5,bx+3*s,by+5,C.ink,3.4);
+  text(ctx,`${o.Va} V`,bx,by+(cp?22:26),C.ink,F(fs),"center");
+  if(!cp){ text(ctx,o.on?"heater on":"heater off",fx-14,(y2+by)/2,o.on?C.terra:C.muted,F(11),"right"); text(ctx,`I = ${o.I>=1e-3?s3(o.I*1000)+" mA":o.I>0?s3(o.I*1e6)+" μA":"0"}`,mx,by-20,C.terra,F(12),"center"); }
+}
+
+// 3. Cathode ray tube with four tests
+function drawCRT(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, x0=w*0.04, x1=w*(o.mode==="cross"?0.72:0.9), yT=h*0.18, yB=h*0.82, cy=(yT+yB)/2;
+  glass(ctx,x0,yT,x1-x0,yB-yT,(yB-yT)*0.3);
+  const kx=x0+(cp?12:18), ax=x0+(x1-x0)*0.2, sx=x1-6;
+  rrect(ctx,kx-3,cy-(yB-yT)*0.22,6,(yB-yT)*0.44,2,C.ray2,C.ink,1);
+  if(!cp){ text(ctx,"cathode −",kx,yB+16,C.ray2,F(11),"left"); text(ctx,"anode +",ax,yB+16,C.terra,F(11),"center"); }
+  const on=o.on!==0, mode=o.mode, t=o.t||0;
+  if(mode!=="cross"){ line(ctx,ax,yT+6,ax,cy-6,C.terra,3); line(ctx,ax,cy+6,ax,yB-6,C.terra,3); }
+  else { line(ctx,ax,yB-8,ax,yB-20,C.terra,3); }
+  // deflection
+  let dy=0, zx0=x0+(x1-x0)*0.42, zx1=x0+(x1-x0)*0.66;
+  if(mode==="plates"){ rrect(ctx,zx0,cy-(yB-yT)*0.36,zx1-zx0,5,2,o.pol>0?C.terra:C.ray2,null); rrect(ctx,zx0,cy+(yB-yT)*0.36-5,zx1-zx0,5,2,o.pol>0?C.ray2:C.terra,null);
+    text(ctx,o.pol>0?"+":"−",zx1+8,cy-(yB-yT)*0.34,o.pol>0?C.terra:C.ray2,F(fs+2)); text(ctx,o.pol>0?"−":"+",zx1+8,cy+(yB-yT)*0.36,o.pol>0?C.ray2:C.terra,F(fs+2)); dy=-o.pol; }
+  if(mode==="magnet"){ fieldDots(ctx,zx0,yT+8,zx1,yB-8,o.pol<0,C.sage,cp?16:22); if(!cp) text(ctx,o.pol>0?"B into page":"B out of page",(zx0+zx1)/2,yT-6,C.sage,F(11),"center"); dy=o.pol; }
+  const amp=(yB-yT)*0.3, Yat=x=>{ if(!dy||x<=zx0) return cy; const u=Math.min(1,(x-zx0)/(zx1-zx0)); const yIn=cy+dy*amp*0.45*u*u; if(x<=zx1) return yIn; return yIn+dy*amp*0.9*(x-zx1)/(sx-zx1); };
+  if(mode==="cross"){ // wide fan from cathode, cross casts shadow
+    const crx=x0+(x1-x0)*0.5, cs=(yB-yT)*0.16;
+    if(on){ ctx.save(); ctx.globalAlpha=0.16; ctx.fillStyle=C.ray; ctx.beginPath(); ctx.moveTo(kx,cy-(yB-yT)*0.2); ctx.lineTo(sx,yT+6); ctx.lineTo(sx,yB-6); ctx.lineTo(kx,cy+(yB-yT)*0.2); ctx.fill(); ctx.restore(); }
+    rrect(ctx,crx-2,cy-cs,4,cs*2,1,C.olive,null); rrect(ctx,crx-cs,cy-2,cs*2,4,1,C.olive,null); line(ctx,crx,cy+cs,crx,yB-4,C.olive,1.4);
+    const k=(sx-kx)/(crx-kx), sc=cs*k;
+    if(on){ ctx.save(); ctx.globalAlpha=0.55; rrect(ctx,sx-4,yT+6,6,yB-yT-12,3,C.ray3||C.ray,null); ctx.restore();
+      rrect(ctx,sx-5,cy-sc,8,sc*2,1,"#3b2b21",null); }
+    { const ix=w*0.865, R=Math.min(w*0.115,(yB-yT)*0.46), arm=R*0.62, th=Math.max(4,R*0.16);
+      line(ctx,sx+4,yT+10,ix-R*0.7,cy-R*0.7,C.line,1,[3,4]); line(ctx,sx+4,yB-10,ix-R*0.7,cy+R*0.7,C.line,1,[3,4]);
+      circle(ctx,ix,cy,R,on?null:C.glass,C["glass-edge"],1.4);
+      if(on){ ctx.save(); ctx.globalAlpha=0.75; circle(ctx,ix,cy,R,C.ray3||C.ray); ctx.restore(); ctx.save(); ctx.globalAlpha=0.85; ctx.fillStyle="#3b2b21"; ctx.fillRect(ix-th/2,cy-arm,th,arm*2); ctx.fillRect(ix-arm,cy-th/2,arm*2,th); ctx.restore(); }
+      if(!cp) text(ctx,"screen, face on",ix,yB+16,C.muted,F(11),"center"); }
+    if(on) for(let j=0;j<10;j++){ const ph=(t*0.8+j/10)%1, ang=(j%5-2)/2*0.22, x=kx+(sx-kx)*ph, y=cy+(x-kx)*Math.tan(ang)+((j*7)%5-2)*3; if(!(Math.abs(x-crx)<4&&Math.abs(y-cy)<cs) && y>yT+6 && y<yB-6) eDot(ctx,x,y,cp?1.8:2.3); }
+    if(!cp){ text(ctx,"metal cross",crx,yT-6,C.olive,F(11),"center"); text(ctx,"shadow",sx-10,cy-sc-6,C.ink,F(11),"right"); }
+    return; }
+  if(mode==="wheel"){ const wx=x0+(x1-x0)*(0.32+(on?0.5*((t*0.12)%1):0.1)), wr=(yB-yT)*0.18, ang=on?t*3:0;
+    line(ctx,ax+6,cy+wr+2,sx-4,cy+wr+2,C.muted,1.6);
+    circle(ctx,wx,cy,wr*0.22,C.surface,C.olive,1.6);
+    for(let k=0;k<6;k++){ const a=ang+k*Math.PI/3; line(ctx,wx,cy,wx+wr*Math.cos(a),cy+wr*Math.sin(a),C.olive,3); }
+    if(!cp) text(ctx,"paddle wheel rolls →",wx,yT-6,C.olive,F(11),"center"); }
+  if(on){ ctx.save(); ctx.strokeStyle=C.ray; ctx.globalAlpha=0.45; ctx.lineWidth=5; ctx.beginPath(); for(let x=kx+4;x<=sx;x+=4){ const y=Math.max(yT+6,Math.min(yB-6,Yat(x))); x===kx+4?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke(); ctx.restore();
+    const ys=Math.max(yT+8,Math.min(yB-8,Yat(sx))); ctx.save(); ctx.globalAlpha=0.6; circle(ctx,sx-2,ys,cp?6:9,C.ray3||C.ray); ctx.restore(); circle(ctx,sx-2,ys,3,C.ray);
+    for(let j=0;j<8;j++){ const ph=(t*0.9+j/8)%1, x=kx+4+(sx-kx-4)*ph; eDot(ctx,x,Math.max(yT+6,Math.min(yB-6,Yat(x))),cp?1.8:2.3); } }
+  if(!cp) text(ctx,"screen glows",sx,yT-6,C.muted,F(11),"right");
+}
+
+// 4. Perrin's cup
+const CP_XA=0.2, CP_XE=0.74, CP_XC=0.68;
+const cpY = (bend,u) => 0.68 - bend*0.62*u*u;   // u = fraction along the bend region; y as a fraction of the height
+const cpInCup = bend => { const u=(CP_XC-CP_XA)/(CP_XE-CP_XA), y=cpY(bend,u); return Math.abs(y-0.32)<0.06; };
+function drawCup(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, x0=w*0.03, x1=w*0.8, yT=h*0.14, yB=h*0.88;
+  glass(ctx,x0,yT,x1-x0,yB-yT,18);
+  const kx=w*0.07, ax=w*CP_XA, y0=h*0.68;
+  rrect(ctx,kx-3,y0-14,6,28,2,C.ray2,null); line(ctx,ax,y0-22,ax,y0-6,C.terra,3); line(ctx,ax,y0+6,ax,y0+22,C.terra,3);
+  fieldDots(ctx,ax+10,yT+8,x1-8,yB-8,true,C.sage,cp?18:24);
+  const cx0=w*CP_XC, cx1=w*0.76, cyc=h*0.32, ch=h*0.07;
+  ctx.save(); ctx.strokeStyle=C.olive; ctx.lineWidth=cp?4:5; ctx.beginPath(); ctx.moveTo(cx0,cyc-ch); ctx.lineTo(cx1,cyc-ch); ctx.lineTo(cx1,cyc+ch); ctx.lineTo(cx0,cyc+ch); ctx.stroke(); ctx.restore();
+  const into=cpInCup(o.bend);
+  // beam
+  const pts=[]; for(let x=ax;x<=x1-4;x+=3){ const u=Math.max(0,(x/w-CP_XA)/(CP_XE-CP_XA)); const y=cpY(o.bend,u)*h; pts.push([x,y]); if(y<yT+6) break; if(into && x>=cx0+4) break; }
+  ctx.save(); ctx.strokeStyle=C.ray; ctx.globalAlpha=0.5; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(kx+4,y0); pts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.stroke(); ctx.restore();
+  const all=[[kx+4,y0],...pts]; for(let j=0;j<7;j++){ const p=all[Math.floor(((o.t||0)*0.7+j/7)%1*(all.length-1))]; eDot(ctx,p[0],p[1],cp?1.8:2.4); }
+  // electroscope
+  const ex=w*0.9, ey=h*0.5, frac=Math.min(1,Math.abs(o.Q)/200e-9), ang=(6+54*frac)*Math.PI/180;
+  line(ctx,cx1,cyc,ex,cyc,C.ink,1.6); line(ctx,ex,cyc,ex,ey,C.ink,1.6); circle(ctx,ex,cyc,cp?4:6,C.olive,C.ink,1);
+  rrect(ctx,ex-w*0.07,ey-6,w*0.14,h*0.36,8,null,C.line,1.4);
+  const L=h*0.2; line(ctx,ex,ey,ex+L*Math.sin(ang),ey+L*Math.cos(ang),C.apricot,cp?3:4); line(ctx,ex,ey,ex-L*Math.sin(ang),ey+L*Math.cos(ang),C.apricot,cp?3:4);
+  if(o.Q>1e-9 && !cp){ text(ctx,"−",ex+L*Math.sin(ang)+8,ey+L*Math.cos(ang),C.ray2,F(14),"left"); text(ctx,"−",ex-L*Math.sin(ang)-8,ey+L*Math.cos(ang),C.ray2,F(14),"right"); }
+  if(o.earthed){ line(ctx,ex,cyc,ex+w*0.05,cyc,C.ink,1.6); line(ctx,ex+w*0.05,cyc,ex+w*0.05,cyc+16,C.ink,1.6); earthSym(ctx,ex+w*0.05,cyc+16,C.ink); }
+  if(!cp){ text(ctx,"metal cup",(cx0+cx1)/2,cyc-ch-8,C.olive,F(11),"center"); text(ctx,"electroscope",ex,yB+8,C.ink,F(11),"center"); text(ctx,"B out of page",x1-10,yB-10,C.sage,F(11),"right"); }
+}
+
+// 5. Electric deflection (physical model)
+const EF_D=0.02, EF_L=0.05, EF_S=0.20;
+function efCalc(Va,Vp){ const v=Math.sqrt(2*QE*Va/ME), E=Vp/EF_D, Fm=QE*E, a=Fm/ME, t=EF_L/v, y1=0.5*a*t*t;
+  let hit=null; if(Math.abs(y1)>=EF_D/2){ hit=v*Math.sqrt(EF_D/Math.abs(a)); }
+  const slope=a*EF_L/(v*v), ys=y1+slope*EF_S; return {v,E,F:Math.abs(Fm),a,t,y1,ys,hit}; }
+function drawEf(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, fs=cp?10:12, R=efCalc(o.Va,o.Vp);
+  const xa=-0.035, xb=EF_L+EF_S+0.01, X=x=>8+(x-xa)/(xb-xa)*(w-16), cyp=h*0.5, sy=(h*0.5-16)/0.045, Y=y=>cyp-y*sy;
+  // gun
+  rrect(ctx,X(-0.034),cyp-12,X(-0.008)-X(-0.034),24,5,C["surface-2"],C.line,1.2); line(ctx,X(-0.03),cyp-7,X(-0.03),cyp+7,C.ray2,3); line(ctx,X(-0.012),cyp-10,X(-0.012),cyp-3,C.terra,2.4); line(ctx,X(-0.012),cyp+3,X(-0.012),cyp+10,C.terra,2.4);
+  // plates
+  const pc=o.Vp>=0? [C.terra,C.ray2] : [C.ray2,C.terra];
+  rrect(ctx,X(0),Y(EF_D/2)-5,X(EF_L)-X(0),5,2,o.Vp===0?C.muted:pc[0],null); rrect(ctx,X(0),Y(-EF_D/2),X(EF_L)-X(0),5,2,o.Vp===0?C.muted:pc[1],null);
+  if(o.Vp!==0){ text(ctx,o.Vp>0?"+":"−",X(EF_L)+6,Y(EF_D/2)+2,pc[0],F(fs+3)); text(ctx,o.Vp>0?"−":"+",X(EF_L)+6,Y(-EF_D/2)+6,pc[1],F(fs+3)); }
+  // screen
+  const sx=X(EF_L+EF_S); rrect(ctx,sx,Y(0.045),5,Y(-0.045)-Y(0.045),2,C.sage,null);
+  // path
+  const hide=o.hide, path=[]; for(let k=0;k<=160;k++){ const x=-0.008+(EF_L+EF_S+0.008)*k/160; let y;
+    if(hide||x<=0) y=0; else if(x<=EF_L) y=0.5*R.a*(x/R.v)**2; else y=R.y1+R.a*EF_L/(R.v*R.v)*(x-EF_L);
+    if(!hide && R.hit!=null && x>=R.hit){ path.push([R.hit,Math.sign(R.a)*EF_D/2]); break; }
+    if(Math.abs(y)>0.045){ break; } path.push([x,y]); }
+  ctx.save(); ctx.strokeStyle=C.ray; ctx.globalAlpha=0.5; ctx.lineWidth=4; ctx.beginPath(); path.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke(); ctx.restore();
+  for(let j=0;j<6;j++){ const p=path[Math.floor(((o.t||0)*0.8+j/6)%1*(path.length-1))]; if(p) eDot(ctx,X(p[0]),Y(p[1]),cp?1.8:2.4); }
+  const last=path[path.length-1]; if(last && Math.abs(last[0]-(EF_L+EF_S))<0.003){ ctx.save(); ctx.globalAlpha=0.6; circle(ctx,sx+2,Y(last[1]),cp?6:8,C.ray3||C.ray); ctx.restore(); circle(ctx,sx+2,Y(last[1]),3,C.ray); }
+  if(!cp){ text(ctx,"electron gun",X(-0.021),cyp+28,C.muted,F(11),"center"); text(ctx,"plates 5.0 cm long, 2.0 cm apart",X(EF_L/2),Y(EF_D/2)-12,C.muted,F(11),"center"); text(ctx,"screen",sx-4,Y(0.045)-4,C.muted,F(11),"right"); line(ctx,X(0),cyp,sx,cyp,C.line,1,[3,5]); text(ctx,"not to scale",w-10,h-6,C.muted,F(10),"right"); }
+}
+
+// 6. Fine beam tube (numerical path)
+const FB_R=0.08, FB_PD=0.05, FB_Y0=-0.068;
+function fbPath(V,Bm,dir,Ep){ const v0=Math.sqrt(2*QE*V/ME), B=Bm*1e-3*dir, E=Ep/FB_PD, pts=[[0,FB_Y0]]; let x=0,y=FB_Y0,vx=v0,vy=0, out=false;
+  const acc=(vx,vy)=>[EM*B*(-vy), EM*B*vx - EM*E];
+  const ds=0.0006; for(let k=0;k<1100;k++){ const sp=Math.hypot(vx,vy)||1, dt=ds/sp;
+    const [ax1,ay1]=acc(vx,vy), mx=vx+ax1*dt/2, my=vy+ay1*dt/2, [ax2,ay2]=acc(mx,my);
+    x+=mx*dt; y+=my*dt; vx+=ax2*dt; vy+=ay2*dt; pts.push([x,y]);
+    if(Math.hypot(x,y)>FB_R*0.97){ out=true; break; }
+    if(k>40 && Math.hypot(x,y-pts[0][1])<ds*0.8) break; }
+  return {pts,out}; }
+function drawBeam(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact, cx=w*0.5, cy=h*0.52, Rp=Math.min(w*0.4,h*0.42), S=Rp/FB_R, X=x=>cx+x*S, Y=y=>cy-y*S;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,Rp,0,7); ctx.fillStyle=C.glass; ctx.fill(); ctx.strokeStyle=C["glass-edge"]; ctx.lineWidth=1.8; ctx.stroke(); ctx.clip();
+  fieldDots(ctx,cx-Rp,cy-Rp,cx+Rp,cy+Rp,o.dir>0,C.sage,cp?18:26); ctx.restore();
+  if(o.Ep>0){ rrect(ctx,cx-Rp*0.7,cy-Rp-10,Rp*1.4,5,2,C.ray2,null); rrect(ctx,cx-Rp*0.7,cy+Rp+5,Rp*1.4,5,2,C.terra,null); if(!cp){ text(ctx,"−",cx+Rp*0.7+8,cy-Rp-4,C.ray2,F(14)); text(ctx,"+",cx+Rp*0.7+8,cy+Rp+12,C.terra,F(14)); } }
+  rrect(ctx,X(-0.03),Y(FB_Y0)-5,X(0)-X(-0.03),10,3,C.olive,C.ink,1);
+  const P=o.path||fbPath(o.V,o.B,o.dir,o.Ep||0);
+  ctx.save(); ctx.strokeStyle=C.ray; ctx.globalAlpha=0.55; ctx.lineWidth=cp?4:6; ctx.beginPath(); P.pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle=C.ray; ctx.lineWidth=1.4; ctx.beginPath(); P.pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke(); ctx.restore();
+  for(let j=0;j<8;j++){ const p=P.pts[Math.floor(((o.t||0)*0.25+j/8)%1*(P.pts.length-1))]; eDot(ctx,X(p[0]),Y(p[1]),cp?1.8:2.4); }
+  if(!cp){ text(ctx,"electron gun",X(-0.03),Y(FB_Y0)+20,C.olive,F(11),"left"); text(ctx,o.dir>0?"B out of page (•)":"B into page (×)",w-8,16,C.sage,F(11),"right");
+    if(o.ring){ const r=o.ring; dimArrow(ctx,X(-r),X(r),Y(FB_Y0+r),"2r",C.terra); } }
+}
+
+// Drill picture
+function drawWhich(ctx,w,h,o){ const q=o.q; if(!q){ bg(ctx,w,h,o.bgc); return; }
+  if(q.type==="ef"){ drawEf(ctx,w,h,{Va:2000,Vp:q.top*180,hide:!o.shown,compact:true,bgc:o.bgc}); return; }
+  if(q.type==="th"){ const I=o.shown?thI(2300,q.pos*100,q.hot):0; drawDiode(ctx,w,h,{T:q.hot?2300:300,on:q.hot,Va:q.pos*100,I,Imax:I,compact:true,bgc:o.bgc,t:0.3}); return; }
+  if(q.type==="q"){ bg(ctx,w,h,o.bgc); lbl(ctx,`q = ${sci(q.val,4)} C`,w/2,h*0.4,C.ink,18); lbl(ctx,`e = ${eS} C`,w/2,h*0.4+28,C.muted,13);
+    if(o.shown) lbl(ctx,`q ÷ e = ${s3(q.val/QE)}`,w/2,h*0.4+56,q.ans===0?C.good:C.bad,15); return; }
+  bg(ctx,w,h,o.bgc); fieldDots(ctx,10,10,w-10,h-10,q.bd>0,C.sage,26);
+  const cx=w*0.5, cy=h*0.5; eDot(ctx,cx,cy,7); arrow(ctx,cx,cy,cx+q.vd*60,cy,C.ray2,2.6); lbl(ctx,"v",cx+q.vd*66,cy-8,C.ray2,13);
+  if(o.shown){ const up=q.vd*q.bd>0; arrow(ctx,cx,cy,cx,cy+(up?-50:50),C.terra,2.8); lbl(ctx,"F",cx+12,cy+(up?-40:46),C.terra,13);
+    ctx.save(); ctx.strokeStyle=C.ray; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); const r=70; ctx.arc(cx,cy+(up?-r:r),r,up?Math.PI/2:-Math.PI/2,up?(q.vd>0?Math.PI/2-1:Math.PI/2+1):(q.vd>0?-Math.PI/2+1:-Math.PI/2-1),up?q.vd>0:q.vd<0); ctx.stroke(); ctx.restore(); }
+  lbl(ctx,q.bd>0?"B out of page":"B into page",w-60,20,C.sage,11);
+}
+/* ================= LABS ================= */
+function wireSorter(listId,S,render){ $(listId).addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b||b.disabled) return; S.ans[b.dataset.k]=b.dataset.v; render(); }); }
+const grp = id => [...$(id).querySelectorAll("button")];
+
+// 1. Oil drop
+const od = { V:200, m:0, n:1, y:0.5, rows:[], count:0 };
+const odW = () => od.m*GG, odFe = () => od.n*QE*od.V/OD_D, odBal = () => od.m*GG*OD_D/(od.n*QE);
+function odPick(){ let r,m,n,Vb; do { r=(0.4+Math.random()*0.4)*1e-6; m=4/3*Math.PI*r**3*880; n=rnd(1,6); Vb=m*GG*OD_D/(n*QE); } while(Vb<25||Vb>950); return {m,n}; }
+function odNewDrop(){ const d=odPick(); od.m=d.m; od.n=d.n; od.y=0.45; od.count++; }
+function odStep(dt){ const net=(odFe()-odW())/odW(), vy=Math.max(-2,Math.min(2,net))*0.12; od.y=Math.max(0.03,Math.min(0.97,od.y-vy*dt)); }
+const odBalanced = () => Math.abs(odFe()-odW())/odW() < 0.02;
+function odBestE(qs){ for(let e=2.5e-19; e>=0.99e-19; e-=0.0025e-19){ let s=0, ok=true; qs.forEach(q=>{ const k=q/e, n=Math.round(k); if(n<1) ok=false; s+=(k-n)**2; }); if(ok && Math.sqrt(s/qs.length)<0.07) return e; } return QE; }
+function odTable(){ const qs=od.rows.map(r=>r.q), eB=qs.length? odBestE(qs) : QE;
+  od.rows.forEach(r=>r.k=Math.round(r.q/eB));
+  $("odTable").innerHTML=od.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.V}</td><td>${(r.q*1e19).toFixed(2)}</td><td>${r.k}</td></tr>`).join(""); $("odEmpty").hidden=od.rows.length>0;
+  if(od.rows.length>=4){ const [m]=linfit0(od.rows.map(r=>[r.k,r.q*1e19])); $("odResult").innerHTML=`Every charge sits close to a whole number n times the same step. The biggest step that fits all ${od.rows.length} drops is about ${(eB*1e19).toFixed(2)} × 10⁻¹⁹ C. The slope of q against n gives <b>e = ${m.toFixed(3)} × 10⁻¹⁹ C</b> (accepted value 1.602 × 10⁻¹⁹ C).`; }
+  else $("odResult").textContent="Record at least four drops to look for the pattern.";
+  if(typeof odG!=="undefined") odG.redraw(); }
+function odUpd(){ const W=odW(), Fe=odFe(), net=(Fe-W)/W;
+  $("odVo").textContent=`${od.V} V`; $("odV").value=od.V;
+  setReadout($("odOut"),[["Drop",`#${od.count}`],["Mass m",`${sci(od.m)} kg`],["Weight mg",`${sci(W)} N`],["Electric force qV/d",`${sci(Fe)} N`],["Drop is",odBalanced()?"balanced ✓":net>0?"rising":"falling"],["Drops recorded",String(od.rows.length)]]);
+  $("odWork").innerHTML = odBalanced()? `Balanced: qV/d = mg, so q = mgd/V = ${sci(od.m)} × 9.8 × 0.0050 ÷ ${od.V} = <b>${sci(od.m*GG*OD_D/od.V)} C</b>. Divide by e: ${s3(od.m*GG*OD_D/od.V/QE)}. Press "Record this drop".`
+    : `The drop is ${net>0?"rising: the electric force is bigger than the weight, so lower the voltage":"falling: the weight is bigger than the electric force, so raise the voltage"}. The top plate is positive, and the drop carries extra electrons (negative), so the electric force on it is upwards.`; }
+function odSetV(v){ od.V=Math.max(0,Math.min(1000,Math.round(v))); odUpd(); odC.redraw(); }
+$("odV").addEventListener("input",e=>odSetV(+e.target.value));
+[["odM10",-10],["odM1",-1],["odP1",1],["odP10",10]].forEach(([id,d])=>$(id).addEventListener("click",()=>odSetV(od.V+d)));
+$("odRec").addEventListener("click",()=>{ if(!odBalanced()){ $("odWork").innerHTML="<b>Not balanced yet.</b> The drop is still moving. Fine-tune the voltage until it hangs still, then record it."; return; }
+  od.rows.push({V:od.V,q:od.m*GG*OD_D/od.V}); odNewDrop(); odTable(); odUpd(); odC.redraw(); });
+$("odNew").addEventListener("click",()=>{ odNewDrop(); odUpd(); odC.redraw(); });
+$("odAuto").addEventListener("click",()=>{ for(let k=0;k<10;k++){ const d=odPick(), V=Math.round(d.m*GG*OD_D/(d.n*QE)*noise(0.012)); od.rows.push({V,q:d.m*GG*OD_D/V}); } odTable(); odUpd(); });
+$("odClear").addEventListener("click",()=>{ od.rows=[]; odTable(); odUpd(); });
+
+// 2. Thermionic emission
+const th = { T:2300, on:1, Va:100, t:0 };
+function thUpd(){ const Is=thIs(th.T), I=thI(th.T,th.Va,th.on), sat=th.on&&th.Va>0&&I>=Is*0.999;
+  $("thTo").textContent=`${th.T} K`; $("thVo").textContent=`${th.Va} V`;
+  const fI = x => x>=1e-3? `${s3(x*1000)} mA` : x>0? `${s3(x*1e6)} μA` : "0";
+  setReadout($("thOut"),[["Anode current",fI(I)],["Saturation current here",th.on?fI(Is):"0 (cold)"],["Electrons per second",I>0?sci(I/QE):"0"],["State",!th.on?"no emission":th.Va<=0?"anode repels electrons":sat?"saturated":"space-charge limited"]]);
+  $("thWork").innerHTML = !th.on? "The cathode is cold, so its electrons don't have enough energy to escape from the surface. <b>No emission, no current</b>, whatever the anode voltage."
+    : th.Va<=0? "The cathode is emitting electrons, but the anode is negative (or at zero), so it repels them. They form a cloud near the cathode and <b>no current flows</b>. A diode only conducts one way."
+    : sat? `Every electron the cathode emits reaches the anode: the current has <b>saturated</b> at ${fI(Is)}. Raising the anode voltage can't give more; only a hotter cathode can. That is ${sci(I/QE)} electrons a second.`
+    : `The anode attracts the electrons across the vacuum. Not all the emitted electrons arrive yet: the cloud near the cathode (space charge) pushes new ones back, so a bigger anode voltage gives a bigger current, up to the saturation value ${fI(Is)}.`;
+  thC.redraw(); thG.redraw(); }
+$("thT").addEventListener("input",e=>{ th.T=+e.target.value; thUpd(); });
+$("thV").addEventListener("input",e=>{ th.Va=+e.target.value; thUpd(); });
+$("thOn").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; th.on=+b.dataset.o; pressGroup(grp("thOn"),b); thUpd(); });
+const TH_T=[1900,2000,2100,2200,2300,2400,2500];
+$("thTable").innerHTML = `<tr><th style="text-align:left">Temperature (K)</th>${TH_T.map(T=>`<th>${T}</th>`).join("")}</tr><tr><td style="text-align:left">Saturation current (mA)</td>${TH_T.map(T=>`<td>${(+(thIs(T)*1000).toPrecision(2)).toString()}</td>`).join("")}</tr><tr><td style="text-align:left">× previous</td>${TH_T.map((T,i)=>`<td>${i?s3(thIs(T)/thIs(TH_T[i-1])):"–"}</td>`).join("")}</tr>`;
+
+// 3. Cathode rays
+const cr = { mode:"cross", pol:1, on:1, t:0 };
+const CR_TXT = {
+  cross:["A sharp shadow of the cross on the glowing end","They travel in straight lines from the cathode","Something leaves the cathode and travels in straight lines, because the cross casts a sharp shadow exactly where straight lines from the cathode would put it. The glass glows where the rays hit it (fluorescence)."],
+  wheel:["The wheel rolls away from the cathode","They carry energy (and, it was thought, momentum)","The rays push the paddle wheel along the rails, away from the cathode. Crookes took this as evidence of particles with momentum. Later work showed much of the push comes from heating of the vanes, but either way the rays carry energy."],
+  magnet:["The beam bends in the magnetic field","They are charged, and the bend is the way a negative charge bends","A magnetic field only pushes on moving charges. With the left-hand rule, the bend matches a current flowing towards the cathode, which means negative particles moving away from it."],
+  plates:["The beam bends towards the positive plate","They are negatively charged","The rays are attracted to the positive plate and repelled by the negative one. Light would not bend at all. This is how Thomson showed the rays carry negative charge (1897)."],
+};
+function crUpd(){ const T=CR_TXT[cr.mode]; let see=T[0];
+  if(cr.mode==="magnet") see=`The beam bends ${cr.pol>0?"down":"up"} (field ${cr.pol>0?"into":"out of"} the page)`;
+  if(cr.mode==="plates") see=`The beam bends ${cr.pol>0?"up":"down"}, towards the positive plate`;
+  setReadout($("crOut"),[["What you see",cr.on?see:"Nothing: no rays without the high voltage"],["What it shows",cr.on?T[1]:"–"]]);
+  $("crWork").innerHTML = cr.on? T[2] : "With the high voltage off, the cathode does not send out any rays and the glass does not glow."; crC.redraw(); }
+$("crMode").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; cr.mode=b.dataset.m; pressGroup(grp("crMode"),b); crUpd(); });
+$("crPol").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; cr.pol=+b.dataset.p; pressGroup(grp("crPol"),b); crUpd(); });
+$("crOn").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; cr.on=+b.dataset.o; pressGroup(grp("crOn"),b); crUpd(); });
+const EV = [["Rays bend towards a positively charged plate","neg","Opposite charges attract: the rays are negative."],["A magnet bends the rays the way it bends a current flowing towards the cathode","neg","A current towards the cathode is the same as negative charges moving away from it."],["A metal cup that collects the rays becomes negatively charged","neg","Perrin (1895): the rays carry negative charge into the cup."],["An object in the tube casts a sharp shadow","line","A sharp shadow means the rays travel in straight lines."],["The glow on the glass is opposite the cathode, wherever the anode is","line","The rays travel in straight lines out from the cathode."],["A light paddle wheel in the beam rolls away from the cathode","part","The rays carry energy and push the wheel (partly by heating it)."],["A metal target hit by the rays gets hot","part","The rays carry kinetic energy, which becomes heat."],["e/m for the rays is about 1800 times bigger than for a hydrogen ion","part","A huge charge-to-mass ratio: very light particles."],["Thomson got the same e/m whatever metal the cathode was made of","all","The same particle comes from every metal: it is part of all atoms."],["Any metal gives off the same particles when heated (thermionic emission)","all","Electrons are found in all metals."]];
+const EVN = {neg:"Negative",line:"Straight lines",part:"Light particles with energy",all:"In all matter"}, evS={order:[],ans:{}};
+function evRender(){ sorter("evList","evOut",EV,EVN,evS); }
+function evNew(){ evS.order=shuffle(EV.map((s,k)=>k)); evS.ans={}; evRender(); }
+wireSorter("evList",evS,evRender); $("evReset").addEventListener("click",evNew);
+
+// 4. Perrin's cup
+const cpS = { b:30, I:5, Q:0, run:!reduce, t:0, earthT:0, lastEarth:0 };
+function cpUpd(){ const into=cpInCup(cpS.b/100), Ia=cpS.I*1e-9;
+  $("cpBo").textContent=`${cpS.b}%`; $("cpIo").textContent=`${cpS.I} nA`;
+  setReadout($("cpOut"),[["Beam lands",into?"in the cup":"on the glass"],["Charge on cup",cpS.Q>0?`−${s3(cpS.Q*1e9)} nC`:"0"],["Electrons absorbed",cpS.Q>0?sci(cpS.Q/QE):"0"],["Electrons per second",sci(Ia/QE)],["Heating power VI",into?`${sci(2000*Ia)} W`:"0 W in the cup"]]);
+  $("cpWork").innerHTML = cpS.earthT>0? `Earthed: the ${sci(cpS.lastEarth/QE)} absorbed electrons flowed to earth as a current, and the leaves collapsed. While the cup is earthed and the beam goes in, a current of ${cpS.I} nA flows to earth: ${sci(Ia/QE)} electrons a second.`
+    : into? `The cup absorbs ${cpS.I} nA ÷ ${eS} = <b>${sci(Ia/QE)} electrons a second</b>. They join the metal's free electrons, so the cup and electroscope charge up negatively and the leaves spread. Each electron also brings 2.0 keV of kinetic energy, so the cup gets warm: power = VI = 2000 × ${sci(Ia)} = ${sci(2000*Ia)} W.`
+    : `The beam misses the cup and hits the glass, so the cup's charge stops growing. Adjust the magnetic field to steer the beam in. (The field is out of the page; the left-hand rule, with the current opposite to the electrons, gives an upward force.)`; }
+$("cpB").addEventListener("input",e=>{ cpS.b=+e.target.value; cpUpd(); cpC.redraw(); });
+$("cpI").addEventListener("input",e=>{ cpS.I=+e.target.value; cpUpd(); });
+$("cpEarth").addEventListener("click",()=>{ cpS.lastEarth=cpS.Q; cpS.Q=0; cpS.earthT=2; cpUpd(); cpC.redraw(); });
+$("cpRun").addEventListener("click",()=>{ cpS.run=!cpS.run; $("cpRun").textContent=cpS.run?"Pause":"Run"; $("cpRun").setAttribute("aria-pressed",cpS.run); });
+let cpTick=0;
+function cpStep(dt){ cpS.t+=dt; if(cpS.earthT>0){ cpS.earthT-=dt; if(cpS.earthT<=0) cpUpd(); }
+  else if(cpInCup(cpS.b/100)) cpS.Q=Math.min(400e-9, cpS.Q+cpS.I*1e-9*dt*5);
+  if(!(++cpTick%10)) cpUpd(); }
+
+// 5. Electric deflection
+const ef = { Va:2000, Vp:100, t:0 };
+function efUpd(){ const R=efCalc(ef.Va,ef.Vp), dir=ef.Vp>0?"up":"down";
+  $("efAo").textContent=`${ef.Va} V`; $("efPo").textContent=`${ef.Vp>0?"+":""}${ef.Vp} V`;
+  const spot = ef.Vp===0? "centre (0 mm)" : R.hit!=null? `hits the ${ef.Vp>0?"top":"bottom"} plate` : Math.abs(R.ys)>0.045? "off the screen" : `${s3(Math.abs(R.ys)*1000)} mm ${dir}`;
+  setReadout($("efOut"),[["Speed v",`${sci(R.v)} m s⁻¹`],["Field E = V/d",`${s3(Math.abs(R.E))} V m⁻¹`],["Force eE",`${sci(R.F)} N`],["Acceleration",`${sci(Math.abs(R.a))} m s⁻²`],["Time between plates",`${sci(R.t)} s`],["Spot on screen",spot]]);
+  $("efWork").innerHTML = `eV = ½mv² gives v = √(2 × ${eS} × ${ef.Va} ÷ ${mS}) = ${sci(R.v)} m s⁻¹. `+(ef.Vp===0? "With no voltage on the plates there is no field: the beam goes straight to the centre of the screen."
+    : `E = ${Math.abs(ef.Vp)} ÷ 0.020 = ${s3(Math.abs(R.E))} V m⁻¹, so F = eE = ${sci(R.F)} N towards the <b>${ef.Vp>0?"top":"bottom"} (positive) plate</b> and a = F/m = ${sci(Math.abs(R.a))} m s⁻². `
+      +(R.hit!=null? `The electrons are pulled ${dir} so hard that they <b>hit the plate</b> ${s3(R.hit*100)} cm along it. Raise the accelerating voltage or lower the plate voltage.`
+        : `They spend t = 0.050 ÷ ${sci(R.v)} = ${sci(R.t)} s between the plates and drop sideways by ½at² = <b>${s3(Math.abs(R.y1)*1000)} mm</b>, then travel straight to the screen, landing ${spot}.`));
+  efC.redraw(); }
+$("efA").addEventListener("input",e=>{ ef.Va=+e.target.value; efUpd(); });
+$("efP").addEventListener("input",e=>{ ef.Vp=+e.target.value; efUpd(); });
+
+// 6. Magnetic deflection (fine beam tube)
+const fb = { V:200, B:1.2, dir:1, Ep:0, t:0, rows:[], path:null };
+const fbV = V => Math.sqrt(2*QE*V/ME), fbR = (V,B) => ME*fbV(V)/(QE*B*1e-3);
+function fbCalcPath(){ fb.path=fbPath(fb.V,fb.B,fb.dir,fb.Ep); }
+function fbRead(V){ const r=fbR(V,fb.B); if(2*r>0.15) return false; const rc=+(r*100*noise(0.015)).toFixed(1); fb.rows=fb.rows.filter(x=>x.V!==V); fb.rows.push({V,r:rc}); fb.rows.sort((a,b)=>a.V-b.V); return true; }
+function fbTable(){ $("fbTable").innerHTML=fb.rows.map(x=>`<tr><td>${x.V}</td><td>${x.r.toFixed(1)}</td><td>${(x.r*x.r).toFixed(1)}</td></tr>`).join(""); $("fbEmpty").hidden=fb.rows.length>0;
+  const pts=fb.rows.map(x=>[x.V,x.r*x.r]);
+  if(pts.length>=3){ const [m]=linfit0(pts), sl=m*1e-4, k=2/(sl*(fb.B*1e-3)**2); $("fbResult").innerHTML=`Slope = ${s3(m)} cm² per volt = ${sci(sl)} m² V⁻¹ = 2m/(eB²). So e/m = 2 ÷ (slope × B²) = 2 ÷ (${sci(sl)} × (${s3(fb.B*1e-3)})²) = <b>${sci(k)} C kg⁻¹</b> (accepted value 1.76 × 10¹¹ C kg⁻¹). A straight line through the origin shows r² ∝ V.`; }
+  else $("fbResult").textContent="Take at least three readings to fit a line.";
+  if(typeof fbG!=="undefined") fbG.redraw(); }
+function fbUpd(){ const v=fbV(fb.V), r=fbR(fb.V,fb.B), Fb=fb.B*1e-3*QE*v, E=fb.Ep/FB_PD, Fe=QE*E, bal=fb.Ep>0&&Math.abs(Fe-Fb)<0.02*Fb;
+  $("fbVo").textContent=`${fb.V} V`; $("fbBo").textContent=`${s3(fb.B)} mT`; $("fbEo").textContent=`${fb.Ep} V`;
+  fbCalcPath();
+  const rows=[["Speed v",`${sci(v)} m s⁻¹`],["Magnetic force Bev",`${sci(Fb)} N`],["Radius r = mv/(eB)",`${s3(r*100)} cm`]];
+  if(fb.Ep>0) rows.push(["Electric force eE",`${sci(Fe)} N`],["Beam",bal?"straight: v = E/B":Fe>Fb?"bends down":"bends up"]);
+  else rows.push(["Beam",fb.dir<0?"curves into the glass":2*r>0.15?"too big: hits the glass":"full circle"]);
+  rows.push(["Readings",String(fb.rows.length)]); setReadout($("fbOut"),rows);
+  $("fbWork").innerHTML = (fb.dir<0? "The field is into the page. By the left-hand rule (current opposite to the electrons' motion) the force is downwards, so the beam curves straight into the glass. Reverse the field to see the circle. "
+    : `The force Bev = ${s3(fb.B*1e-3)} × ${eS} × ${sci(v)} = ${sci(Fb)} N is always at right angles to the motion, so it does no work: the speed stays ${sci(v)} m s⁻¹ and the beam goes round a circle. Bev = mv²/r gives r = mv/(eB) = <b>${s3(r*100)} cm</b>. `)
+    + (fb.Ep>0? `Crossed field: E = ${fb.Ep} ÷ 0.050 = ${s3(E)} V m⁻¹ pushes the electrons down with eE = ${sci(Fe)} N. ${bal?`The forces balance, so the beam goes straight: v = E/B = ${s3(E)} ÷ ${s3(fb.B*1e-3)} = <b>${sci(E/(fb.B*1e-3))} m s⁻¹</b>, matching the speed from eV = ½mv².`:`They balance when E = vB = ${s3(v*fb.B*1e-3)} V m⁻¹, that is a plate voltage of about ${Math.round(v*fb.B*1e-3*FB_PD)} V.`}` : "");
+  fbC.redraw(); }
+$("fbV").addEventListener("input",e=>{ fb.V=+e.target.value; fbUpd(); });
+$("fbB").addEventListener("input",e=>{ fb.B=+e.target.value; fb.rows=[]; fbTable(); fbUpd(); });
+$("fbE").addEventListener("input",e=>{ fb.Ep=+e.target.value; fbUpd(); });
+$("fbDir").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; fb.dir=+b.dataset.d; pressGroup(grp("fbDir"),b); fbUpd(); });
+function fbCan(){ if(fb.Ep>0||fb.dir<0){ $("fbResult").innerHTML="<b>Set the plate voltage to zero and the field out of the page</b> to see a full circle you can measure."; return false; } return true; }
+$("fbGo").addEventListener("click",()=>{ if(!fbCan()) return; if(!fbRead(fb.V)){ $("fbResult").innerHTML="<b>The circle is too big to fit in the tube.</b> Lower the voltage or raise B."; return; } fbTable(); fbUpd(); });
+$("fbSweep").addEventListener("click",()=>{ if(!fbCan()) return; for(let V=100;V<=300;V+=20) fbRead(V); fbTable(); fbUpd(); });
+$("fbClear").addEventListener("click",()=>{ fb.rows=[]; fbTable(); fbUpd(); });
+
+/* ================= CREATE CANVASES ================= */
+const hero = makeCanvas($("heroCanvas"), 0.8, 260, s => drawCRT(s.ctx,s.w,s.h,{mode:"plates",pol:1,on:1,t:reduce?0.3:heroT}), 420);
+odNewDrop();
+const odC = makeCanvas($("odC"), 0.55, 260, s => drawOil(s.ctx,s.w,s.h,od), 420);
+const odG = makeCanvas($("odGraph"), 0.62, 200, s => { const pts=od.rows.map(r=>[r.k||0,r.q*1e19]); scatter(s, pts, {xr:[0,7],yr:[0,10],xl:"n",yl:"q (×10⁻¹⁹ C)",fit:pts.length>=4?linfit0(pts):null}); }, 340);
+const thC = makeCanvas($("thC"), 0.6, 280, s => { const I=thI(th.T,th.Va,th.on); drawDiode(s.ctx,s.w,s.h,{...th,I,Imax:thIs(th.T)}); }, 440);
+const thG = makeCanvas($("thG"), 0.4, 170, s => { const Is=th.on?thIs(th.T)*1000:1; plotCurve(s, v=>thI(th.T,v,th.on)*1000, {xr:[-60,200],yr:[0,Math.max(0.01,Is*1.15)],xt:[-50,0,50,100,150,200],xl:"anode voltage (V)",yl:"I (mA)",mx:th.Va}); }, 260);
+const thS = makeCanvas($("thS"), 0.4, 170, s => scatter(s, TH_T.map(T=>[T,thIs(T)*1000]), {xr:[1900,2500],yr:[0],xl:"T (K)",yl:"saturation current (mA)"}), 260);
+const crC = makeCanvas($("crC"), 0.5, 240, s => drawCRT(s.ctx,s.w,s.h,cr), 400);
+const cpC = makeCanvas($("cpC"), 0.55, 260, s => drawCup(s.ctx,s.w,s.h,{bend:cpS.b/100,Q:cpS.Q,earthed:cpS.earthT>0,t:cpS.t}), 420);
+const efC = makeCanvas($("efC"), 0.5, 240, s => drawEf(s.ctx,s.w,s.h,ef), 400);
+const fbC = makeCanvas($("fbC"), 0.7, 300, s => drawBeam(s.ctx,s.w,s.h,{...fb,ring:(fb.dir>0&&fb.Ep===0&&2*fbR(fb.V,fb.B)<=0.15)?fbR(fb.V,fb.B):0}), 480);
+const fbG = makeCanvas($("fbGraph"), 0.62, 200, s => { const pts=fb.rows.map(x=>[x.V,x.r*x.r]); scatter(s, pts, {xr:[0,300],yr:[0],xl:"V (V)",yl:"r² (cm²)",fit:pts.length>=3?linfit0(pts):null}); }, 340);
+predC = makeCanvas($("predC"), 0.5, 200, s => drawWhich(s.ctx,s.w,s.h,{q:dq.q,shown:dq.shown,bgc:C["surface-2"]}), 300);
+pdNew();
+const MINI = {
+  oil:o=>s=>drawOil(s.ctx,s.w,s.h,{...o,compact:true}),
+  diode:o=>s=>drawDiode(s.ctx,s.w,s.h,{...o,I:thI(o.T,o.Va,o.on),Imax:thIs(o.T),compact:true}),
+  crt:o=>s=>drawCRT(s.ctx,s.w,s.h,{...o,compact:true}),
+  cup:o=>s=>drawCup(s.ctx,s.w,s.h,{...o,compact:true}),
+  ef:o=>s=>drawEf(s.ctx,s.w,s.h,{...o,compact:true,t:0.35}),
+  beam:o=>s=>drawBeam(s.ctx,s.w,s.h,{...o,compact:true,t:0.2}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.72, 220, MINI[kind](o), 400); });
+document.querySelectorAll("canvas[data-case]").forEach(el=>{ const k=el.dataset.case, bgc=()=>C["surface-2"];
+  const d = k==="crt"? s=>drawCRT(s.ctx,s.w,s.h,{mode:"plates",pol:1,on:1,t:0.35,compact:true,bgc:bgc()})
+    : k==="lumps"? s=>{ const {ctx,w,h}=s; bg(ctx,w,h,bgc()); const padL=46, padR=12, padT=14, padB=28, Y=q=>h-padB-(q/10.5)*(h-padT-padB);
+        for(let n=1;n<=6;n++){ line(ctx,padL,Y(n*1.602),w-padR,Y(n*1.602),C.sage,1.2,[5,4]); text(ctx,`${n}e`,padL-6,Y(n*1.602)+4,C.olive,F(11),"right"); }
+        const Q=[1.60,3.21,3.19,4.82,1.61,6.40,8.02,4.79,3.20,9.63,6.42,1.59,4.81,8.00,3.22]; Q.forEach((q,i)=>circle(ctx,padL+12+i*(w-padL-padR-24)/(Q.length-1),Y(q),4.5,C.terra));
+        text(ctx,"each dot: one oil drop",w-padR,h-8,C.muted,F(11),"right"); text(ctx,"q (×10⁻¹⁹ C)",padL+4,padT+4,C.ink,F(11)); }
+    : s=>{ const hh=s.h/2; s.ctx.save(); drawEf(s.ctx,s.w,hh,{Va:1500,Vp:150,compact:true,t:0.35,bgc:bgc()}); s.ctx.translate(0,hh); drawBeam(s.ctx,s.w,hh,{V:200,B:1.6,dir:1,Ep:0,compact:true,t:0.2,bgc:bgc()}); s.ctx.restore(); line(s.ctx,0,hh,s.w,hh,C.line,1); text(s.ctx,"electric: parabola",s.w-8,14,C.terra,F(11),"right"); text(s.ctx,"magnetic: circle",s.w-8,hh+14,C.terra,F(11),"right"); };
+  makeCanvas(el, 0.9, 260, d, 460); });
+odUpd(); odTable(); thUpd(); crUpd(); evNew(); cpUpd(); efUpd(); fbUpd(); fbTable();
+
+/* ================= LOOP / THEME / START ================= */
+let lastT=null;
+(function loop(now){
+  const dt = lastT==null? 0 : Math.min(0.05,(now-lastT)/1000); lastT=now; heroT=now/1000;
+  if(!reduce && view==="overview" && hero.el.offsetParent) hero.redraw();
+  if(view==="labs" && lab==="charge"){ odStep(dt); odC.redraw(); if(Math.random()<0.1) odUpd(); }
+  if(view==="labs" && lab==="therm" && !reduce){ th.t+=dt; thC.redraw(); }
+  if(view==="labs" && lab==="cathode" && !reduce){ cr.t+=dt; crC.redraw(); }
+  if(view==="labs" && lab==="absorb" && cpS.run){ cpStep(dt); cpC.redraw(); }
+  if(view==="labs" && lab==="efield" && !reduce){ ef.t+=dt; efC.redraw(); }
+  if(view==="labs" && lab==="bfield" && !reduce){ fb.t+=dt; fbC.redraw(); }
+  requestAnimationFrame(loop);
+})(performance.now());
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
+</body>
+</html>
