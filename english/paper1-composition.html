@@ -1,0 +1,1662 @@
+<title>Composition Lab</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.qt{font-family:var(--f-display);font-size:1.15rem;line-height:1.4;padding:12px 16px;border-left:4px solid var(--terra);background:var(--surface-2);border-radius:0 12px 12px 0}
+.qt small{display:block;font-family:var(--f-body);font-size:.82rem;color:var(--muted);margin-top:4px}
+.cards2{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.cards2 button{text-align:left;max-width:100%;white-space:normal}
+.cards2 button.done{opacity:.45}
+.cards2 button.sel{outline:3px solid var(--terra)}
+.qbank{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.qbank li{font-size:.9rem}
+.qbank li b{font-family:var(--f-display);font-weight:600}
+.qbank li span{color:var(--muted);font-size:.8rem}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18 3v4.5h-4.5M6 21v-4.5h4.5"/></svg></div>
+        <div style="min-width:0"><b>Composition</b><span>Leaving Cert English · Paper 1 · Section II (HL)</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html" class="on" aria-current="page">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Model bank</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details><summary>Paper 2 · Texts</summary><ol><li class="link"><a href="hamlet.html"><span class="mono">S</span>Single text: Hamlet (HL, 2028)</a></li><li><span class="mono">C</span>Comparative study</li><li><span class="mono">P</span>Prescribed poetry</li><li class="link"><a href="unseen-poetry.html"><span class="mono">U</span>Unseen poetry</a></li></ol></details>
+      <details><summary>Paper 1 · Language</summary><ol><li class="link"><a href="paper1-comprehension.html"><span class="mono">A</span>Comprehension (Question A)</a></li><li class="link"><a href="paper1-functional-writing.html"><span class="mono">B</span>Functional writing (Question B)</a></li><li class="link on"><a href="paper1-composition.html" aria-current="page"><span class="mono">Co</span>Composition</a></li><li><span class="mono">G</span>The five language genres</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Texts follow the Department's prescribed list for the 2028 exam.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Paper 1 · Section II · Composing · 100 marks</span>
+          <h1 style="margin-top:12px">Pick your title.<br>Find your genre.<br><em>Make it yours.</em></h1>
+          <p class="lede">The composition is the biggest single answer in the Leaving Cert English exam: 100 marks, one title, about an hour and a half. Practise on three model compositions: a short story, a personal essay and a debate speech. Sort the genres, track the tension, annotate the voice, compare the genres, measure the sentences and plan your own.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="formulae">Read the models</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="Animated genre compass moving between the three model compositions"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Syllabus aims ticked</span><b id="stLO">0/6</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the Leaving Certificate English syllabus</p><h2>What you must be able to do</h2></div><p style="font-size:.88rem">Quoted from the syllabus (sections 4.2.2, 4.4.2, 4.5.2, 5.3, 5.4 and 7.3). Tick each one when you can do it.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">The syllabus (7.3) says that in Paper 1 students "will be required to answer a number of comprehension questions, fulfil a functional writing task, and write an extended composition in a specific genre". This page is about that extended composition.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Sort, track, annotate, compare and measure three model compositions, then plan your own.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="choose">
+        <div class="labhead"><span class="pill t">Genre sorter</span><p class="goal">Tap a feature, then tap the genre it belongs to. Fifteen features from short stories, personal essays, speeches and discursive essays.</p></div>
+        <div class="panel sim">
+          <canvas id="imC" aria-label="Four boxes: short story, personal essay, speech or debate, discursive essay or article. Tap a box to place the selected feature."></canvas>
+          <div class="cards2" id="imCards"></div>
+          <div class="controls"><div class="ctl"><span class="lbl">Sorter</span><div class="btns"><button id="imReset">Shuffle &amp; reset</button></div></div></div>
+          <div class="readout" id="imOut"></div>
+          <div class="fbbox" id="imFb"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Sort all fifteen. Which genre has the most fixed conventions?</div><div class="try"><b>2</b>"A setting built from sensory detail" could help a personal essay too. Why does it still belong with the short story?</div><div class="try"><b>3</b>Pick a composition title from a past paper. Which box would your answer go in, and why?</div></div>
+      </div>
+
+      <div class="lab" data-lab="story" hidden>
+        <div class="labhead"><span class="pill t">Tension tracker</span><p class="goal">Each model split into its paragraphs, plotted from calm or reflective (−5) to tense or intense (+5). These scores are our reading, for discussion. Tap a point or a section to see the words.</p></div>
+        <div class="panel sim">
+          <canvas id="moC" aria-label="Line graph of tension through the paragraphs of the selected model. Tap a point."></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Model</span><div class="btns" id="moP"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Section</span><div class="btns" id="moS"></div></div>
+          </div>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="moQ"></div></div>
+          <div class="readout" id="moOut"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Look at the story. Where is the peak, and what happens there?</div><div class="try"><b>2</b>The story ends calmer than its peak. Why can a quiet ending be stronger than a dramatic one?</div><div class="try"><b>3</b>Compare the essay with the speech. Which one rises and falls more? Why does that suit its genre?</div></div>
+      </div>
+
+      <div class="lab" data-lab="personal" hidden>
+        <div class="labhead"><span class="pill t">Annotator</span><p class="goal">Pick a model and a lens. The highlighted phrases show the writer's choices. Tap one (or press "Next note") to read what it does.</p></div>
+        <div class="panel sim">
+          <canvas id="poC" aria-label="The selected model composition with highlighted phrases. Tap a highlighted phrase to read its note."></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Model</span><div class="btns" id="poP"></div></div>
+            <div class="ctl"><span class="lbl">Lens</span><div class="btns" id="poL"></div></div>
+            <div class="ctl"><span class="lbl">Notes</span><div class="btns"><button class="primary" id="poNext">Next note</button></div></div>
+          </div>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="poQ"></div></div>
+          <div class="readout" id="poOut"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Read the personal essay with the Voice lens. Which line sounds most like a real person talking?</div><div class="try"><b>2</b>Switch the story to the Structure lens. Where does the writer hold back information, and when is it revealed?</div><div class="try"><b>3</b>Read the speech with the Style lens. Which technique would you borrow for your own debate speech?</div></div>
+      </div>
+
+      <div class="lab" data-lab="argue" hidden>
+        <div class="labhead"><span class="pill t">Genre compass</span><p class="goal">How strongly each model uses the syllabus's five language genres (0 to 5, our judgement). Overlay two models to compare them.</p></div>
+        <div class="panel sim">
+          <canvas id="raC" aria-label="Radar chart of the five language genres for one or two models"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Model A (terracotta)</span><div class="btns" id="raA"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Model B (olive)</span><div class="btns" id="raB"></div></div>
+          </div>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="raQ"></div></div>
+          <div class="readout" id="raOut"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Overlay the speech and the story. They share almost nothing. What does each one use instead?</div><div class="try"><b>2</b>The personal essay sits between them. Find one sentence that narrates and one that argues.</div><div class="try"><b>3</b>A discursive essay is not here. Sketch the shape you think it would have on the compass.</div></div>
+      </div>
+
+      <div class="lab" data-lab="style" hidden>
+        <div class="labhead"><span class="pill t">Collect &amp; fit: sentence lengths</span><p class="goal">Count the words in each sentence, one at a time. Short sentences, questions and exclamations get their own colours. Then fit a trend line and look for the pattern.</p></div>
+        <div class="panel sim">
+          <canvas id="shC" aria-label="Bar chart of words per sentence for the selected model, with a fitted trend line"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Model</span><div class="btns" id="shP"></div></div>
+            <div class="ctl"><span class="lbl">Data</span><div class="btns"><button class="primary" id="shRec">Count the next sentence</button><button id="shAll">Count all</button><button id="shClr">Clear</button></div></div>
+            <div class="ctl"><span class="lbl">Measure</span><div class="btns" id="shM"><button data-m="words" aria-pressed="true">Words</button><button data-m="avg" aria-pressed="false">Average word length</button></div></div>
+          </div>
+          <div class="readout" id="shOut"></div>
+          <div class="working" id="shWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Count all of the story. Where do the shortest sentences fall, and what is happening there?</div><div class="try"><b>2</b>Count the essay. Its longest sentence describes the rain arriving. Why might a writer slow down for a description?</div><div class="try"><b>3</b>Count the speech. How many sentences are 6 words or fewer? Why do they suit a speech?</div></div>
+      </div>
+
+      <div class="lab" data-lab="answer" hidden>
+        <div class="labhead"><span class="pill t">Composition planner</span><p class="goal">Choose a title, an opening and four paragraphs (pick three or four ideas). See how your plan would score on the four marking criteria.</p></div>
+        <div class="panel sim">
+          <canvas id="esC" aria-label="Composition plan diagram with estimated scores for purpose, coherence, language and mechanics"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Title</span><div class="btns" id="esQ"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Opening lines</span><div class="btns" id="esT"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Main sections (pick three)</span><div class="btns" id="esP"></div></div>
+          </div>
+          <div class="readout" id="esOut"></div>
+          <div class="fbbox" id="esFb"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Build a plan that scores well on Purpose. What did you leave out?</div><div class="try"><b>2</b>Swap in a section that ignores the title. What happens to the score?</div><div class="try"><b>3</b>Write out your best plan in full, in about 80 minutes.</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of composition skills"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>Three model compositions</h2></div><p>The genre of each one, how it works, and a line worth noticing.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three ways to see a model</p><h2>Tension, genre, sentences</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="mood"></canvas><h3>Three different shapes</h3><p>The story (terracotta) builds to a reveal; the essay (olive) stays reflective; the speech (apricot) keeps its energy up.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="radar"></canvas><h3>Different jobs, different mix</h3><p>The speech argues and persuades; the story narrates and describes.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="shape"></canvas><h3>Short for impact</h3><p>The speech mixes long arguments with very short punches, so listeners stay with it.</p></div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Counted from the models</p><h2>How long is each model?</h2></div><p>Words, sentences and mean sentence length. Each model is shortened to fit the labs: your composition will be three or four times as long.</p></div>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">On the day</p><h2>About 80 to 90 minutes, well spent</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+<!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>Where the composition sits in the exam, how it is marked, and practice with feedback.</p></div>
+
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Higher Level English: composition 100 marks, rest of Paper 1 100 marks, Paper 2 200 marks">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--blush)" stroke-width="26" stroke-dasharray="91.1 364.4" transform="rotate(-90 80 80)"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="91.1 364.4" stroke-dashoffset="-91.1" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">100 / 400</text><text x="80" y="96" text-anchor="middle" class="dn2">Composition</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Composition · 100 marks</b><p>Section II of Paper 1. Choose one title from a list (usually seven). Each title names or suggests a genre, and many are linked to the Paper 1 texts.</p></div></div>
+            <div><i style="background:var(--blush)"></i><div><b>Rest of Paper 1 · 100 marks</b><p>Section I: Question A (50, comprehension) and Question B (50, functional writing).</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Paper 2 · 200 marks</b><p>Single text 60, comparative study 70, unseen poem 20, prescribed poetry 50.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for the composition</h3>
+          <ol class="tips">
+            <li><b>Read every title</b> before you choose. Pick the one you can plan quickly, not the one that sounds clever.</li>
+            <li><b>Name the genre</b> the title asks for: short story, personal essay, speech, article, discursive essay. Then write in that genre all the way through.</li>
+            <li><b>Use the key words</b> of the title. If it names a phrase from the text, make that phrase matter in your answer.</li>
+            <li>Spend about <b>80 to 90 minutes</b>: plan for ten, write for about seventy, check for five to ten.</li>
+            <li><b>Open strongly</b> and end with purpose: a resonant last line, a call to action or a final reflection.</li>
+            <li><b>Vary your sentences</b>: long for description and argument, short for impact.</li>
+            <li><b>Show, don't tell</b> in stories; <b>be honest and specific</b> in personal essays; <b>answer the other side</b> in speeches.</li>
+            <li><b>Proofread</b> spelling, punctuation and paragraphs. Titles here are practice questions, not official SEC papers.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the title</p><h2>Title types</h2></div><p>Common wordings in composition titles. The meanings are plain-English summaries, not official definitions.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Know the models and genres</p><h2>Model trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="btns" id="qtOpts" style="margin-top:8px"></div>
+          <div id="paFb" style="margin-top:10px"></div>
+          <div class="btns" style="margin-top:8px"><button id="paNext">Next question</button></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Which technique?</h2></div></div>
+          <canvas id="predC" aria-label="Six techniques; the right one lights up after you check"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns" id="predBtns"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next phrase</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+<div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice titles in exam style (not official SEC papers)</p><h2>Composition practice titles with marking guides</h2></div><p>Each composition is worth 100 marks. Plan for ten minutes, write for about seventy, check for five to ten.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">How answers are marked</p><h2>Answer skills (PCLM)</h2></div></div>
+          <p class="result" style="margin-bottom:10px">The four marking criteria and the habits behind them. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Terms for titles, genres, narrative, voice, argument and style. Precise vocabulary helps you plan and earns marks under Language.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: climax, anecdote, rebuttal…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= TEXT BANK ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Practice models</p><h2>Model bank</h2></div><p>The three model compositions in full, each with the title it answers. Read the title first, plan your own answer, then compare.</p></div>
+      <div class="sheet" id="qbank"></div>
+      <footer>
+        <p>Based on the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/english/" target="_blank" rel="noopener">Leaving Certificate English Syllabus</a> (for examination to June 2028). The three model compositions are original pieces written for this page; the people and places in them are invented. Tension and genre scores are our interpretation. Practice titles are not official SEC papers.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("en-theme","auto"), font = store.get("en-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("en-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("en-font",font); applyFont(); });
+
+/* ---------- icons + topics ---------- */
+const ICON = {
+  choose:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
+  story:'<path d="M2 6s4-2 10 0 10 0 10 0v13s-4-2-10 0-10 0-10 0z"/><path d="M12 6v13"/>',
+  personal:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+  argue:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8"/>',
+  style:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+  answer:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  wave:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M8 11l4-7 4 7"/>',
+  chair:'<path d="M6 3v10h12V3"/><path d="M5 13h14v3H5zM7 16v5M17 16v5"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8"/>',
+  book:'<path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"choose", name:"Choosing your title", short:"Read every title, name the genre it asks for, and pick the one you can plan.", tint:"var(--blush)"},
+  {id:"story", name:"The short story", short:"Character, setting, conflict and a turning point: show, don't tell.", tint:"var(--apricot)"},
+  {id:"personal", name:"The personal essay", short:"Your own voice, honest and specific, moving from memory to reflection.", tint:"var(--sage)"},
+  {id:"argue", name:"Speeches & discursive essays", short:"A clear stance, reasons, evidence and the other side answered.", tint:"var(--cream)"},
+  {id:"style", name:"Style & language", short:"Imagery, sound and sentence variety: the aesthetic use of language.", tint:"var(--blush)"},
+  {id:"answer", name:"Writing the composition", short:"100 marks in about 80 to 90 minutes: plan, write, check, PCLM.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["choose","In the composition students will be expected to demonstrate clearly their engagement with and understanding of the original text(s), reveal their own coherent, evaluative response to the text(s), and put forward their own view in a particular written genre."],
+  ["story","Compose in a range of contexts: Anecdote, Parable, Fable, Short Story, Autobiographical sketch, Scripts, Dialogues."],
+  ["personal","Compose within the aesthetic forms encountered."],
+  ["argue","Put forward a theory or hypothesis. Justify a decision. Attempt an overview."],
+  ["style","Compose effectively, with style and precision, in straightforward and complex genres, such as discursive essays, arguments and reports."],
+  ["answer","All students will be expected to be assiduous in their attention to paragraphing, syntax, spelling and punctuation."],
+];
+const LO_HEAD = {choose:"Syllabus 7.3",story:"Syllabus 4.4.2",personal:"Syllabus 4.5.2",argue:"Syllabus 4.2.2",style:"Syllabus 5.4 (Higher Level)",answer:"Syllabus 5.3"};
+
+/* ---------- the three model compositions (original, written for this page) ---------- */
+// paras: paragraphs. mood: one entry per paragraph: [sentence range (filled in below), section, tension score -5 calm .. +5 intense (our reading), what happens, tone words]
+// th: genre scores 0-5 for THM (our judgement); msg: the gist in one sentence
+const THM = ["Information","Argument","Persuasion","Narration","Aesthetic"];
+const POEMS = [
+  {id:"story", short:"Story", title:"The last ferry", author:"A short story", year:"model composition", icon:"book",
+   fs:"Short story", form:"A short story: one character, one place, one evening and one discovery that changes how she sees her family", quote:"She had not expected to find the rest of him.",
+   task:"Write a short story in which a journey leads to an unexpected discovery.",
+   ctx:"An original model composition written for this page, shortened to about 230 words so it fits the labs (a real composition is usually 1 000 words or more). The island, the people and the events are invented.",
+   paras:["The last ferry left Inis Beag at six o'clock, and Nora was not on it. She stood at the end of the pier with her suitcase and watched the boat shrink into the grey, its wake folding shut behind it like a zip. Her phone showed one bar of signal, then none.",
+          "\"You'll be staying with us, so,\" said a voice behind her. Mrs Conneely ran the island's only shop, its only café and, as far as Nora could tell, its only opinions. She took the suitcase without asking and walked off up the hill.",
+          "The house smelled of turf smoke and wet wool. Nora ate brown bread she had not asked for and answered questions she did not want to answer. Where was she from? Dublin. What brought her out? Her grandfather. Was he well? He was dead. The kitchen went quiet.",
+          "Later, Mrs Conneely put a shoebox on the table. Inside were letters, dozens of them, tied with blue string, every one addressed in her grandfather's careful hand. \"He wrote to my mother for forty years,\" she said. \"He never once came back.\"",
+          "Nora untied the string. Outside, the wind leaned on the window, and somewhere below them the sea kept turning over the same dark question. She had come to scatter his ashes. She had not expected to find the rest of him."],
+   mood:[[0,"Stranded",2,"The ferry leaves without Nora and her phone loses signal: the problem in the first line.","tense, lonely"],[0,"A stranger",0,"Mrs Conneely takes charge: a comic, slightly bossy new character.","wry, brisk"],[0,"Questions",3,"Clipped questions and answers build to the news that her grandfather is dead.","awkward, rising"],[0,"The shoebox",5,"Forty years of letters: the turning point and the secret.","shocked, charged"],[0,"The rest of him",-1,"Quiet images and the real reason for her trip, held back until now.","still, reflective"]],
+   th:[0,0,0,5,4], msg:"A girl stranded on an island while bringing her grandfather's ashes home discovers, through forty years of letters, a side of him she never knew."},
+  {id:"essay", short:"Essay", title:"In praise of rain", author:"A personal essay", year:"model composition", icon:"chair",
+   fs:"Personal essay", form:"A personal essay: a funny, honest reflection that moves from a childhood memory to what the rain has taught the writer", quote:"That is the sound of the country being itself.",
+   task:"Write a personal essay about the weather and the way it shapes your life.",
+   ctx:"An original model composition written for this page, shortened to about 300 words so it fits the labs. The writer and the holiday are invented. A personal essay can be humorous, but it still needs a clear shape and careful paragraphs.",
+   paras:["Every summer, Irish people make the same mistake. We decide that this year the sun will stay. We buy a barbecue, we book the beach, and then we stand in the garden in August, holding a sausage, watching the sky turn the colour of a wet slate. I have stopped making that mistake. I have learned to love the rain.",
+          "It started when I was eight, on a holiday in Achill that everyone else remembers as a disaster. It rained for nine days straight. My father read the same newspaper four times. My mother said \"lovely\" through her teeth. I sat in the porch of the caravan and watched the rain arrive across the bay like a grey curtain being drawn, and I thought it was the most beautiful thing I had ever seen.",
+          "Rain changes a place. It turns roads into mirrors and gutters into small, busy rivers. It makes the smell of cut grass rise out of nowhere. It drums on the roof of the car, soft, then hard, then soft again, as if it cannot decide what it wants to say.",
+          "Rain is also an excuse, and we need more of those. Nobody expects you to climb a mountain in a downpour. You are allowed to stay in, to read, to make toast at four in the afternoon and call it lunch. In a world that wants us busy every minute, the rain gives permission to stop.",
+          "I know the arguments against it. Rain cancels matches, floods towns and ruins hair. But I have come to think that we are shaped by our weather, and that ours has taught us patience, humour and a great talent for complaining. So the next time the forecast is grim, open a window. Listen. That is the sound of the country being itself."],
+   mood:[[0,"The mistake",1,"A comic picture of every Irish summer, then the thesis: I love the rain.","comic, confident"],[0,"Achill",0,"A childhood memory: nine wet days that only the writer enjoyed.","nostalgic, funny"],[0,"What rain does",-3,"Close, sensory description of rain changing a place.","quiet, lyrical"],[0,"Permission to stop",-2,"A reflective turn: rain as a break from being busy.","thoughtful, gentle"],[0,"Being itself",1,"The other side admitted with a joke, then a short, resonant ending.","warm, wry"]],
+   th:[1,2,2,3,5], msg:"Rain is usually treated as a nuisance, but it makes places beautiful, gives us permission to stop and has shaped who we are, so learn to love it."},
+  {id:"speech", short:"Speech", title:"Boredom is good for you", author:"A debate speech", year:"model composition", icon:"mic",
+   fs:"Speech (debate)", form:"A debate speech proposing a motion: formal openings and closings, a clear stance, rebuttal and a challenge to the audience", quote:"I say it is waiting time.",
+   task:"Write a speech, for or against the motion \"Boredom is good for you\", to be delivered in a school debate.",
+   ctx:"An original model composition written for this page, shortened to about 250 words so it fits the labs. In a real debate speech you would develop three or four arguments and rebut the other side's points in more detail.",
+   paras:["Chairperson, adjudicators, members of the opposition and fellow students: good evening. Tonight I am proposing the motion that boredom is good for you. I can already see some of you looking at the clock. Excellent. You are proving my point.",
+          "Let me begin with a simple question. When did you last do absolutely nothing? Not scrolling, not streaming, not half-listening to a podcast while doing homework. Nothing. For most of us, the honest answer is that we cannot remember.",
+          "The opposition will tell you that boredom is wasted time. I say it is waiting time. It is the space in which the mind starts to wander, and a wandering mind is where ideas come from. Think of the ideas that arrive in the shower, on a long walk or on a slow bus. Nobody has a brainwave while checking notifications.",
+          "Boredom also teaches us to rely on ourselves. A child with nothing to do will, eventually, invent a game, build a den or write a terrible poem. A child handed a tablet every time they sigh never learns that skill. We are raising a generation that has never been allowed to be bored, and we are surprised that it finds silence so hard.",
+          "I am not asking you to throw your phones in the river. I am asking you to leave a little empty space in your day and see what grows there. Be bored for ten minutes tonight. You might be surprised by what you think of. I beg to propose."],
+   mood:[[0,"Good evening",2,"Formal debate address, the motion stated, and a joke at the audience's expense.","confident, playful"],[0,"A simple question",3,"A rhetorical question, a list of distractions and a one-word answer.","pointed, direct"],[0,"Waiting time",4,"Rebuttal of the opposition and the first argument: boredom breeds ideas.","forceful, witty"],[0,"Rely on ourselves",4,"The second argument: children and a generation that cannot sit in silence.","firm, concerned"],[0,"The challenge",2,"Reassurance, a gentle challenge and the formal debate ending.","warm, rousing"]],
+   th:[1,5,5,1,1], msg:"Boredom is not wasted time but waiting time: it frees the mind to make ideas and teaches us to rely on ourselves, so leave some empty space in your day."},
+];
+const splitS = p => p.match(/[^.!?]+[.!?]+"?(?=\s|$)/g).map(s=>s.trim());
+POEMS.forEach(P=>{ let n=0; P.L=[]; P.paras.forEach((p,k)=>{ const S=splitS(p); P.L.push(...S); const a=n+1, b=n+S.length; P.mood[k][0]= a===b? String(a) : `${a}-${b}`; n=b; }); });
+const wordsIn = l => l.split(/[\s—]+/).filter(x=>/[A-Za-z]/.test(x)).length;
+const lettersIn = l => (l.match(/[A-Za-z]/g)||[]).length;
+const avgLen = l => lettersIn(l)/Math.max(1,wordsIn(l));
+
+/* ---------- glossary: [term, also known as, definition, topic, key line] ---------- */
+const GLOSS = [
+  ["Composition","","The extended piece of writing in Paper 1, Section II: one title from a list, 100 marks.","choose"],
+  ["Title","","The prompt you choose. It often names a genre and may quote a phrase from the Paper 1 texts.","choose"],
+  ["Genre","","A kind of writing with its own conventions: short story, personal essay, speech, article, discursive essay.","choose"],
+  ["Prompt","","The key words or idea in a title that your composition must respond to.","choose"],
+  ["Interpretation","","How you read a title. An original reading is welcome, as long as you stay clearly linked to the title.","choose"],
+  ["Short story","","A brief work of fiction, usually built around one character, one conflict and one turning point.","story"],
+  ["Plot","","The sequence of events in a story.","story"],
+  ["Character","","A person in a story, shown through what they say, do and think.","story"],
+  ["Protagonist","","The main character of a story.","story"],
+  ["Setting","","Where and when a story takes place.","story"],
+  ["Conflict","","The problem or struggle that drives a story: with another person, with the world or within the character.","story"],
+  ["Climax","","The point of greatest tension, usually near the end.","story"],
+  ["Turning point","","The moment when things change for the character.","story"],
+  ["Resolution","","How the story ends. It need not tie up every thread.","story"],
+  ["Narrator","","The voice telling the story.","story"],
+  ["First-person narration","","A story told by \"I\", a character inside the story.","story"],
+  ["Third-person narration","","A story told by an outside voice using \"he\", \"she\" or \"they\".","story"],
+  ["Dialogue","","The words characters speak, set out in inverted commas.","story"],
+  ["Show, don't tell","","Revealing character and feeling through action, speech and detail instead of stating it.","story"],
+  ["In medias res","","Starting a story in the middle of the action.","story"],
+  ["Foreshadowing","","A hint early in a story about what will happen later.","story"],
+  ["Personal essay","","A reflective piece in your own voice about an experience, idea or interest, mixing memory, observation and thought.","personal"],
+  ["Reflection","","Thinking about what an experience means, not just describing it.","personal"],
+  ["Voice","personal voice","The personality that comes through in your writing.","personal"],
+  ["Anecdote","","A short personal story used to make a point.","personal"],
+  ["Persona","","The character or role you write in: yourself in a personal essay, a debater in a speech.","personal"],
+  ["Tone","","The writer's attitude, shown through word choice: wry, warm, serious, playful.","personal"],
+  ["Humour","","Comedy used to make a point or win the reader over.","personal"],
+  ["Self-deprecation","","Gentle humour at your own expense.","personal"],
+  ["Speech","","A piece written to be delivered to an audience. In a debate, it argues for or against a motion.","argue"],
+  ["Motion","","The statement a debate argues about: \"Boredom is good for you\".","argue"],
+  ["Proposition","","The side arguing for the motion. Opposition: the side arguing against it.","argue"],
+  ["Rebuttal","","Answering and knocking down the other side's points.","argue"],
+  ["Stance","","Your position on an issue.","argue"],
+  ["Discursive essay","","An essay that explores an issue from several sides, often reaching a balanced conclusion.","argue"],
+  ["Persuasive essay","","An essay that argues one side strongly, to win the reader over.","argue"],
+  ["Article","","A piece for a newspaper, magazine or website, with a headline and paragraphs suited to its readers.","argue"],
+  ["Rhetorical question","","A question asked for effect, not for an answer: \"When did you last do absolutely nothing?\"","argue"],
+  ["Concession","","Admitting a point to the other side before answering it: \"I know the arguments against it.\"","argue"],
+  ["Call to action","","An ending that tells the audience what to do: \"Be bored for ten minutes tonight.\"","argue"],
+  ["Aesthetic use of language","","Language crafted for beauty and effect: imagery, sound, rhythm. One of the syllabus's five genres.","style"],
+  ["Imagery","","Language that creates a picture in the reader's mind.","style"],
+  ["Simile","","A comparison using \"like\" or \"as\": \"like a grey curtain being drawn\".","style"],
+  ["Metaphor","","A comparison that says one thing is another: \"It turns roads into mirrors\".","style"],
+  ["Personification","","Giving human qualities to something non-human: \"the wind leaned on the window\".","style"],
+  ["Sensory detail","","Details of sight, sound, smell, taste or touch.","style"],
+  ["Triad","rule of three","A group of three for rhythm and emphasis: \"patience, humour and a great talent for complaining\".","style"],
+  ["Repetition","","Repeating a word or structure for effect: \"Not scrolling, not streaming, not half-listening\".","style"],
+  ["Antithesis","","Placing opposites side by side: \"boredom is wasted time. I say it is waiting time.\"","style"],
+  ["Short sentence","","A brief sentence for impact: \"The kitchen went quiet.\"","style"],
+  ["Sentence variety","","Mixing long and short sentences, statements and questions, to control pace.","style"],
+  ["Paragraph","","A group of sentences with one main job. A new speaker in dialogue also starts a new paragraph.","answer"],
+  ["Topic sentence","","The sentence, usually first, that states a paragraph's main point.","answer"],
+  ["Hook","","An opening that grabs attention: \"The last ferry left Inis Beag at six o'clock, and Nora was not on it.\"","answer"],
+  ["Resonant ending","","A final line that stays with the reader, often echoing the title or the opening.","answer"],
+  ["PCLM","","The four marking criteria: Purpose 30%, Coherence 30%, Language 30%, Mechanics 10%.","answer","100 marks → P 30 · C 30 · L 30 · M 10"],
+  ["Purpose","","How well you engage with the title and the genre it asks for.","answer"],
+  ["Coherence","","How well you shape and sustain the composition: its structure, links and development.","answer"],
+  ["Mechanics","","Spelling, grammar, punctuation and paragraphing.","answer"],
+  ["Plan","","A quick outline before you write: genre, angle, paragraph headings and an ending.","answer"],
+].map(([t,aka,d,topic,f])=>({t,aka,d,topic,f,id:"g-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+t.length}));
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["genre","Genre"],["climax","Climax"],["turning point","Turning point"],["dialogue","Dialogue"],["show, don't tell","Show, don't tell"],["anecdote","Anecdote"],["rebuttal","Rebuttal"],["motion","Motion"],["rhetorical question","Rhetorical question"],["simile","Simile"],["metaphor","Metaphor"],["imagery","Imagery"],["triad","Triad"],["PCLM","PCLM",1],["topic sentence","Topic sentence"],["hook","Hook"],["concession","Concession"],["reflection","Reflection"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ if(w<0){ x+=w; w=-w; } if(h<0){ y+=h; h=-h; } r=Math.max(0,Math.min(r,h/2,w/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+/* ================= MODELS + DRAWINGS ================= */
+// Annotations: [text id, paragraph index, lens, exact phrase, note]
+const LENS = {shape:["Structure","apricot"], voice:["Voice","sage"], style:["Style","blush"]};
+const ANN = [
+  ["story",0,"shape","The last ferry left Inis Beag at six o'clock, and Nora was not on it.","A hook that starts with a problem: the character is stranded before we even know who she is."],
+  ["story",0,"style","its wake folding shut behind it like a zip","A fresh simile: the sea closes up behind the boat, so there is no way back."],
+  ["story",0,"shape","Her phone showed one bar of signal, then none.","Cuts her off from the world and raises the stakes in one quiet sentence."],
+  ["story",1,"voice","its only opinions","Wry humour in the narrative voice: a whole character summed up in three words."],
+  ["story",1,"style","She took the suitcase without asking","Show, don't tell: her action tells us she is kind and bossy at once."],
+  ["story",2,"style","The house smelled of turf smoke and wet wool.","Sensory detail (smell) sets the scene faster than a long description."],
+  ["story",2,"shape","Where was she from? Dublin.","Clipped questions and answers speed up the pace and show the awkward conversation."],
+  ["story",2,"voice","He was dead. The kitchen went quiet.","Understatement: two flat sentences carry the emotion better than any adjective."],
+  ["story",3,"shape","Mrs Conneely put a shoebox on the table","The turning point arrives as an object: something the reader can see."],
+  ["story",3,"style","tied with blue string","A small, precise detail that makes the letters real."],
+  ["story",3,"voice","He never once came back.","Dialogue reveals the backstory and the secret without a word of explanation."],
+  ["story",4,"style","the sea kept turning over the same dark question","Personification: the sea seems to be thinking about what Nora has just learned."],
+  ["story",4,"shape","She had come to scatter his ashes.","Information held back until the end: we finally learn why she came."],
+  ["story",4,"shape","She had not expected to find the rest of him.","A resonant last line that links back to the title's idea of a journey and a discovery."],
+  ["essay",0,"shape","Every summer, Irish people make the same mistake.","A hook built on a shared experience: every Irish reader recognises it."],
+  ["essay",0,"voice","holding a sausage","A comic, concrete detail: the voice is self-aware and funny."],
+  ["essay",0,"style","the colour of a wet slate","A precise, local image for a grey Irish sky."],
+  ["essay",0,"shape","I have learned to love the rain.","The essay's angle stated at the end of the first paragraph."],
+  ["essay",1,"shape","It started when I was eight","A personal anecdote: personal essays grow from real (or realistic) memories."],
+  ["essay",1,"voice","My mother said \"lovely\" through her teeth.","Gentle family humour that shows the mood instead of naming it."],
+  ["essay",1,"style","like a grey curtain being drawn","A simile that turns the rain into something theatrical and beautiful."],
+  ["essay",2,"shape","Rain changes a place.","A short topic sentence that opens a new section: description."],
+  ["essay",2,"style","It turns roads into mirrors and gutters into small, busy rivers.","Metaphor and a balanced sentence: the aesthetic use of language."],
+  ["essay",2,"style","soft, then hard, then soft again","The rhythm of the words copies the sound of the rain."],
+  ["essay",3,"voice","make toast at four in the afternoon and call it lunch","A relatable, funny detail that keeps the reflection light."],
+  ["essay",3,"shape","Rain is also an excuse, and we need more of those.","A new angle: the essay moves from description to reflection."],
+  ["essay",4,"shape","I know the arguments against it.","A concession: even a personal essay can answer the other side."],
+  ["essay",4,"voice","a great talent for complaining","Self-deprecating humour about the Irish: honest and warm."],
+  ["essay",4,"shape","That is the sound of the country being itself.","A resonant ending that widens the essay from \"me\" to the whole country."],
+  ["speech",0,"shape","Chairperson, adjudicators, members of the opposition and fellow students: good evening.","The formal address that opens a debate speech."],
+  ["speech",0,"shape","Tonight I am proposing the motion that boredom is good for you.","States the motion and the speaker's side in the first lines."],
+  ["speech",0,"voice","Excellent. You are proving my point.","Humour at the audience's expense wins them over early."],
+  ["speech",1,"style","When did you last do absolutely nothing?","A rhetorical question that makes each listener think about their own habits."],
+  ["speech",1,"style","Not scrolling, not streaming, not half-listening","Repetition in a triad: \"not… not… not\" builds rhythm."],
+  ["speech",1,"voice","For most of us","Inclusive \"us\": the speaker admits to the same habit."],
+  ["speech",2,"shape","The opposition will tell you that boredom is wasted time.","Rebuttal: the speaker answers the other side before they speak."],
+  ["speech",2,"style","I say it is waiting time.","Antithesis and wordplay: \"wasted\" becomes \"waiting\"."],
+  ["speech",2,"style","in the shower, on a long walk or on a slow bus","Three everyday examples the audience will recognise."],
+  ["speech",3,"shape","Boredom also teaches us to rely on ourselves.","A topic sentence that signposts the second argument (\"also\")."],
+  ["speech",3,"voice","write a terrible poem","A joke inside a serious point keeps the audience listening."],
+  ["speech",3,"style","We are raising a generation","A sweeping, inclusive claim that raises the stakes."],
+  ["speech",4,"voice","I am not asking you to throw your phones in the river.","A concession: the speaker sounds reasonable, not extreme."],
+  ["speech",4,"style","see what grows there","A metaphor: empty time is like a garden."],
+  ["speech",4,"shape","I beg to propose.","The traditional closing line of a proposing speaker in a debate."],
+];
+// Genre sorter
+const BINS = [["story","Short story","apricot"],["personal","Personal essay","sage"],["speech","Speech or debate","blush"],["article","Discursive essay or article","olive"]];
+const SORT = [
+  ["Dialogue between characters","story","Narrative"],
+  ["A conflict that builds to a climax","story","Plot"],
+  ["Character shown through action, not described","story","Show, don't tell"],
+  ["A third-person narrator","story","Narration"],
+  ["I remember the summer I turned twelve…","personal","Reflective opening"],
+  ["Reflection on what an experience meant to you","personal","Reflection"],
+  ["An honest, humorous voice talking about your own life","personal","Voice"],
+  ["Small observations of everyday life","personal","Content"],
+  ["Chairperson, adjudicators, members of the opposition…","speech","Opening"],
+  ["I beg to propose.","speech","Closing"],
+  ["Rebuttal of the other team's points","speech","Debate"],
+  ["Thank you for listening.","speech","Closing"],
+  ["A balanced look at several sides of an issue","article","Discursive"],
+  ["A headline for a publication","article","Layout"],
+  ["On the one hand… on the other hand…","article","Signposting"],
+];
+// Composition planner
+const ESSAYS = [
+  {s:"Short story", m:100, q:"Write a short story in which a journey leads to an unexpected discovery. (100 marks)", t:[["The last ferry left at six o'clock, and Nora was not on it.",3],["This is a story about a girl called Nora who went on a journey and found something.",1],["Ferries have carried people to Irish islands for centuries.",0]],
+    p:[["Nora stranded: the setting and her problem.",1],["Meeting Mrs Conneely: one strong minor character.",1],["The shoebox of letters: the turning point.",1],["The quiet ending: what Nora understands now.",1],["A list of every ferry timetable on the west coast.",0],["Nora wakes up and it was all a dream.",0]]},
+  {s:"Personal essay", m:100, q:"Write a personal essay about the weather and the way it shapes your life. (100 marks)", t:[["Every summer, Irish people make the same mistake: we decide the sun will stay.",3],["Weather is something that affects everyone in many different ways.",1],["Rainfall is measured in millimetres at weather stations.",0]],
+    p:[["A childhood memory: nine wet days in a caravan.",1],["What rain does to a place: close, sensory description.",1],["Rain as permission to stop: a reflective turn.",1],["The case against rain, answered with humour.",1],["A scientific explanation of how clouds form.",0],["A football match report with no link to the weather.",0]]},
+  {s:"Speech", m:100, q:"Write a speech, for or against the motion \"Boredom is good for you\", to be delivered in a school debate. (100 marks)", t:[["Chairperson, adjudicators, fellow students: tonight I propose that boredom is good for you.",3],["Hi everyone, I think boredom is basically good.",1],["Many people have different hobbies such as sport and music.",0]],
+    p:[["Rebutting the opposition: boredom is waiting time, not wasted time.",1],["Ideas come from wandering minds: everyday examples.",1],["Boredom teaches children to rely on themselves.",1],["A challenge: be bored for ten minutes tonight.",1],["A review of my favourite streaming series.",0],["A personal attack on the opposition's first speaker.",0]]},
+];
+/* ---------- drawings ---------- */
+function pointerTap(el,fn){ el.addEventListener("pointerdown",e=>{ const r=el.getBoundingClientRect(); fn(e.clientX-r.left,e.clientY-r.top); }); }
+function layoutText(ctx,P,fs,x0,maxW,top,lh,pgap){ const toks=[]; let y=top; ctx.font=F(fs,600); const sp=ctx.measureText(" ").width;
+  P.paras.forEach((para,pi)=>{ let x=x0; const re=/\S+/g; let m; while((m=re.exec(para))){ const w=ctx.measureText(m[0]).width; if(x>x0 && x+w>x0+maxW){ x=x0; y+=lh; } toks.push({pi,s:m.index,e:m.index+m[0].length,x,y,w,t:m[0],sp}); x+=w+sp; } y+=lh+pgap; });
+  return {toks,end:y-pgap}; }
+function drawPoem(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const P=POEMS[o.p], cp=o.compact||w<440, padX=cp?10:18, top=cp?32:52, bot=cp?6:12;
+  text(ctx,P.title,padX,cp?17:26,C.ink,`700 ${cp?12:18}px ${C.fd}`);
+  text(ctx,`${P.author} (${P.year})${cp?"":" · "+P.fs}`,cp?padX:w-padX,cp?28:26,C.muted,F(cp?9:12,600),cp?"left":"right");
+  let fs=o.compact?14:cp?13:16, L;
+  for(;;){ const lh=fs*1.5; L=layoutText(ctx,P,fs,padX,w-padX*2,top+lh/2,lh,lh*0.45); L.lh=lh; if(L.end+lh/2<=h-bot || fs<=6.5) break; fs-=0.5; }
+  const anns=ANN.map((a,k)=>[a,k]).filter(([a])=>a[0]===P.id&&a[2]===o.lens).map(([a,k])=>{ const s=P.paras[a[1]].indexOf(a[3]); return {k,pi:a[1],s,e:s+a[3].length}; }).filter(a=>a.s>=0);
+  L.toks.forEach((t,i)=>{ const a=anns.find(a=>a.pi===t.pi&&t.s<a.e&&t.e>a.s); t.ann=a?a.k:null; });
+  for(let i=0;i<L.toks.length;){ const t=L.toks[i]; if(t.ann==null){ i++; continue; } let j=i; while(j+1<L.toks.length && L.toks[j+1].ann===t.ann && L.toks[j+1].y===t.y) j++; const e=L.toks[j];
+    rr(ctx,t.x-2,t.y-fs*0.72,e.x+e.w-t.x+4,fs*1.44,4); ctx.globalAlpha=t.ann===o.sel?0.95:0.5; ctx.fillStyle=C[LENS[o.lens][1]]; ctx.fill(); ctx.globalAlpha=1; i=j+1; }
+  L.toks.forEach(t=>text(ctx,t.t,t.x,t.y,C.ink,F(fs,600),"left","middle"));
+  if(o.sel!=null){ const sel=L.toks.filter(t=>t.ann===o.sel); sel.forEach((t,i)=>{ const nx=sel[i+1], join=nx&&nx.y===t.y; ctx.save(); ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(t.x-2,t.y+fs*0.78); ctx.lineTo((join?nx.x:t.x+t.w)+2,t.y+fs*0.78); ctx.stroke(); ctx.restore(); }); }
+  return L;
+}
+function drawMood(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, L=cp?14:30, R=cp?10:20, T=cp?14:24, B=cp?20:34, Y=v=>T+(5-v)/10*(h-T-B);
+  line(ctx,L,Y(0),w-R,Y(0),C.muted,1.5,[5,5]);
+  if(!cp){ text(ctx,"intense ↑",L+2,T+4,C.olive,F(11),"left"); text(ctx,"calm ↓",L+2,h-B-6,C.terra,F(11),"left"); }
+  const cols=[C.terra,C.olive,C.apricot], ps=o.all?POEMS.map((x,i)=>i):[o.p]; let pts=[];
+  ps.forEach((pi,j)=>{ const Md=POEMS[pi].mood, n=Md.length, X=k=>L+(k+0.5)/n*(w-L-R), col=o.all?cols[j]:C.apricot, upto=o.t==null?n-1:o.t*(n-1);
+    if(!o.all) Md.forEach((s,k)=>{ const x0=L+k/n*(w-L-R), x1=L+(k+1)/n*(w-L-R); if(k%2){ ctx.fillStyle=C["surface-2"]; ctx.fillRect(x0,T,x1-x0,h-T-B); } text(ctx,(cp?"s":"sentences ")+s[0],X(k),h-B+(cp?13:18),C.muted,F(cp?9:11),"center"); });
+    if(!o.all) line(ctx,L,Y(0),w-R,Y(0),C.muted,1.5,[5,5]);
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=cp?2.2:3.2; ctx.lineJoin="round"; ctx.beginPath();
+    Md.forEach((s,k)=>{ if(k>Math.ceil(upto)) return; let x=X(k), y=Y(s[2]); if(k>upto){ const f=upto-Math.floor(upto); x=X(k-1)+(x-X(k-1))*f; y=Y(Md[k-1][2])+(y-Y(Md[k-1][2]))*f; } k?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke(); ctx.restore();
+    Md.forEach((s,k)=>{ if(k>upto) return; const x=X(k), y=Y(s[2]), sel=!o.all&&k===o.sel; circle(ctx,x,y,sel?(cp?6:10):(cp?3.5:6),o.all?col:(s[2]>=0?C.sage:C.blush),sel?C.terra:(o.all?C.surface:C.ink),sel?3:1.5);
+      if(!cp&&!o.all) text(ctx,s[4],Math.max(L+50,Math.min(w-R-50,x)),y+(s[2]>=0?-16:24),C.ink,F(11),"center"); pts.push([x,y]); });
+  });
+  return pts;
+}
+const sentType = l => { l=l.replace(/"$/,""); return /\?$/.test(l)?"question":/!$/.test(l)?"exclamation":wordsIn(l)<=6?"short":"statement"; };
+const TYPECOL = {statement:"sage",short:"olive",exclamation:"terra",question:"apricot"};
+function shapeVals(p,m){ return POEMS[p].L.map(m==="avg"?avgLen:wordsIn); }
+function shapeFit(p,m,rec){ if(!rec||rec.length<2) return null; const v=shapeVals(p,m), xs=rec.map(i=>i+1), ys=rec.map(i=>v[i]); const mx=xs.reduce((a,b)=>a+b,0)/xs.length, my=ys.reduce((a,b)=>a+b,0)/ys.length; let sxy=0,sxx=0; xs.forEach((x,i)=>{ sxy+=(x-mx)*(ys[i]-my); sxx+=(x-mx)**2; }); if(!sxx) return null; const m2=sxy/sxx; return {m:m2,c:my-m2*mx}; }
+function drawShape(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const P=POEMS[o.p], v=shapeVals(o.p,o.m), n=v.length, rec=o.rec||v.map((x,i)=>i), narrow=o.compact||w<500;
+  const fr=frame(ctx,w,h,{x0:0.4,x1:n+0.6,y0:0,y1:Math.max(...v)*1.2,xl:"sentence",yl:o.m==="avg"?"letters per word":"words",compact:o.compact,xt:o.compact?(n>10?4:2):(narrow&&n>10?2:1)});
+  const bw=(fr.X(1)-fr.X(0))*0.62;
+  rec.forEach(i=>{ const val=v[i]; rr(ctx,fr.X(i+1)-bw/2,fr.Y(val),bw,fr.Y(0)-fr.Y(val),3); ctx.fillStyle=C[TYPECOL[sentType(P.L[i])]]; ctx.fill();
+    if(!o.compact && bw>14) text(ctx,o.m==="avg"?nf(val,1):String(val),fr.X(i+1),fr.Y(val)-5,C.ink,M(narrow?9:11),"center"); });
+  const f=shapeFit(o.p,o.m,rec); if(f) line(ctx,fr.X(0.7),fr.Y(f.c+f.m*0.7),fr.X(n+0.3),fr.Y(f.c+f.m*(n+0.3)),C.terra,2.5,[7,5]);
+  if(!o.compact){ let x=fr.L+8; [["statement","statement"],["short","short (≤6 words)"],["question","question"],["exclamation","exclamation"]].forEach(([k,lab])=>{ rr(ctx,x,fr.T+2,10,10,2); ctx.fillStyle=C[TYPECOL[k]]; ctx.fill(); text(ctx,lab,x+14,fr.T+11,C.muted,F(narrow?9:11),"left"); ctx.font=F(narrow?9:11); x+=ctx.measureText(lab).width+28; }); }
+}
+function drawRadar(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, n=THM.length, cx=w/2, cy=h/2+(cp?4:10), R=Math.max(30,Math.min(w*(cp?0.25:0.28), h/2-(cp?20:36))), ang=k=>-Math.PI/2+k*2*Math.PI/n;
+  for(let r=1;r<=5;r++){ ctx.beginPath(); for(let k=0;k<=n;k++){ const a=ang(k%n), x=cx+Math.cos(a)*R*r/5, y=cy+Math.sin(a)*R*r/5; k?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.strokeStyle=C.grid; ctx.lineWidth=1; ctx.stroke(); }
+  THM.forEach((t,k)=>{ const a=ang(k), c=Math.cos(a); line(ctx,cx,cy,cx+c*R,cy+Math.sin(a)*R,C.grid,1); const lx=cx+c*(R+(cp?6:12)), ly=cy+Math.sin(a)*(R+(cp?9:16)); text(ctx,t,lx,ly+4,C.ink,F(cp?9:12),Math.abs(c)<0.2?"center":c>0?"left":"right"); });
+  const poly=(sc,col,fa)=>{ ctx.beginPath(); sc.forEach((v,k)=>{ const a=ang(k), x=cx+Math.cos(a)*R*v/5, y=cy+Math.sin(a)*R*v/5; k?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath(); ctx.globalAlpha=fa; ctx.fillStyle=col; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=col; ctx.lineWidth=cp?2:3; ctx.lineJoin="round"; ctx.stroke(); };
+  if(o.b!=null && o.b>=0) poly(POEMS[o.b].th,C.olive,0.22);
+  poly(o.sc||POEMS[o.a].th,C.terra,0.3);
+  if(!cp){ text(ctx,o.label||POEMS[o.a].short,12,20,C.terra,F(13),"left"); if(o.b!=null&&o.b>=0) text(ctx,POEMS[o.b].short,12,38,C.olive,F(13),"left"); }
+  else if(o.label) text(ctx,o.label,8,14,C.terra,F(10),"left");
+}
+function drawSorter(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, n=BINS.length, gap=cp?6:10, bw=(w-gap*(n+1))/n, top=cp?8:12, bh=h-top-(cp?8:12), P=[];
+  BINS.forEach(([id,name,col],i)=>{ const x=gap+i*(bw+gap); P.push([x,top,bw,bh]); rr(ctx,x,top,bw,bh,12); ctx.fillStyle=C["surface-2"]; ctx.fill(); ctx.strokeStyle=o.armed?C.terra:C.line; ctx.lineWidth=o.armed?2.5:1.5; ctx.stroke();
+    const words=name.split(" "); words.forEach((wd,j)=>text(ctx,wd,x+bw/2,top+(cp?16:22)+j*(cp?13:17),C.ink,F(cp?10:13),"center"));
+    const items=(o.placed||[]).filter(p=>p.bin===id); items.forEach((p,j)=>{ const y=top+bh-(cp?12:16)-j*(cp?14:20); rr(ctx,x+4,y-(cp?9:12),bw-8,cp?12:16,5); ctx.fillStyle=p.ok?C[col]:C.blush; ctx.fill(); ctx.save(); ctx.beginPath(); ctx.rect(x+4,y-14,bw-8,20); ctx.clip(); text(ctx,(p.ok?"✓ ":"✗ ")+p.short,x+bw/2,y,"#3b2b21",F(cp?8:10),"center"); ctx.restore(); }); });
+  return P;
+}
+const PCLM = [["Purpose","P",30],["Coherence","C",30],["Language","L",30],["Mechanics","M",10]];
+function essayScore(es){ const E=ESSAYS[es.q], t=es.t==null?0:E.t[es.t][1], rel=es.p.filter(i=>E.p[i][1]).length, n=es.p.length;
+  const P=Math.min(1,(t/3)*0.5+rel/3*0.5), Cq=Math.min(1,(t>0?0.3:0)+n/3*0.4+rel/3*0.3), L=0.6+0.1*rel, Mm=0.8; return [P,Cq,Math.min(1,L),Mm]; }
+function drawEssay(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, es=o.es, E=ESSAYS[es.q], sc=essayScore(es);
+  const leftW = cp? w : w*0.6, boxes=[["Opening lines", es.t==null?null:E.t[es.t][1]>=3]].concat([0,1,2].map(k=>[`Paragraph ${k+1}`, es.p[k]==null?null:!!E.p[es.p[k]][1]])).concat([["Strong ending",es.t==null?null:true]]);
+  const bh=cp?20:30, gap=cp?6:10, top=12, bx=14, bwid=leftW-28;
+  boxes.forEach(([lab,ok],i)=>{ const y=top+i*(bh+gap); rr(ctx,bx,y,bwid,bh,8); ctx.fillStyle= ok==null? C["surface-2"] : ok? C.sage : C.blush; ctx.fill(); ctx.strokeStyle=C.line; ctx.lineWidth=1.2; ctx.stroke();
+    text(ctx,lab+(ok==null?" (empty)":ok?" ✓":" ✗ off the question"),bx+12,y+bh/2+1,"#3b2b21",F(cp?10:12),"left","middle"); if(i<boxes.length-1) line(ctx,bx+bwid/2,y+bh,bx+bwid/2,y+bh+gap,C.muted,1.5); });
+  const gx= cp? 14 : leftW+10, gy = cp? top+boxes.length*(bh+gap)+6 : top, gw= cp? w-28 : w-leftW-24, rowH= cp? 18 : 34;
+  PCLM.forEach(([name,k,pct],i)=>{ const y=gy+i*rowH, v=sc[i]; text(ctx,`${k} ${pct}%`,gx,y+(cp?12:14),C.ink,F(cp?10:12),"left"); const tx=gx+(cp?50:60), tw=gw-(cp?50:60); rr(ctx,tx,y+4,tw,cp?10:14,6); ctx.fillStyle=C.grid; ctx.fill(); rr(ctx,tx,y+4,Math.max(4,tw*v),cp?10:14,6); ctx.fillStyle=v>0.75?C.olive:v>0.5?C.apricot:C.terra; ctx.fill(); });
+  if(!cp) text(ctx,`${E.m} marks`,gx,gy+4*rowH+16,C.muted,F(12),"left");
+}
+
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "choose", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${LO_HEAD[t]}</small></span></label></li>`).join("");
+const loState=store.get("enco-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("enco-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("enco-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+
+/* ================= LEARN ================= */
+const LEARN = {
+  choose:{ vis:[["sorter",{placed:[{bin:"story",ok:true,short:"Dialogue"},{bin:"personal",ok:true,short:"Reflection"},{bin:"speech",ok:true,short:"I beg to propose"},{bin:"article",ok:true,short:"On the one hand"}]}]], cap:"Every genre has its own features. Sort them: short story, personal essay, speech, discursive essay or article.",
+    keys:[["7","Read all the titles (usually seven) before you choose. Pick the one you can plan in ten minutes."],["🏷","Name the genre the title asks for. If it says \"Write a speech\", every paragraph must sound like a speech."],["🔑","Underline the key words. If a title quotes a phrase from the Paper 1 texts, make that phrase central to your composition."]],
+    f:"Title → genre → angle → plan", mistake:"Writing the essay you prepared in advance and forcing it onto a title it does not fit." },
+  story:{ vis:[["mood",{p:0}]], cap:"The model story's tension: a problem in line one, a slow build, a peak at the shoebox, a quiet ending.",
+    keys:[["👤","Keep it small: one main character, one or two others, one setting, a short span of time."],["⚡","Build a conflict to a turning point or climax. Something must change for the character."],["👁","Show, don't tell: reveal feelings through action, dialogue and detail. End with a resonant line, not \"it was all a dream\"."]],
+    f:"Hook → conflict → build → turning point → resonant ending", mistake:"Too much plot and too many characters, so nothing is shown in detail." },
+  personal:{ vis:[["poem",{p:1,lens:"voice",sel:15}]], cap:"Annotate a model for voice: here, the personal essay's humour and honesty.",
+    keys:[["🗣","Write as yourself: honest, specific and in a voice the reader can hear."],["🧠","Move from memory and observation to reflection. Say what the experience means, not just what happened."],["😊","Humour and self-deprecation are welcome, but the essay still needs a clear angle and a shape."]],
+    f:"Memory + observation + reflection = a personal essay", mistake:"A list of events (\"then we… then we…\") with no reflection on what they meant." },
+  argue:{ vis:[["radar",{a:2,b:1}]], cap:"The speech (terracotta) is built on argument and persuasion; the essay (olive) on narration and the aesthetic.",
+    keys:[["📣","Speech: address the audience, state your stance or the motion, signpost each argument and end with a call to action."],["⚖","Debate: rebut the other side. Discursive essay: explore several sides and reach a considered conclusion."],["🧰","Use evidence and examples, rhetorical questions, concession and the triad, always in service of your case."]],
+    f:"Stance → reasons + evidence → the other side answered → call to action", mistake:"Ranting. A one-sided list of feelings with no evidence and no answer to the other side." },
+  style:{ vis:[["shape",{p:0,m:"words"}]], cap:"The story: short sentences cluster at the key moments (\"He was dead. The kitchen went quiet.\").",
+    keys:[["🎨","The aesthetic use of language: imagery, simile, metaphor, personification, sensory detail."],["🎵","Sound and rhythm: triads, repetition and balanced sentences."],["📏","Vary sentence length: long for description and argument, short for impact."]],
+    f:"Precise words + fresh images + varied sentences", mistake:"Piling up adjectives and clichés (\"a dark and stormy night\") instead of one fresh, precise image." },
+  answer:{ vis:[["essay",{es:{q:0,t:0,p:[0,2,3]}}]], cap:"A strong plan: a hook, three sections that serve the title, a resonant ending.",
+    keys:[["100","The composition is worth 100 marks: a quarter of the whole exam. Allow about 80 to 90 minutes."],["📏","No word count is set. Many teachers suggest roughly 1 000 to 1 200 words at Higher Level as a rule of thumb."],["✓","Compositions are marked on PCLM: Purpose 30, Coherence 30, Language 30, Mechanics 10."]],
+    f:"100 marks: P 30 · C 30 · L 30 · M 10", mistake:"No plan. A composition that starts well and then drifts away from the title." },
+};
+
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+/* ================= INFOGRAPHICS ================= */
+$("cases").innerHTML = POEMS.map((P,i)=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${["var(--blush)","var(--apricot)","var(--sage)"][i]}">${svg(P.icon)}</div><div><h3>${P.title}</h3><p style="color:var(--muted)">${P.author}</p></div></div><p>${P.form}.</p><p style="color:var(--muted)"><i>"${P.quote}"</i></p><button data-go="formulae">Read it</button></div>`).join("");
+(()=>{ const tot=POEMS.map(P=>P.L.reduce((a,l)=>a+wordsIn(l),0)), mx=Math.max(...tot);
+  $("bars").innerHTML = POEMS.map((P,i)=>`<div class="barrow"><span><b>${P.short}</b></span><div class="track"><i style="width:${(tot[i]/mx*100).toFixed(1)}%;background:var(--${["terra","apricot","sage"][i]})"></i></div><span class="v">${tot[i]} words · ${P.L.length} sentences · ${nf(tot[i]/P.L.length,1)} per sentence</span></div>`).join("") + `<p class="result">Counted from the models' sentences (hyphenated words count as one). The essay has the longest sentences, because description and reflection take room; the story and the speech use more short ones for pace and impact.</p>`; })();
+const AROUND = [
+  ["clock","Minutes 0 to 10: choose and plan","Read every title. Pick one, name its genre, decide your angle, and jot down five or six paragraph headings and your last line.",[["Genre sorter","real"]],"var(--blush)"],
+  ["answer","Minutes 10 to 80: write","One job per paragraph, in one genre and one voice, building towards your ending.",[["Composition planner","real"]],"var(--apricot)"],
+  ["book","Minutes 80 to 90: check","Spelling, punctuation, paragraphs, and the title's key words: are they really at the heart of your piece?",[["PCLM","neutral"]],"var(--sage)"],
+  ["story","All year: read and write","Read short stories, personal essays, opinion columns and great speeches. Write one composition a fortnight and get feedback.",[["Syllabus 4.2 to 4.5","real"]],"var(--cream)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+$("qbank").innerHTML = POEMS.map(P=>`<div class="panel fcell"><span class="pill">${P.author} · ${P.year}</span><h3 style="font-size:1.25rem">${P.title}</h3><div class="qt" style="font-size:.95rem">Title: ${P.task}</div><div style="line-height:1.65;font-size:1rem;display:grid;gap:10px">${P.paras.map(p=>`<p>${p}</p>`).join("")}</div><p style="font-size:.85rem;color:var(--muted)">${P.ctx}</p></div>`).join("") + `<div class="panel fcell"><span class="pill">How to practise</span><h3 style="font-size:1.25rem">Plan first, then compare</h3><p>Cover the model. Read the title, set a timer for ten minutes and plan your own composition: genre, angle, paragraph headings and a last line. Then read the model and use the Annotator lab to see what it does that your plan doesn't.</p></div>`;
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"choose",label:"The title",col:"var(--blush)",leaves:[["Read all","Usually seven titles."],["Genre","Story, essay, speech, article."],["Key words","Make them central."],["Angle","Your own take."]]},
+  {id:"story",label:"Short story",col:"var(--apricot)",leaves:[["Character","One you know well."],["Conflict","Something at stake."],["Turning point","Something changes."],["Ending","Resonant, not a dream."]]},
+  {id:"personal",label:"Personal essay",col:"var(--sage)",leaves:[["Voice","Honest, specific, you."],["Memory","A real moment."],["Reflection","What it meant."],["Humour","Light, not silly."]]},
+  {id:"argue",label:"Argue",col:"var(--cream)",leaves:[["Stance","Clear from line one."],["Evidence","Examples, reasons."],["Rebuttal","Answer the other side."],["Call to action","End with purpose."]]},
+  {id:"style",label:"Style",col:"var(--blush)",leaves:[["Imagery","Fresh, precise."],["Sound","Rhythm, triads."],["Variety","Long and short."],["Show","Don't tell."]]},
+  {id:"answer",label:"The answer",col:"var(--sage)",leaves:[["100 marks","About 80 to 90 minutes."],["Plan","Ten minutes first."],["PCLM","30 · 30 · 30 · 10"],["Proofread","Last five to ten."]]},
+];
+
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">The</text><text x="${cx}" y="${cy+22}" text-anchor="middle">composition</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["choose","What is the composition?","Section II of Paper 1: you choose one title from a list (usually seven) and write an extended piece in the genre it asks for. 100 marks."],
+  ["choose","What should you do before choosing a title?","Read every title. Then pick the one you can plan quickly and confidently, not the one that sounds most impressive."],
+  ["choose","What does the syllabus expect in the composition?","Engagement with the texts, your own coherent response, and your own view \"in a particular written genre\" (syllabus 7.3)."],
+  ["choose","Name five genres a composition title might ask for.","Short story, personal essay, speech (or debate speech), article, discursive or persuasive essay. Others: a dialogue, a descriptive essay."],
+  ["story","What are the building blocks of a short story?","Character, setting, conflict, a turning point or climax, and a resolution."],
+  ["story","What does \"show, don't tell\" mean?","Reveal feelings and character through action, speech and detail. \"She took the suitcase without asking\" shows bossy kindness."],
+  ["story","Why keep a short story small?","One main character, one setting and a short span of time leave room to show things in detail."],
+  ["story","What is a turning point?","The moment something changes for the character, like the shoebox of letters in the model story."],
+  ["story","How should you set out dialogue?","Inverted commas around the spoken words, and a new paragraph for each new speaker."],
+  ["story","Name two endings to avoid.","\"It was all a dream\" and \"they lived happily ever after\". End with a line that resonates instead."],
+  ["personal","What is a personal essay?","A reflective piece in your own voice, mixing memory, observation and thought about an experience or idea."],
+  ["personal","What turns an anecdote into a personal essay?","Reflection: saying what the experience meant, and what it taught you."],
+  ["personal","Can a personal essay be funny?","Yes. Humour and self-deprecation work well, but the essay still needs a clear angle and shape."],
+  ["personal","Where does the model essay state its angle?","At the end of the first paragraph: \"I have learned to love the rain.\""],
+  ["argue","How does a debate speech open and close?","It addresses the chair, adjudicators, opposition and audience, states the motion and side, and ends \"I beg to propose\" (or \"oppose\")."],
+  ["argue","What is rebuttal?","Answering the other side's points: \"The opposition will tell you that boredom is wasted time. I say it is waiting time.\""],
+  ["argue","How does a discursive essay differ from a persuasive one?","A discursive essay explores several sides and weighs them; a persuasive essay argues one side strongly."],
+  ["argue","What is a concession?","Admitting a point to the other side before answering it. It makes you sound reasonable."],
+  ["style","Name four kinds of imagery.","Simile, metaphor, personification and sensory detail."],
+  ["style","Why vary sentence length?","Long sentences suit description and argument; short ones give impact and control the pace."],
+  ["style","Give an example of personification from the model story.","\"The wind leaned on the window\" or \"the sea kept turning over the same dark question\"."],
+  ["style","What is antithesis?","Placing opposites side by side: \"wasted time… waiting time\"."],
+  ["answer","How long should you spend on the composition?","About 80 to 90 minutes: plan for ten, write for about seventy, check for five to ten."],
+  ["answer","How is the composition marked?","On PCLM: Purpose 30, Coherence 30, Language 30, Mechanics 10 (out of 100)."],
+  ["answer","What goes into a ten-minute plan?","The genre, your angle, five or six paragraph headings and your last line."],
+  ["answer","What should you check in the last minutes?","Spelling, punctuation, paragraphs, and that the title's key words are at the heart of your piece."],
+  ["answer","Is there a word count?","No. Many teachers suggest about 1 000 to 1 200 words at Higher Level as a rule of thumb: quality matters more than length."],
+];
+
+let fcKnown = store.get("enco-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("enco-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("enco-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("enco-fc",fcKnown); fcBuild(); });
+fcBuild();
+/* ================= QUIZ ================= */
+const QUIZ = [
+  ["choose","The composition in Paper 1 is worth:",["50 marks","70 marks","100 marks","200 marks"],2,"100 marks: half of Paper 1 and a quarter of the whole exam."],
+  ["choose","A title says \"Write a speech…\". Which is the best approach?",["a short story with a speech in the middle","a speech all the way through, with audience address","a personal essay about speeches","any genre, as long as it is well written"],1,"The title names the genre. Write in that genre from start to finish."],
+  ["choose","The syllabus says that in the composition you put forward your own view:",["in any order","in a particular written genre","in bullet points","in 500 words exactly"],1,"Syllabus 7.3: \"put forward their own view in a particular written genre\"."],
+  ["story","\"She took the suitcase without asking\" is an example of:",["telling","showing character through action","a rhetorical question","a call to action"],1,"Her action reveals that she is kind and bossy; the writer never says so."],
+  ["story","The turning point in the model story is:",["the ferry leaving","Mrs Conneely's shop","the shoebox of letters","the brown bread"],2,"The letters change how Nora sees her grandfather."],
+  ["story","Which ending should you avoid?",["a quiet, resonant final line","\"And then I woke up. It was all a dream.\"","an image that echoes the title","a final line of dialogue"],1,"A dream ending cancels the story and suggests you ran out of ideas."],
+  ["personal","What turns a memory into a personal essay?",["more adjectives","reflection on what it means","a headline","dialogue"],1,"A personal essay reflects: it says what the experience meant."],
+  ["personal","\"My mother said 'lovely' through her teeth.\" The effect is mainly:",["humour that shows the mood","a statistic","a formal register","rebuttal"],0,"Gentle family humour: the mood is shown, not stated."],
+  ["argue","\"The opposition will tell you that boredom is wasted time.\" Here the speaker is:",["changing the subject","rebutting the other side","telling a story","ending the speech"],1,"The speaker raises the opposition's point in order to answer it."],
+  ["argue","\"I beg to propose.\" is:",["the traditional ending of a proposing speech in a debate","the opening of a short story","a simile","the title of a personal essay"],0,"Debate speakers end with \"I beg to propose\" or \"I beg to oppose\"."],
+  ["argue","A discursive essay:",["argues one side only","explores several sides of an issue","must be written as a story","has no paragraphs"],1,"It explores and weighs several points of view."],
+  ["style","\"like a grey curtain being drawn\" is:",["a metaphor","a simile","alliteration","a rhetorical question"],1,"It compares using \"like\"."],
+  ["style","\"the wind leaned on the window\" is an example of:",["personification","a statistic","antithesis","dialogue"],0,"The wind is given a human action."],
+  ["style","Why does the story say \"He was dead. The kitchen went quiet.\" in two short sentences?",["to save words","for impact: understatement carries the emotion","because long sentences are wrong","to give a statistic"],1,"Short, flat sentences at a key moment hit harder than explanation."],
+  ["answer","On PCLM, Language is worth out of 100:",["10 marks","20 marks","30 marks","40 marks"],2,"P 30, C 30, L 30, M 10."],
+  ["answer","How long should you spend planning?",["no time: just start","about ten minutes","about forty minutes","the whole exam"],1,"About ten minutes of planning saves time and keeps you on the title."],
+];
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("enco-best",null); if(best==null||pct>best) store.set("enco-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[A-Za-z]/.test(g.t[0]) ? g.t[0].toUpperCase() : "#";
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Write a short story…","Fiction: characters, a setting, a conflict and a turning point. Often the title gives a situation or a line to include.","Write a short story in which a journey leads to an unexpected discovery."],
+  ["Write a personal essay…","Your own voice and experience: memories, observations and reflection on what they mean.","Write a personal essay about the weather and the way it shapes your life."],
+  ["Write a speech / a talk…","Spoken to a named audience: address them, signpost, use rhetoric and end with a call to action.","Write a speech for or against the motion…"],
+  ["Write an article…","For a named publication: a headline, an engaging opening and a register suited to its readers.","Write a feature article for a magazine…"],
+  ["Write a discursive essay…","Explore an issue from several sides, weigh the arguments and reach a considered view.","Write a discursive essay on the place of technology in family life."],
+  ["Write a persuasive essay / an opinion piece…","Argue one side strongly with reasons, evidence and persuasive techniques.","Write a persuasive essay arguing that…"],
+  ["Write a descriptive essay…","Build a place, a moment or a person through imagery and sensory detail; little plot.","Write a descriptive essay about a city at night."],
+  ["…based on / suggested by…","A phrase or image from the Paper 1 texts. Your composition must engage with it, not just mention it.","…a story suggested by the image in Text 2."],
+];
+
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+// Line trainer (multiple choice)
+const pick=a=>a[Math.floor(Math.random()*a.length)], shuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const ALLL = POEMS.flatMap((P,p)=>P.L.map((l,i)=>({l,p,i})));
+const half = l => { const w=l.split(" "), c=Math.ceil(w.length/2); return [w.slice(0,c).join(" "), w.slice(c).join(" ")]; };
+const REG = [
+  ["The last ferry left at six o'clock, and Nora was not on it.","Short story","A character and a problem in the first line: classic story opening."],
+  ["\"Get down,\" she whispered, pulling him behind the wall.","Short story","Dialogue and action, straight into the middle of events."],
+  ["I have never been good at goodbyes, and I am not sure I want to be.","Personal essay","A reflective first-person voice about the writer's own life."],
+  ["My grandmother's kitchen smelled of bread and bleach, and I loved it.","Personal essay","A personal memory with sensory detail, told in the writer's own voice."],
+  ["Chairperson, adjudicators, members of the opposition: good evening.","Speech","The formal address that opens a debate speech."],
+  ["Friends, classmates, teachers: I am here tonight to ask you one question.","Speech","Addresses a live audience directly."],
+  ["I beg to oppose.","Speech","The traditional close of an opposing debate speaker."],
+  ["There are strong arguments on both sides of this question, and each deserves a hearing.","Discursive essay","Signals a balanced exploration of several sides."],
+  ["Some argue that social media connects us; others claim it drives us apart.","Discursive essay","Presents two sides before weighing them."],
+  ["On balance, the evidence suggests that a shorter school day would do more harm than good.","Discursive essay","A considered conclusion after weighing arguments."],
+  ["Nobody tells you that the hardest part of growing up is the waiting.","Personal essay","A reflective generalisation drawn from the writer's own experience."],
+  ["The door was already open when Kev got home.","Short story","A third-person narrator and an ominous detail."],
+];
+const GENRES = ["Short story","Personal essay","Speech","Discursive essay"];
+const QT = {
+  text:{name:"Which model?", gen(){ const x=pick(ALLL.filter(z=>wordsIn(z.l)>=5)), P=POEMS[x.p]; return {q:`<div class="qt">${x.l}</div>`, opts:POEMS.map(Q=>Q.short), ans:P.short, why:`${P.title} (${P.fs.toLowerCase()}), sentence ${x.i+1}.`}; }},
+  finish:{name:"Finish the sentence", gen(){ const pool=ALLL.filter(z=>wordsIn(z.l)>=7&&wordsIn(z.l)<=30), x=pick(pool), [a,end]=half(x.l);
+    const others=[...new Set(shuffle(pool.filter(z=>z!==x)).map(z=>half(z.l)[1]))].filter(e=>e!==end).slice(0,3);
+    return {q:`<div class="qt">${a} …<small>${POEMS[x.p].title}</small></div>`, opts:shuffle([end,...others]), ans:end, why:`${x.l} (${POEMS[x.p].title}, sentence ${x.i+1}).`}; }},
+  reg:{name:"Which genre?", gen(){ const x=pick(REG); return {q:`<div class="qt">${x[0]}<small>Which genre does this line most likely come from?</small></div>`, opts:GENRES, ans:x[1], why:x[2]}; }},
+};
+let qtType="text", qtCur=null, qtRight=0, qtTried=0, qtDone=false;
+
+$("prType").innerHTML = Object.entries(QT).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; qtType=b.dataset.k; qtNew(); });
+function qtNew(){ qtCur=QT[qtType].gen(); qtDone=false; $("pq").innerHTML=qtCur.q; $("qtOpts").innerHTML=qtCur.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join(""); $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===qtType)); }
+$("qtOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qtDone) return; const pickd=qtCur.opts[+b.dataset.i], ok=pickd===qtCur.ans; qtDone=true; qtTried++; if(ok) qtRight++;
+  [...$("qtOpts").children].forEach((x,i)=>{ x.disabled=true; if(qtCur.opts[i]===qtCur.ans) x.classList.add("on"); });
+  $("paFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> ${qtCur.why}</div>`; $("paScore").textContent=`This session: ${qtRight} correct out of ${qtTried}.`; });
+$("paNext").addEventListener("click",qtNew);
+qtNew();
+// Which technique? drill
+const DEVK = ["Simile or metaphor","Rhetorical question","Dialogue","Sensory detail","Triad or repetition","Short sentence"];
+const DEV = [
+  ["its wake folding shut behind it like a zip","Story",0],
+  ["\"You'll be staying with us, so,\" said a voice behind her.","Story",2],
+  ["The house smelled of turf smoke and wet wool.","Story",3],
+  ["The kitchen went quiet.","Story",5],
+  ["\"He wrote to my mother for forty years,\" she said.","Story",2],
+  ["like a grey curtain being drawn","Essay",0],
+  ["It turns roads into mirrors and gutters into small, busy rivers.","Essay",0],
+  ["It makes the smell of cut grass rise out of nowhere.","Essay",3],
+  ["Rain cancels matches, floods towns and ruins hair.","Essay",4],
+  ["Listen.","Essay",5],
+  ["When did you last do absolutely nothing?","Speech",1],
+  ["Not scrolling, not streaming, not half-listening to a podcast while doing homework.","Speech",4],
+  ["Nothing.","Speech",5],
+  ["invent a game, build a den or write a terrible poem","Speech",4],
+  ["I can already see some of you looking at the clock.","Speech",3],
+  ["Excellent.","Speech",5],
+];
+let pd = { k:null, shown:false, sel:null, streak:0 };
+let predC=null;
+$("predBtns").innerHTML = DEVK.map((k,i)=>`<button data-a="${i}">${k}</button>`).join("");
+function pdNew(){ let q; do{ q=pick(DEV); }while(pd.k && q===pd.k); pd={...pd,k:q,shown:false,sel:null};
+  document.querySelectorAll("#predOpts button").forEach(b=>b.classList.remove("sel")); $("predFb").innerHTML="";
+  $("predQ").innerHTML=`<b>"${q[0]}"</b> (${q[1]}). Which technique stands out most?`;
+  if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick a device first.</div>`; return; }
+  const ans=pd.k[2], ok=pd.sel===ans; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> Best fit: ${DEVK[ans]}. ${ok?"":"Many phrases use more than one technique; in an answer, name the one that matters most and explain its effect."}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+// Practice composition titles (100 marks each)
+const LONGQ = [
+  { title:"Title 1: A short story", intro:"Practice title in exam style (not an official SEC question). Plan for ten minutes, then write.",
+    parts:[["Co","Write a short story in which a character finally says something they have kept to themselves for a long time.",100,"Marked on PCLM (P 30, C 30, L 30, M 10). <b>Purpose:</b> clearly a short story; the unspoken thing and the moment it is said are at its heart, not a side detail. <b>Coherence:</b> a controlled shape: a hook, a build of tension, a turning point when the words are finally said, a resonant ending; time and viewpoint handled consistently. <b>Language:</b> characters revealed through action and dialogue (show, don't tell); precise setting; varied sentences that control the pace. <b>Mechanics:</b> accurate spelling and punctuation; dialogue punctuated correctly with a new paragraph for each speaker. A plot-heavy story with many characters and no detail scores poorly on Coherence and Language."]] },
+  { title:"Title 2: A personal essay", intro:"Practice title in exam style (not an official SEC question). Plan for ten minutes, then write.",
+    parts:[["Co","Write a personal essay about a place that matters to you.",100,"Marked on PCLM (P 30, C 30, L 30, M 10). <b>Purpose:</b> recognisably a personal essay in an authentic voice; the place and why it matters are central. <b>Coherence:</b> moves sensibly between memory, description and reflection; one job per paragraph; a clear angle and an ending that reflects. <b>Language:</b> vivid, precise sensory detail and imagery; an honest, engaging tone (humour welcome); varied sentences. <b>Mechanics:</b> accurate spelling, punctuation and paragraphing. A purely descriptive tour of the place with no reflection, or a list of events, scores poorly on Purpose."]] },
+  { title:"Title 3: A debate speech", intro:"Practice title in exam style (not an official SEC question). Plan for ten minutes, then write.",
+    parts:[["Co","Write a speech, for or against the motion \"Teenagers today have too much freedom\", to be delivered in a school debate.",100,"Marked on PCLM (P 30, C 30, L 30, M 10). <b>Purpose:</b> a debate speech throughout: formal address, the motion and your side stated early, a clear stance sustained, a proper close (\"I beg to propose / oppose\"). <b>Coherence:</b> three or four signposted arguments in a logical order, the other side rebutted, a strong conclusion. <b>Language:</b> persuasive and spoken: rhetorical questions, examples, concession, triads, humour that suits the audience; a register that is lively but respectful. <b>Mechanics:</b> accurate spelling, punctuation and paragraphs. A rant, personal attacks on opponents or an essay with no sense of audience scores poorly."]] },
+];
+
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const RAG = ["Explain where the composition fits in Paper 1","Read all the titles and choose quickly","Name the genre a title asks for","Plan a composition in ten minutes","Write a short story with one clear turning point","Show, don't tell","Punctuate dialogue correctly","Write a personal essay that reflects, not just recounts","Open and close a debate speech correctly","Rebut the other side","Use imagery that is fresh, not clichéd","Vary sentence length for effect","End with a resonant last line","Write, plan and check in 80 to 90 minutes"];
+
+const ragState=store.get("enco-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("enco-rag",ragState); ragRender(); });
+ragRender();
+const SKILLS = [["Purpose","Engage with the title and write in the genre it asks for, all the way through.","Composition planner"],["Coherence","A clear shape: hook, development, turning point or argument, ending.","Tension tracker"],["Language","Precise words, fresh images, varied sentences, a convincing voice.","Collect & fit lab"],["Mechanics","Spelling, punctuation, paragraphs and dialogue set out correctly.","Annotator lab"],["Genre","The conventions of story, essay, speech and article.","Genre sorter"],["Technique","Imagery, rhetoric and dialogue used with a purpose, not as decoration.","Which technique? drill"]];
+
+const skState=store.get("enco-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("enco-skills",skState); });
+/* ================= LAB STATE + WIRING ================= */
+const btnRow = (id,items,cur) => { $(id).innerHTML = items.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${t}</button>`).join(""); };
+// Annotator
+const po = {p:0, lens:"shape", sel:null, L:null, msg:""};
+btnRow("poP",POEMS.map(P=>P.short),0);
+$("poP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; po.p=+b.dataset.i; po.sel=null; po.msg=""; pressGroup([...$("poP").children],b); poUpd(); });
+$("poL").innerHTML = Object.entries(LENS).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="${k===po.lens}">${n}</button>`).join("");
+$("poL").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; po.lens=b.dataset.k; po.sel=null; po.msg=""; pressGroup([...$("poL").children],b); poUpd(); });
+const poList = () => ANN.map((a,k)=>k).filter(k=>ANN[k][0]===POEMS[po.p].id && ANN[k][2]===po.lens);
+$("poNext").addEventListener("click",()=>{ const l=poList(); if(!l.length) return; const j=l.indexOf(po.sel); po.sel=l[(j+1)%l.length]; po.msg=""; poUpd(); });
+function poUpd(){ const P=POEMS[po.p], l=poList();
+  setReadout($("poOut"),[["Text",`${P.title} · ${P.author} (${P.year})`],["Genre",P.fs],["Lens",`${LENS[po.lens][0]}: ${l.length} highlighted phrase${l.length===1?"":"s"}`]]);
+  $("poQ").innerHTML = po.msg? po.msg : po.sel==null? `Tap a highlighted phrase, or press "Next note".<small>Task: ${P.task}</small>` : `"${ANN[po.sel][3]}"<small>${LENS[po.lens][0]}: ${ANN[po.sel][4]}</small>`;
+  if(poC) poC.redraw(); }
+// Technique sorter
+const im = {order:[], placed:[], sel:null, P:[]};
+function imNew(){ im.order=shuffle(SORT.map((x,i)=>i)); im.placed=[]; im.sel=null; $("imFb").innerHTML=""; imUpd(); }
+function imUpd(){ $("imCards").innerHTML = im.order.map(i=>{ const done=im.placed.some(p=>p.i===i); return `<button data-i="${i}" class="${done?"done":""}${im.sel===i?" sel":""}" ${done?"disabled":""}>"${SORT[i][0]}"</button>`; }).join("");
+  const ok=im.placed.filter(p=>p.ok).length; setReadout($("imOut"),[["Sorted",`${im.placed.length} of ${SORT.length}`],["Correct",ok],["Selected",im.sel==null?"tap a phrase":SORT[im.sel][2]]]);
+  if(imC) imC.redraw(); }
+$("imCards").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; im.sel=+b.dataset.i; imUpd(); });
+$("imReset").addEventListener("click",imNew);
+// Tone tracker
+const mo = {p:0, sel:0, P:[]};
+btnRow("moP",POEMS.map(P=>P.short),0);
+$("moP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; mo.p=+b.dataset.i; mo.sel=0; pressGroup([...$("moP").children],b); moUpd(); });
+$("moS").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; mo.sel=+b.dataset.i; moUpd(); });
+function moUpd(){ const P=POEMS[mo.p], s=P.mood[mo.sel], [a,b]=(s[0]+"-"+s[0]).split("-").map(Number), bb=s[0].includes("-")?+s[0].split("-")[1]:a;
+  btnRow("moS",P.mood.map(x=>`${x[0]}: ${x[1]}`),mo.sel);
+  $("moQ").innerHTML=`${P.L.slice(a-1,bb).join(" ")}<small>${P.title}, sentence${a===bb?"":"s"} ${s[0]}</small>`;
+  setReadout($("moOut"),[["Section",`${s[1]} (sentence${a===bb?"":"s"} ${s[0]})`],["Tension score (our reading)",s[2]>0?`+${s[2]}`:String(s[2])],["Tone words",s[4]],["What happens",s[3]]]);
+  if(moC) moC.redraw(); }
+// Sentence lengths
+const sh = {p:0, m:"words", rec:[]};
+btnRow("shP",POEMS.map(P=>P.short),0);
+$("shP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; sh.p=+b.dataset.i; sh.rec=[]; pressGroup([...$("shP").children],b); shUpd(); });
+$("shM").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; sh.m=b.dataset.m; pressGroup([...$("shM").children],b); shUpd(); });
+$("shRec").addEventListener("click",()=>{ const n=POEMS[sh.p].L.length; if(sh.rec.length<n){ sh.rec.push(sh.rec.length); shUpd(); } });
+$("shAll").addEventListener("click",()=>{ sh.rec=POEMS[sh.p].L.map((x,i)=>i); shUpd(); });
+$("shClr").addEventListener("click",()=>{ sh.rec=[]; shUpd(); });
+function shUpd(){ const P=POEMS[sh.p], v=shapeVals(sh.p,sh.m), f=shapeFit(sh.p,sh.m,sh.rec), n=sh.rec.length, mean=n? sh.rec.reduce((a,i)=>a+v[i],0)/n : 0, last=n? sh.rec[n-1] : null, unit=sh.m==="avg"?"letters per word":"words";
+  const ws=P.L.map(wordsIn), mx=Math.max(...ws), mn=Math.min(...ws);
+  setReadout($("shOut"),[["Genre",P.fs],["Sentences counted",`${n} of ${P.L.length}`+(n?` · mean ${nf(mean,1)} ${unit}`:"")],["Longest / shortest",`${mx} words (sentence ${ws.indexOf(mx)+1}) / ${mn} words (sentence ${ws.indexOf(mn)+1})`],["Trend",f? `${Math.abs(f.m)<0.05?"about level":f.m>0?"sentences get longer":"sentences get shorter"} (${f.m<0?"−":"+"}${nf(Math.abs(f.m),2)} per sentence)` : "count two or more sentences"]]);
+  $("shWork").innerHTML = (last!=null? `Sentence ${last+1}: "${P.L[last]}" → <b>${sh.m==="avg"?nf(v[last],2):v[last]} ${unit}</b> (${sentType(P.L[last])}). ` : "") + (f? `<b>Line of best fit:</b> y = ${nf(f.m,2)}x ${f.c<0?"−":"+"} ${nf(Math.abs(f.c),2)} (x = sentence number). Counted from the text; hyphenated words count as one word.` : "Olive bars are short sentences (6 words or fewer); apricot bars are questions; terracotta bars are exclamations.");
+  $("shRec").disabled = n>=P.L.length; if(shC) shC.redraw(); }
+// Genre compass
+const ra = {a:1, b:0};
+const argmax = a => a.indexOf(Math.max(...a));
+btnRow("raA",POEMS.map(P=>P.short),1);
+$("raB").innerHTML = POEMS.map((P,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${P.short}</button>`).join("") + `<button data-i="-1" aria-pressed="false">None</button>`;
+$("raA").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; ra.a=+b.dataset.i; pressGroup([...$("raA").children],b); raUpd(); });
+$("raB").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; ra.b=+b.dataset.i; pressGroup([...$("raB").children],b); raUpd(); });
+function raUpd(){ const A=POEMS[ra.a], B=ra.b>=0&&ra.b!==ra.a? POEMS[ra.b] : null;
+  const shared = B? THM.filter((t,k)=>A.th[k]>=3&&B.th[k]>=3) : [];
+  const diff = B? THM.map((t,k)=>[t,A.th[k]-B.th[k]]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0] : null;
+  setReadout($("raOut"),[["Text A (terracotta)",`${A.short}: dominant genre ${THM[argmax(A.th)].toLowerCase()}`],["Text B (olive)",B?`${B.short}: dominant genre ${THM[argmax(B.th)].toLowerCase()}`:(ra.b===ra.a?"same as text A: pick another":"none: pick one to compare")],["Shared (both 3 or more)",B?(shared.join(", ")||"none"):"–"],["Biggest difference",B&&diff[1]!==0?`${diff[0]} (much stronger in ${diff[1]>0?A.short:B.short})`:"–"]]);
+  $("raQ").innerHTML=`${A.msg}<small>${A.title}: the gist in one sentence (our reading)</small>`; if(raC) raC.redraw(); }
+// Answer builder
+const es = {q:0, t:null, p:[]};
+$("esQ").innerHTML = ESSAYS.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${x.s}</button>`).join("");
+$("esQ").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; es.q=+b.dataset.i; es.t=null; es.p=[]; pressGroup([...$("esQ").children],b); esUpd(); });
+$("esT").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; es.t=+b.dataset.i; esUpd(); });
+$("esP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=+b.dataset.i, k=es.p.indexOf(i); if(k>=0) es.p.splice(k,1); else if(es.p.length<3) es.p.push(i); esUpd(); });
+const half5 = x => Math.round(x*2)/2;
+function esUpd(){ const E=ESSAYS[es.q];
+  $("esT").innerHTML = E.t.map((t,i)=>`<button data-i="${i}" aria-pressed="${es.t===i}">${t[0]}</button>`).join("");
+  $("esP").innerHTML = E.p.map((p,i)=>`<button data-i="${i}" aria-pressed="${es.p.includes(i)}">${p[0]}</button>`).join("");
+  const sc=essayScore(es), marks=[0.3,0.3,0.3,0.1].map((f,i)=>half5(E.m*f*sc[i])), tot=marks.reduce((a,b)=>a+b,0);
+  setReadout($("esOut"),[["Question",E.q],["Estimated marks",`P ${nf(marks[0],1)} · C ${nf(marks[1],1)} · L ${nf(marks[2],1)} · M ${nf(marks[3],1)} = ${nf(tot,1)} / ${E.m}`]]);
+  const tips=[]; if(es.t==null) tips.push("Choose your opening lines."); else if(E.t[es.t][1]<3) tips.push(E.t[es.t][1]===0?"That opening is background, not the task: it ignores the form and the audience.":"That opening is flat and vague: hook your reader and show the form straight away.");
+  if(es.p.some(i=>!E.p[i][1])) tips.push("At least one paragraph wanders off the task.");
+  if(es.p.length<3) tips.push(`Pick ${3-es.p.length} more paragraph${3-es.p.length===1?"":"s"}.`);
+  $("esFb").innerHTML = `<div class="fb ${tips.length?"no":"ok"}">${tips.length? tips.join(" ") : "<b style=\"color:var(--good)\">Strong plan.</b> Now write it: give each paragraph one clear job, in the genre and voice the title asks for. Language and Mechanics depend on your writing, so these bars are only a guide."}</div>`;
+  if(esC) esC.redraw(); }
+
+/* ================= CREATE CANVASES ================= */
+let poC=null, imC=null, moC=null, shC=null, raC=null, esC=null;
+const hero = makeCanvas($("heroCanvas"), 0.8, 260, s => { const t=reduce?0:heroT*0.35, i=Math.floor(t)%POEMS.length, j=(i+1)%POEMS.length, fr=t-Math.floor(t), e=fr<0.6?0:(fr-0.6)/0.4, k=e*e*(3-2*e);
+  const sc=POEMS[i].th.map((v,m)=>v+(POEMS[j].th[m]-v)*k); drawRadar(s.ctx,s.w,s.h,{a:i,sc,label:(k<0.5?POEMS[i]:POEMS[j]).title}); }, 460);
+poC = makeCanvas($("poC"), 0.5, 460, s => { po.L=drawPoem(s.ctx,s.w,s.h,{p:po.p,lens:po.lens,sel:po.sel}); }, 620);
+pointerTap($("poC"),(x,y)=>{ const L=po.L; if(!L) return; const t=L.toks.find(t=>x>=t.x-3&&x<=t.x+t.w+t.sp&&Math.abs(y-t.y)<=L.lh/2); if(!t) return;
+  if(t.ann!=null){ po.sel=t.ann; po.msg=""; } else { po.sel=null; po.msg=`No ${LENS[po.lens][0].toLowerCase()} note on "${t.t.replace(/[^\w'-]/g,"")}".<small>Try another lens, or write your own note on this sentence.</small>`; } poUpd(); });
+imC = makeCanvas($("imC"), 0.45, 260, s => { im.P=drawSorter(s.ctx,s.w,s.h,{placed:im.placed,armed:im.sel!=null}); }, 400);
+pointerTap($("imC"),(x,y)=>{ if(im.sel==null) return; const k=im.P.findIndex(([bx,by,bw,bh])=>x>=bx&&x<=bx+bw&&y>=by&&y<=by+bh); if(k<0) return; const it=SORT[im.sel], bin=BINS[k][0], ok=it[1]===bin;
+  im.placed.push({i:im.sel,bin,ok,short:it[0].split(" ").slice(0,3).join(" ")+"…"}); $("imFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Yes.":"Not quite."}</b> "${it[0]}" (${it[2]}) belongs in <b>${BINS.find(p=>p[0]===it[1])[1]}</b>.</div>`; im.sel=null; imUpd(); });
+moC = makeCanvas($("moC"), 0.45, 250, s => { mo.P=drawMood(s.ctx,s.w,s.h,{p:mo.p,sel:mo.sel}); }, 420);
+pointerTap($("moC"),(x,y)=>{ let b=-1,bd=34; mo.P.forEach(([px,py],i)=>{ const d=Math.hypot(px-x,py-y); if(d<bd){ bd=d; b=i; } }); if(b>=0){ mo.sel=b; moUpd(); } });
+shC = makeCanvas($("shC"), 0.5, 260, s => drawShape(s.ctx,s.w,s.h,{p:sh.p,m:sh.m,rec:sh.rec}), 440);
+raC = makeCanvas($("raC"), 0.72, 280, s => drawRadar(s.ctx,s.w,s.h,{a:ra.a,b:ra.b===ra.a?-1:ra.b}), 460);
+esC = makeCanvas($("esC"), 0.42, 240, s => drawEssay(s.ctx,s.w,s.h,{es}), 400);
+predC = makeCanvas($("predC"), 0.6, 210, s => { bg(s.ctx,s.w,s.h,C["surface-2"]); const cols=3, gw=(s.w-24)/cols, gh=(s.h-24)/2;
+  DEVK.forEach((k,i)=>{ const x=12+(i%cols)*gw, y=12+Math.floor(i/cols)*gh, hit=pd.shown && pd.k && pd.k[2]===i; rr(s.ctx,x+4,y+4,gw-8,gh-8,12); s.ctx.fillStyle=hit?C.terra:C.surface; s.ctx.fill(); s.ctx.strokeStyle=C.line; s.ctx.lineWidth=1.5; s.ctx.stroke();
+    const wds=k.split(" "); const mid=Math.ceil(wds.length/2); [wds.slice(0,mid).join(" "),wds.slice(mid).join(" ")].filter(Boolean).forEach((t,j,arr)=>text(s.ctx,t,x+gw/2,y+gh/2+(j-(arr.length-1)/2)*16+4,hit?C["on-accent"]||"#fff":C.ink,F(s.w<380?11:13),"center")); }); }, 320);
+pdNew();
+const MINI = {
+  poem:(s,o)=>drawPoem(s.ctx,s.w,s.h,{...o,compact:true}),
+  sorter:(s,o)=>drawSorter(s.ctx,s.w,s.h,{...o,compact:true}),
+  mood:(s,o)=>drawMood(s.ctx,s.w,s.h,{...o,compact:true}),
+  shape:(s,o)=>drawShape(s.ctx,s.w,s.h,{...o,compact:true}),
+  radar:(s,o)=>drawRadar(s.ctx,s.w,s.h,{...o,compact:true}),
+  essay:(s,o)=>drawEssay(s.ctx,s.w,s.h,{...o,compact:true}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, kind==="poem"?1.0:0.62, kind==="poem"?300:150, s=>MINI[kind](s,o), kind==="poem"?460:380); });
+const INFO = { mood:["mood",{all:true}], radar:["radar",{a:2,b:0}], shape:["shape",{p:2,m:"words"}] };
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const [k,o]=INFO[el.dataset.mini]; makeCanvas(el,0.7,160,s=>MINI[k](s,{...o,bgc:C["surface-2"]})); });
+poUpd(); imNew(); moUpd(); shUpd(); raUpd(); esUpd();
+
+/* ================= LOOP / THEME / START ================= */
+if(!reduce){ (function loop(t){ heroT=t/1000; if(view==="overview" && hero.el.offsetParent) hero.redraw(); requestAnimationFrame(loop); })(0); }
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>

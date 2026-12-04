@@ -10,7 +10,7 @@ Higher Level focus, for students sitting the exam in June 2028 (current syllabus
 | U | Paper 2 unseen poetry (practice on four public-domain poems) | `unseen-poetry.html` | Done (2026-11-21) |
 | A | Paper 1 comprehension (Question A) | `paper1-comprehension.html` | Done (2026-11-24) |
 | B | Paper 1 functional writing (Question B) | `paper1-functional-writing.html` | Done (2026-11-29) |
-| Co | Paper 1 composition | | To do |
+| Co | Paper 1 composition | `paper1-composition.html` | Done (2026-12-04) |
 | G | The five language genres (information, argument, persuasion, narration, aesthetic) | | To do |
 
 Later: a hub `index.html` linking all built pages; then update every page's sidebar.
@@ -69,3 +69,4 @@ Question B tasks (speech to a board, local newspaper article, report) with marki
 | 2026-11-26 | Nothing (weekly run 2026-11-25/26: not reached. The run started at 21:44 (weekly 62%), spent its time on Physics 3.6 (left as a draft), and the computer slept past the weekly reset (2026-11-26 09:00), so it stopped without building.) | 62% → 3% (new week) |
 | 2026-11-29 | Functional writing, Question B (5-hour scheduled run, list-free page: the 2028 comparative and poetry lists are still unconfirmed). preview_start declined (unattended) and nothing was serving port 5190, so checks ran in headless Edge via CDP on the local file (all views and labs at 1280 and 375 px: no console errors after one fix, no zero-size canvases, scrollWidth 375; all 44 annotations found in the texts; every quotation checked against the models by script; quiz answers checked by hand). | 25% → 27% (5-hour window 1% → 17%) |
 | 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |
+| 2026-12-04 | Composition, Paper 1 Section II (5-hour scheduled run, 14:55-15:10, list-free page; the 2028 comparative and poetry lists are still unconfirmed). Three original model compositions (short story "The last ferry", personal essay "In praise of rain", debate speech "Boredom is good for you"). Syllabus quotes for 4.2.2, 4.4.2, 4.5.2, 5.3, 5.4 and 7.3 read from the syllabus PDF with pdf.js in the built-in browser. preview_start "studysite" declined (unattended), so checks ran in headless Edge via CDP on the local file (every view and lab at 1280 and 375 px: no console errors, no zero-size canvases, scrollWidth 375/375; all 44 annotations and 16 drill phrases found in the models by script; sentence splits checked; quiz answers checked by hand; three labs screenshotted). | 11% → 13% (5-hour window 2% → 15%) |
