@@ -8,7 +8,7 @@ One page per syllabus unit (General Activity/Theme), built in syllabus order.
 | I.2 | Making plans and discussing future action | `s1-2-making-plans.html` | Done (2026-11-21) |
 | I.3 | Seeking and giving information about climate and weather | `s1-3-weather.html` | Done (2026-11-26) |
 | I.4 | Coping with travel and transport | `s1-4-travel.html` | Done (2026-11-29) |
-| I.5 | Buying goods and services | | To do |
+| I.5 | Buying goods and services | `s1-5-shopping.html` | Done (2026-12-04) |
 | I.6 | Dealing with emergencies | | To do |
 | I.7 | Facilitating, encouraging or impeding a course of action | | To do |
 | I.8 | Expressing feelings and attitudes | | To do |
@@ -71,6 +71,20 @@ questions, 69 glossary entries, typed trainer (imperatives, 24-hour clock in wor
 "What is the speaker doing?" drill (16), 3 practice tasks (booking email, oral incl. two role-plays, reading a travel notice).
 localStorage prefix `es14-`.
 
+## I.5 contents
+
+Labs: ¿Dónde se compra? (the I.4 town map turned into an invented shopping area with 12 shops and services; 12 needs, tap the shop) ·
+Pague, firme, introduzca (9 shop-assistant verbs × tú / usted / vosotros / ustedes / no + tú: pagar, probar, elegir, introducir, firmar,
+hacer, devolver, guardar, llamar) · Collect & fit (invented bike-hire customers: hire and return times on the 24-hour clock and the price
+in words; pick the hours, plot price against hours; the fit gives about 3 € per hour plus a 4 € fixed charge) · ¿Qué quiere? (12 drawn
+order cards: sizes, colours, phone orders, card details with invented data, changing money, hiring, discount, refund, exchange, leaving a
+message, invoice, market) · ¡Qué bonito! (12 gap-fills: quedar, costar, talla / número, pronouns, descuento, devolver, con tarjeta /
+en efectivo, demasiado) · ¿Sí o no? (12 refund, discount, offer and budget decisions, sums checked by hand, model answers). 8 performance
+targets + 5 linguistic skills, 28 flashcards, 16 quiz questions, 65 glossary entries, typed trainer (shop imperatives, prices in words,
+clothes and colours, in the shop), "What is the speaker doing?" drill (16), 3 practice tasks (complaint email, oral incl. two role-plays,
+reading a returns policy). localStorage prefix `es15-`. drawTr draws shopping icons (bolsa, camiseta, zapatos, tarjeta, monedas,
+telefono, fruta, bici). The ticket/order card text now uses C.ink (it was #3b2b21, unreadable in dark mode; fixed in I.4 too).
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -80,3 +94,4 @@ localStorage prefix `es14-`.
 | 2026-11-26 | I.3 Weather and climate (5-hour scheduled run) | 1% → 4% (5-hour window 7% → 29%) |
 | 2026-11-29 | I.4 Travel and transport (5-hour scheduled run, 2nd page after English Question B). preview_start declined (unattended): checks ran in headless Edge via CDP on the local file (all views and labs at 1280 and 375 px: no console errors after one fix, no zero-size canvases, scrollWidth 375). Stopped after this page: 5-hour window reached 40%. | 27% → 30% (5-hour window 17% → 40%) |
 | 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |
+| 2026-12-04 | I.5 Buying goods and services (5-hour scheduled run, 2nd page after English composition). Syllabus I.5 (p12) read with pdf.js in the built-in browser; OCR tidied. Built from the I.4 page (same element ids and lab state, new data, drawings and hire-price survey). preview_start declined (unattended): checks ran in headless Edge via CDP on the local file (every view and lab at 1280 and 375 px: no console errors, no zero-size canvases, scrollWidth 375/375; four labs screenshotted; quiz answers, prices and decision sums checked by hand). | 13% → 15% (5-hour window 15% → 28%) |

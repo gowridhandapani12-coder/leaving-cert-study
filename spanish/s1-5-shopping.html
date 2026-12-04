@@ -1,0 +1,1678 @@
+<title>De compras · Spanish Lab</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.qt{font-family:var(--f-display);font-size:1.15rem;line-height:1.4;padding:12px 16px;border-left:4px solid var(--terra);background:var(--surface-2);border-radius:0 12px 12px 0}
+.qt small{display:block;font-family:var(--f-body);font-size:.82rem;color:var(--muted);margin-top:4px}
+.fbbox{padding:0 16px 14px}
+.esform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.esform input[type=text],.esform select{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:flex;gap:5px;align-items:center;font-size:.85rem;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.ptable{border-collapse:collapse;width:100%;font-size:.88rem}
+.ptable td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.ptable td:first-child{color:var(--muted)}
+.sheet>.fcell{min-width:0}
+.ptable td{white-space:normal;overflow-wrap:anywhere}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18 3v4.5h-4.5M6 21v-4.5h4.5"/></svg></div>
+        <div style="min-width:0"><b>De compras</b><span>Leaving Cert Spanish · Unit I.5 · Buying goods &amp; services</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html" class="on" aria-current="page">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Phrase bank</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details open><summary>I · Basic communication</summary><ol><li class="link"><a href="s1-1-meeting-people.html"><span class="mono">1.1</span>Meeting people</a></li><li class="link"><a href="s1-2-making-plans.html"><span class="mono">1.2</span>Making plans</a></li><li class="link"><a href="s1-3-weather.html"><span class="mono">1.3</span>Weather &amp; climate</a></li><li class="link"><a href="s1-4-travel.html"><span class="mono">1.4</span>Travel &amp; transport</a></li><li class="here"><span class="mono">1.5</span>Buying goods &amp; services</li><li><span class="mono">1.6</span>Emergencies</li><li><span class="mono">1.7</span>Permission &amp; persuasion</li><li><span class="mono">1.8</span>Feelings &amp; attitudes</li><li><span class="mono">1.9</span>Managing a conversation</li><li><span class="mono">1.10</span>Discussion &amp; opinions</li><li><span class="mono">1.11</span>Passing on messages</li></ol></details>
+      <details><summary>II · Language awareness</summary><ol><li><span class="mono">2.1</span>Learning about language</li><li><span class="mono">2.2</span>Exploring meaning</li><li><span class="mono">2.3</span>Language &amp; attitude</li></ol></details>
+      <details><summary>III · Cultural awareness</summary><ol><li><span class="mono">3.1</span>Present-day culture</li><li><span class="mono">3.2</span>Modern literary texts</li><li><span class="mono">3.3</span>Everyday life</li><li><span class="mono">3.4</span>Spanish-speaking world &amp; Ireland</li><li><span class="mono">3.5</span>Issues across cultures</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Units follow the syllabus's General Activities/Themes.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Unit I.5 · Basic communicative proficiency</span>
+          <h1 style="margin-top:12px">¿Cuánto cuesta?<br>¿Me lo puedo probar?<br><em>¡Me lo llevo!</em></h1>
+          <p class="lede">Shopping is in every part of the exam: role-plays in a shop, prices and offers on the listening paper, adverts and complaints to read, and emails ordering or returning something. Find the right shop, pay in different ways, cope with prices and hire charges, order by phone, praise and complain, and ask for a discount, a refund or a replacement.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="Animated shopping pictures with a Spanish sentence for each one"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Targets ticked</span><b id="stLO">0/13</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the Leaving Certificate Spanish syllabus</p><h2>Performance targets and skills</h2></div><p style="font-size:.88rem">Unit I.5, quoted from the syllabus (scanned text tidied: "sewices" → services, "ate" → are, "of" → or, "atea" → area, "appropiateness" → appropriateness). Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">Structures and grammar listed for this unit: details of size: talla, número, tamaño; ¡Qué horroroso! ¡Qué bonito! ¡Es un desastre!; te / le queda muy bien; te / le está precioso; ¿Puede hacerme una rebaja / un descuento?; ¿Me devuelven el dinero?; ¿Podría dejar un recado para…?; ¿Sería posible hablar…?; con tarjeta de crédito; en metálico; dejar en cuenta; ¿Pueden enviarme una factura? Travellers' cheques and Eurocheques, also named in the syllabus, are no longer in use: today you pay con tarjeta, en efectivo or by phone (Bizum in Spain).</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Find the right shop, hear what the assistant tells you to do, fit a hire-price line, place orders, praise and complain, and decide whether you can get a refund or afford it.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="tiendas">
+        <div class="labhead"><span class="pill t">¿Dónde se compra?</span><p class="goal">Read what each person needs. Tap the shop or service on the street where they would find it.</p></div>
+        <div class="panel sim">
+          <canvas id="mpC" aria-label="Map of an invented shopping area with twelve shops and services. Tap a building."></canvas>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="mpQ"></div></div>
+          <div class="controls"><div class="ctl"><span class="lbl">Mapa</span><div class="btns"><button id="mpReset">Start again</button><button id="mpNames" aria-pressed="false">Show shop names</button></div></div></div>
+          <div class="readout" id="mpOut"></div>
+          <div class="fbbox" id="mpFb"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Find all twelve. Which shop names end in -ería, and what does each one sell?</div><div class="try"><b>2</b>Why would you go to an estanco in Spain to buy stamps?</div><div class="try"><b>3</b>Ask for one of the shops politely: "Perdone, ¿hay una farmacia por aquí?"</div></div>
+      </div>
+
+      <div class="lab" data-lab="pagar" hidden>
+        <div class="labhead"><span class="pill t">Pague, firme, introduzca</span><p class="goal">Shop assistants give instructions. Pick a verb and who is being spoken to. Watch the ending change, and read the full sentence.</p></div>
+        <div class="panel sim">
+          <canvas id="vwC" aria-label="Verb machine: the infinitive turns into the imperative form, with the ending highlighted"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Verbo</span><div class="btns" id="vwV"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">¿A quién?</span><div class="btns" id="vwT"></div></div>
+          </div>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="vwQ"></div></div>
+          <div class="readout" id="vwOut"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Compare pagar and elegir for usted. Why do they change a letter (pague, elija)?</div><div class="try"><b>2</b>Which instructions would you hear at a card machine? (introduzca, firme)</div><div class="try"><b>3</b>Tell a friend not to pay yet: "¡No pagues todavía!"</div></div>
+      </div>
+
+      <div class="lab" data-lab="precios" hidden>
+        <div class="labhead"><span class="pill t">Collect &amp; fit</span><p class="goal">Bike-hire customers tell you when they took the bike, when they brought it back and what they paid. Work out the hours and plot the price against the time.</p></div>
+        <div class="panel sim">
+          <canvas id="svC" aria-label="Scatter graph of hire price against hours, with a line of best fit"></canvas>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="svQ"></div></div>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">¿Cuánto tiempo tuvo la bici?</span><div class="btns" id="svB"></div></div>
+            <div class="ctl"><span class="lbl">Datos</span><div class="btns"><button class="primary" id="svNext">Next customer</button><button id="svClr">Clear data</button></div></div>
+          </div>
+          <div class="readout" id="svOut"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Collect eight customers. What does your line say the shop charges per hour?</div><div class="try"><b>2</b>The line doesn't pass through zero. What does the starting value stand for?</div><div class="try"><b>3</b>Say one price aloud: "Pagué catorce euros con cincuenta."</div></div>
+      </div>
+
+      <div class="lab" data-lab="pedidos" hidden>
+        <div class="labhead"><span class="pill t">¿Qué quiere?</span><p class="goal">Look at the order card. Choose what you would say in the shop or on the phone: the right item, size, colour, quantity and details.</p></div>
+        <div class="panel sim">
+          <canvas id="wqC" aria-label="An order card showing the item, size, colour, quantity or service"></canvas>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="wqQ"></div></div>
+          <div class="controls"><div class="ctl" style="grid-column:1/-1"><span class="lbl">¿Qué dices?</span><div class="btns" id="wqB"></div></div></div>
+          <div class="readout" id="wqOut"></div>
+          <div class="fbbox" id="wqFb"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Do all twelve. When do you say la talla and when el número?</div><div class="try"><b>2</b>Which orders are made on the phone? What polite forms do they use?</div><div class="try"><b>3</b>Order something you'd like: "Quisiera… de la talla… en…"</div></div>
+      </div>
+
+      <div class="lab" data-lab="opinar" hidden>
+        <div class="labhead"><span class="pill t">¡Qué bonito!</span><p class="goal">Complete each sentence: quedar, sizes, prices, pronouns, praise and complaints, and how to pay.</p></div>
+        <div class="panel sim">
+          <canvas id="gpC" aria-label="The sentence as blocks with the gap highlighted"></canvas>
+          <div class="controls"><div class="ctl" style="grid-column:1/-1"><span class="lbl">Choose</span><div class="btns" id="gpB"></div></div></div>
+          <div class="readout" id="gpOut"></div>
+          <div class="fbbox" id="gpFb"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Get all twelve. When is it te queda and when te quedan?</div><div class="try"><b>2</b>Find the two ways of paying. Which one is "en" and which one is "con"?</div><div class="try"><b>3</b>Praise a friend's new jacket, then complain politely about a broken phone.</div></div>
+      </div>
+
+      <div class="lab" data-lab="devolver" hidden>
+        <div class="labhead"><span class="pill t">¿Sí o no?</span><p class="goal">Read the situation: a refund, a discount, an offer or a budget. Decide yes or no, then read the model answer in Spanish.</p></div>
+        <div class="panel sim">
+          <canvas id="acC" aria-label="Shopping picture on the left and the situation on the right, with a yes or no stamp"></canvas>
+          <div class="fbbox" style="padding-top:12px"><div class="qt" id="acQ"></div></div>
+          <div class="controls"><div class="ctl" style="grid-column:1/-1"><span class="lbl">¿Sí o no?</span><div class="btns" id="acB"></div></div></div>
+          <div class="readout" id="acOut"></div>
+          <div class="fbbox" id="acFb"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Do all twelve. Say each final price in words.</div><div class="try"><b>2</b>For each "no", say what you would do instead: "Puedo preguntar si me hacen un descuento."</div><div class="try"><b>3</b>Ask for a refund in your own words: "Compré… pero… ¿Me devuelven el dinero?"</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of buying goods and services in Spanish"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>A purchase in five steps</h2></div><p>What you say at each stage, in Spanish.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three pictures</p><h2>Street, order, price</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="town"></canvas><h3>Las tiendas</h3><p>Pan in the panadería, fruta in the frutería: -ería often means "the shop".</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="ticket"></canvas><h3>Alquilar</h3><p>Hiring bikes for a few days: quisiéramos alquilar dos bicicletas.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="survey"></canvas><h3>Longer costs more</h3><p>Invented hire prices: the slope is the price per hour; the start is a fixed charge.</p></div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">El presupuesto de Lucía</p><h2>Where does the pocket money go?</h2></div><p>An invented monthly budget of 60 €, with the words you need to talk about it.</p></div>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">Culture tips</p><h2>Shopping in the Spanish-speaking world</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+<!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How Spanish is assessed, what this unit means for the oral and the written paper, and practice with feedback.</p></div>
+
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Higher Level: speaking 25%, listening 20%, reading 30%, writing 25%">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="91.1 364.4" transform="rotate(-90 80 80)"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--apricot)" stroke-width="26" stroke-dasharray="72.9 364.4" stroke-dashoffset="-91.1" transform="rotate(-90 80 80)"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26" stroke-dasharray="109.3 364.4" stroke-dashoffset="-164" transform="rotate(-90 80 80)"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--olive)" stroke-width="26" stroke-dasharray="91.1 364.4" stroke-dashoffset="-273.3" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">4 skills</text><text x="80" y="96" text-anchor="middle" class="dn2">Higher Level</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Speaking · 25%</b><p>Oral: general conversation (you may discuss a literary work) and a role-play. Expect "¿Te gusta ir de compras?" and a role-play in a shop: asking for a size, paying, returning something.</p></div></div>
+            <div><i style="background:var(--apricot)"></i><div><b>Listening · 20%</b><p>Prices, offers, opening hours, phone orders and complaints; answer in English or Irish.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Reading · 30%</b><p>Adverts, shop notices, returns policies, articles about shopping and consumer habits.</p></div></div>
+            <div><i style="background:var(--olive)"></i><div><b>Writing · 25%</b><p>Emails ordering or returning something, complaints, notes about a shopping trip. (Ordinary Level: 20 / 25 / 40 / 15.)</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this unit</h3>
+          <ol class="tips">
+            <li>Learn the shops as a set: <b>-ería</b> often means "the shop": panadería, frutería, zapatería, librería.</li>
+            <li>Sizes: <b>la talla</b> for clothes, <b>el número</b> for shoes, <b>el tamaño</b> for objects.</li>
+            <li>Prices in words: <b>catorce euros con cincuenta</b>; <b>veintiún euros</b>, <b>un euro</b>. Listening questions love prices.</li>
+            <li><b>Quedar</b> works like gustar: la falda <b>te queda</b> bien; los zapatos <b>te quedan</b> pequeños.</li>
+            <li>Paying: <b>con tarjeta</b>, <b>en efectivo / en metálico</b>. Asking: <b>¿Aceptan tarjetas?</b></li>
+            <li>Polite requests: <b>quisiera</b>, <b>¿podría…?</b>, <b>¿puede hacerme un descuento?</b>, <b>¿me devuelven el dinero?</b></li>
+            <li>Complaints: say what's wrong (<b>está roto, no funciona, me queda pequeño</b>), show <b>el tique</b>, say what you want.</li>
+            <li>Check the SEC for the current exam arrangements. Questions here are practice questions, not official SEC papers.</li>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Instruction words</h2></div><p>Spanish instructions you'll meet on the paper. Meanings are plain-English summaries.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Imperatives, prices, colours, in the shop</p><h2>Grammar trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" placeholder="Escribe aquí" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" id="paCheck">Check</button><button id="paShow">Show answer</button><button id="paNext">New question</button></div>
+          <div class="btns" id="accKeys" style="margin-top:6px"></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>What is the speaker doing?</h2></div></div>
+          <canvas id="predC" aria-label="Five functions: finding a shop or service, paying, ordering or hiring, asking for a discount refund or replacement, praising or complaining. The right one lights up after you check."></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns" id="predBtns"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next sentence</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+<div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Exam skills</p><h2>Oral and written skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Habits that earn marks in the oral and written papers. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Key Spanish words and phrases for this unit, with their English meaning.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Busca: talla, tique, descuento…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= PHRASE BANK ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Phrase bank</h2></div><p>Shops, sizes and colours, prices, paying, phone orders, hiring, praise and complaints, refunds and four imperative tables, on one page.</p></div>
+      <div class="sheet" id="pbank"></div>
+      <footer>
+        <p>Based on Unit I.5 of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/spanish/" target="_blank" rel="noopener">Leaving Certificate Spanish Syllabus</a> (Department of Education, common modern-languages framework). Performance targets are quoted from the syllabus. The shops, prices, people, budget, hire charges and situations are invented for practice.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("es-theme","auto"), font = store.get("es-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("es-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("es-font",font); applyFont(); });
+
+/* ---------- icons + topics ---------- */
+const ICON = {
+  tiendas:'<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/>',
+  pagar:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  precios:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  pedidos:'<path d="M5 4h4l2 3h8v13H5z"/><path d="M8 12h8M8 16h5"/>',
+  opinar:'<path d="M21 12a8 8 0 01-11.5 7.2L4 21l1.8-5.5A8 8 0 1121 12z"/>',
+  devolver:'<path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+  bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"tiendas", name:"Shops & services", short:"¿Dónde se compra? La panadería, la farmacia, el banco, la casa de cambio.", tint:"var(--blush)"},
+  {id:"pagar", name:"Paying", short:"Con tarjeta o en efectivo, card details, changing money and what the assistant tells you to do.", tint:"var(--apricot)"},
+  {id:"precios", name:"Prices & numbers", short:"Catorce euros con cincuenta: prices, quantities and hire charges.", tint:"var(--sage)"},
+  {id:"pedidos", name:"Ordering & hiring", short:"Tallas, colores, pedidos por teléfono, envío a domicilio, alquilar.", tint:"var(--cream)"},
+  {id:"opinar", name:"Praising & complaining", short:"¡Qué bonito! Te queda muy bien. ¡Es un desastre! No funciona.", tint:"var(--blush)"},
+  {id:"devolver", name:"Discounts & refunds", short:"¿Puede hacerme un descuento? ¿Me devuelven el dinero? Offers and budgets.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["tiendas","Using the media, telephone services and other sources to find out where particular goods and services are available"],
+  ["pagar","Changing money or cheques in banks and change offices"],
+  ["pagar","Enquiring about methods of payment, i.e. whether travellers' cheques, credit cards or Eurocheques are acceptable for purposes of payment"],
+  ["pagar","Giving credit card details"],
+  ["pedidos","Ordering goods and services by telephone"],
+  ["pedidos","Negotiating purchase and hire"],
+  ["devolver","Asking for a discount, refund or replacement"],
+  ["opinar","Praising and/or complaining about the quality of goods and services"],
+  ["precios","Coping with numbers, names and forms"],
+  ["opinar","Using tone etc. to express approval and disapproval"],
+  ["opinar","Developing sensitivity to use of linguistic structures to express degrees of approval and disapproval"],
+  ["devolver","Becoming aware of intercultural difference in area of negotiation"],
+  ["pedidos","Recognising appropriateness of language forms for telephone"],
+];
+const LO_HEAD = LO.map((x,i)=>i<8?"Performance target":"Linguistic skill");
+
+/* ---------- glossary: [Spanish, English, note, topic] ---------- */
+const GLOSS = [
+  ["ir de compras","to go shopping","¿Te gusta ir de compras? Voy de compras los sábados.","tiendas"],
+  ["la tienda","the shop","La tienda de ropa, la tienda de deportes.","tiendas"],
+  ["la panadería","the bakery","Pan, barras, bollos. -ería often means \"the shop\".","tiendas"],
+  ["la carnicería","the butcher's","Carne, chorizo, pollo.","tiendas"],
+  ["la frutería","the fruit shop, greengrocer's","Fruta y verdura.","tiendas"],
+  ["la zapatería","the shoe shop","Zapatos, zapatillas, botas.","tiendas"],
+  ["la librería","the bookshop","Not a library: that is la biblioteca.","tiendas"],
+  ["la farmacia","the chemist's, pharmacy","Look for the green cross.","tiendas"],
+  ["el estanco","the tobacconist's","In Spain you can buy stamps (sellos) there.","tiendas"],
+  ["la casa de cambio","the bureau de change","Where you change money.","tiendas"],
+  ["el centro comercial","the shopping centre","Vamos al centro comercial.","tiendas"],
+  ["el mercado","the market","Los puestos del mercado = the market stalls.","tiendas"],
+  ["¿Hay… por aquí?","Is there a… around here?","¿Hay una farmacia por aquí?","tiendas"],
+  ["el horario","the opening hours","¿Cuál es el horario de la tienda?","tiendas"],
+  ["pagar","to pay","¿Cómo quiere pagar? Pague en la caja.","pagar"],
+  ["la caja","the till, checkout","Pase por caja, por favor.","pagar"],
+  ["con tarjeta","by card","Con tarjeta de crédito / de débito.","pagar"],
+  ["en efectivo / en metálico","in cash","Both mean cash. En metálico is in the syllabus.","pagar"],
+  ["¿Aceptan tarjetas?","Do you take cards?","¿Se puede pagar con tarjeta?","pagar"],
+  ["la fecha de caducidad","the expiry date","La tarjeta caduca en mayo.","pagar"],
+  ["el PIN","the PIN","Introduzca el PIN. Never give your real PIN to anyone.","pagar"],
+  ["firmar","to sign","Firme aquí, por favor.","pagar"],
+  ["cambiar dinero","to change money","Quisiera cambiar cien euros en dólares.","pagar"],
+  ["la comisión","the commission, fee","¿Cobran comisión?","pagar"],
+  ["dejar en cuenta","to put on account","From the syllabus: pay later on your account.","pagar"],
+  ["el cambio / la vuelta","the change (money back)","Aquí tiene la vuelta.","pagar"],
+  ["¿Cuánto cuesta?","How much is it?","¿Cuánto cuestan? (plural). Also: ¿Cuánto es? ¿Cuánto vale?","precios"],
+  ["el precio","the price","El precio incluye el IVA.","precios"],
+  ["el euro / el céntimo","the euro / the cent","Catorce euros con cincuenta (céntimos).","precios"],
+  ["barato / caro","cheap / expensive","Es demasiado caro.","precios"],
+  ["el kilo / medio kilo","a kilo / half a kilo","Póngame medio kilo de tomates.","precios"],
+  ["una docena","a dozen","Una docena de huevos.","precios"],
+  ["el alquiler","the hire, rent","El alquiler de bicis cuesta tres euros por hora.","precios"],
+  ["por hora / por día","per hour / per day","Cuesta treinta y cinco euros al día (or por día).","precios"],
+  ["la talla","the size (clothes)","¿Qué talla tiene? La M.","pedidos"],
+  ["el número","the size (shoes)","¿Qué número calza? El treinta y nueve.","pedidos"],
+  ["el tamaño","the size (objects)","¿De qué tamaño? Grande, mediano, pequeño.","pedidos"],
+  ["probarse","to try on","¿Puedo probármelo? ¿Dónde están los probadores?","pedidos"],
+  ["los probadores","the fitting rooms","Al fondo, a la derecha.","pedidos"],
+  ["me lo llevo","I'll take it","Me la llevo (la falda), me los llevo (los zapatos).","pedidos"],
+  ["pedir","to order","Quisiera pedir dos camisetas por teléfono.","pedidos"],
+  ["el pedido","the order","Mi pedido no ha llegado.","pedidos"],
+  ["el envío a domicilio","home delivery","¿Hacen envíos a domicilio?","pedidos"],
+  ["alquilar","to hire, to rent","Quisiéramos alquilar dos bicicletas.","pedidos"],
+  ["¿Podría dejar un recado?","Could I leave a message?","¿Podría dejar un recado para la señora Ruiz? (syllabus)","pedidos"],
+  ["¿Sería posible hablar con…?","Would it be possible to speak to…?","From the syllabus: polite on the phone.","pedidos"],
+  ["solo estoy mirando","I'm just looking","Gracias, solo estoy mirando.","pedidos"],
+  ["quedar bien / mal","to suit / not to suit","Te queda muy bien. Me quedan pequeños.","opinar"],
+  ["te / le está precioso","it looks lovely on you","From the syllabus. Le = usted.","opinar"],
+  ["¡Qué bonito!","How lovely!","¡Qué bonita es esta falda!","opinar"],
+  ["¡Qué horroroso!","How awful!","Strong disapproval.","opinar"],
+  ["¡Es un desastre!","It's a disaster!","Strong complaint.","opinar"],
+  ["roto/a","broken, torn","La cremallera está rota.","opinar"],
+  ["no funciona","it doesn't work","El móvil no funciona.","opinar"],
+  ["la reclamación","the (formal) complaint","Quiero poner una reclamación. Spanish shops must have a complaints form (hoja de reclamaciones).","opinar"],
+  ["demasiado","too (much)","Es demasiado grande. Demasiado never changes before an adjective.","opinar"],
+  ["el descuento / la rebaja","the discount","¿Puede hacerme un descuento? (syllabus)","devolver"],
+  ["las rebajas","the sales","En rebajas, todo está más barato.","devolver"],
+  ["la oferta","the offer","Tres por dos. Está de oferta.","devolver"],
+  ["devolver","to give back, return","¿Me devuelven el dinero? (syllabus)","devolver"],
+  ["la devolución","the refund, return","No se admiten devoluciones.","devolver"],
+  ["cambiar (por)","to exchange (for)","¿Me lo pueden cambiar por otra talla?","devolver"],
+  ["el tique / el recibo","the receipt","Guarde el tique. Also: el ticket.","devolver"],
+  ["la factura","the invoice","¿Pueden enviarme una factura? (syllabus)","devolver"],
+  ["la garantía","the guarantee","Tiene dos años de garantía.","devolver"],
+].map(([t,aka,d,topic])=>({t,aka,d,topic,id:"g-"+t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-")+"-"+t.length}));
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["talla","la talla"],["número","el número"],["efectivo","en efectivo / en metálico"],["tique","el tique / el recibo"],["descuento","el descuento / la rebaja"],["factura","la factura"],["probadores","los probadores"],["estanco","el estanco"],["alquiler","el alquiler"],["queda","quedar bien / mal"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ if(w<0){ x+=w; w=-w; } if(h<0){ y+=h; h=-h; } r=Math.max(0,Math.min(r,h/2,w/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+
+/* ================= MODELS + DRAWINGS ================= */
+function pointerTap(el,fn){ el.addEventListener("pointerdown",e=>{ const r=el.getBoundingClientRect(); fn(e.clientX-r.left,e.clientY-r.top); }); }
+const pick=a=>a[Math.floor(Math.random()*a.length)], shuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+// Spanish numbers 0-100. before=true gives the form before a masculine noun (un año, veintiún años)
+const UNITS = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split(" ");
+const TENS = {30:"treinta",40:"cuarenta",50:"cincuenta",60:"sesenta",70:"setenta",80:"ochenta",90:"noventa"};
+function numES(n,before){ let s; if(n<30) s=UNITS[n]; else if(n===100) s="cien"; else { const t=Math.floor(n/10)*10, u=n%10; s=TENS[t]+(u?" y "+UNITS[u]:""); }
+  if(before){ if(s==="veintiuno") s="veintiún"; else if(s.endsWith("uno")) s=s.slice(0,-3)+"un"; } return s; }
+/* ---------- models ---------- */
+const cap1 = s => s.charAt(0).toUpperCase()+s.slice(1);
+// 24-hour clock in words: las catorce treinta, la una y…, las veintiuna horas
+const HRS = h => h===1?"la una":h===21?"las veintiuna":"las "+numES(h);
+const t24 = (h,m) => `${HRS(h)}${m===0?" horas":m<10?" cero "+numES(m):" "+numES(m)}`;
+const hm = mins => { const h=Math.floor(mins/60)%24, m=mins%60; return [h,m]; };
+const dig = mins => { const [h,m]=hm(mins); return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`; };
+const durTxt = d => `${Math.floor(d/60)? Math.floor(d/60)+" h ":""}${d%60? d%60+" min":""}`.trim();
+// Shopping area: 4 × 3 blocks between 5 north-south streets (x = 0…4) and 4 east-west streets (y = 0…3, y = 0 at the top).
+// [id, Spanish, English, block x, block y]
+const PLACES = [
+  ["panaderia","la panadería","the bakery",0,0],["carniceria","la carnicería","the butcher's",1,0],["mercado","el mercado","the market",2,0],["fruteria","la frutería","the fruit shop",3,0],
+  ["farmacia","la farmacia","the chemist's",0,1],["libreria","la librería","the bookshop",1,1],["ropa","la tienda de ropa","the clothes shop",2,1],["zapateria","la zapatería","the shoe shop",3,1],
+  ["banco","el banco","the bank",0,2],["cambio","la casa de cambio","the bureau de change",1,2],["estanco","el estanco","the tobacconist's",2,2],["alquiler","el alquiler de bicis","the bike hire",3,2],
+];
+const placeBy = id => PLACES.find(p=>p[0]===id);
+// Needs: [Spanish, shop, English, goods or service]
+const MP = [
+  ["Necesito una barra de pan para la cena.","panaderia","I need a loaf of bread for dinner.","producto"],
+  ["Me duele la cabeza: quiero comprar aspirinas.","farmacia","I have a headache: I want to buy aspirin.","producto"],
+  ["Quiero abrir una cuenta y sacar dinero.","banco","I want to open an account and take out money.","servicio"],
+  ["Vamos a Nueva York y necesito dólares.","cambio","We're going to New York and I need dollars.","servicio"],
+  ["Mis zapatillas están rotas: necesito unas nuevas.","zapateria","My trainers are worn out: I need new ones.","producto"],
+  ["Busco una novela para leer en la playa.","libreria","I'm looking for a novel to read on the beach.","producto"],
+  ["Quiero ver todos los puestos y comprar pescado fresco.","mercado","I want to see all the stalls and buy fresh fish.","producto"],
+  ["Para la barbacoa necesito chorizo y medio kilo de carne picada.","carniceria","For the barbecue I need chorizo and half a kilo of mince.","producto"],
+  ["Quiero un kilo de naranjas y unos plátanos.","fruteria","I want a kilo of oranges and some bananas.","producto"],
+  ["Necesito sellos para mis postales.","estanco","I need stamps for my postcards.","producto"],
+  ["Mañana tengo una boda y no tengo nada que ponerme.","ropa","I have a wedding tomorrow and nothing to wear.","producto"],
+  ["Queremos alquilar dos bicis para dar un paseo.","alquiler","We want to hire two bikes to go for a ride.","servicio"],
+];
+// Imperatives: [infinitive, [tú, usted, vosotros, ustedes, no + tú], complement, English, note]
+const FORMS = ["tú","usted","vosotros","ustedes","no (tú)"], FORM_EN = ["to a friend","formal, one customer","to friends (Spain)","to a group, formal (and all groups in Latin America)","telling a friend not to"];
+const IMP = [
+  ["pagar",["paga","pague","pagad","paguen","no pagues"],"en la caja","pay at the till","Spelling change g → gu before e: pague, paguen, pagues."],
+  ["probar",["prueba","pruebe","probad","prueben","no pruebes"],"este jersey","try this jumper","Stem change o → ue (prueba, pruebe), but not in vosotros (probad)."],
+  ["elegir",["elige","elija","elegid","elijan","no elijas"],"la talla","choose the size","Stem change e → i, and g → j before a: elija, elijan."],
+  ["introducir",["introduce","introduzca","introducid","introduzcan","no introduzcas"],"el PIN","enter the PIN","c → zc before a, like conducir: introduzca."],
+  ["firmar",["firma","firme","firmad","firmen","no firmes"],"aquí, por favor","sign here, please","Regular -ar verb: tú -a, usted -e, ustedes -en."],
+  ["hacer",["haz","haga","haced","hagan","no hagas"],"cola aquí","queue here","Irregular: haz, haga, haced, hagan, no hagas."],
+  ["devolver",["devuelve","devuelva","devolved","devuelvan","no devuelvas"],"el producto en su caja","return the product in its box","Stem change o → ue, but not in vosotros (devolved)."],
+  ["guardar",["guarda","guarde","guardad","guarden","no guardes"],"el tique","keep the receipt","Regular -ar verb. Keep the receipt for refunds."],
+  ["llamar",["llama","llame","llamad","llamen","no llames"],"a este número","call this number","Regular -ar verb."],
+];
+const impSentence = (v,f) => { const V=IMP[v], form=V[1][f]; return {es:`${cap1(form)} ${V[2]}.`, en:`${f===4?"Don't "+V[3]:cap1(V[3])}. (${FORM_EN[f]})`}; };
+function impHL(v,f){ const form=IMP[v][1][f], w=form.replace(/^no /,""), off=form.length-w.length, irr=v===5; if(irr) return [off,w.length,"irregular"];
+  const n=[1,1,1,2,2][f]; return [off+w.length-n,n,["tú ending (= él form of the present)","usted ending: the vowel swaps","vosotros: -r → -d","ustedes ending: the vowel swaps + n","negative: no + the usted vowel + s"][f]]; }
+// Bike hire (invented): price = fixed charge + price per hour, rounded to 50 cents, with a little variation for deals
+const ROUTES = [["Marta"],["Javier"],["Lucía"],["Pablo"],["Elena"],["Diego"],["Carmen"],["Álvaro"],["Sofía"],["Hugo"],["Irene"],["Mateo"]];
+const SV_SAMPLE = [[1,7],[2,10],[3,13.5],[4,16],[6,22],[8,28]];
+const eurES = p => { const e=Math.floor(p+1e-9), c=Math.round((p-e)*100); return `${numES(e,true)} ${e===1?"euro":"euros"}${c?" con "+numES(c):""}`; };
+const eurD = p => (Math.abs(p-Math.round(p))<0.005? String(Math.round(p)) : p.toFixed(2).replace(".",","))+" €";
+// Orders: [icon, fields, options (first right), why, English]
+const TK = [
+  ["camiseta",[["Producto","camiseta"],["Talla","M"],["Color","azul"],["Cantidad","1"]],["Quisiera una camiseta azul de la talla M.","Quisiera una camiseta roja de la talla M.","Quisiera una camiseta azul de la talla L."],"The colour comes after the noun: una camiseta azul. Clothes size: la talla.","A blue T-shirt, size M."],
+  ["zapatos",[["Producto","zapatillas"],["Número","39"],["Color","blanco"]],["¿Tiene estas zapatillas en blanco, del número treinta y nueve?","¿Tiene estas zapatillas en blanco, del número cuarenta y nueve?","¿Tiene estas zapatillas en negro, del número treinta y nueve?"],"Shoe size: el número. 39 = treinta y nueve.","These trainers in white, size 39."],
+  ["telefono",[["Pedido","por teléfono"],["Producto","2 libros"],["Envío","a domicilio"]],["Quisiera pedir dos libros por teléfono y que me los envíen a casa.","Quisiera pedir dos libros por teléfono y recogerlos en la tienda.","Quisiera pedir un libro por teléfono y que me lo envíen a casa."],"Pedir por teléfono = to order by phone. Envío a domicilio = home delivery.","Two books ordered by phone, delivered home."],
+  ["tarjeta",[["Pago","tarjeta de crédito"],["Tarjeta","Visa"],["Caduca","05/29"]],["Pago con tarjeta de crédito: es una Visa y caduca en mayo de 2029.","Pago en efectivo: es una Visa y caduca en mayo de 2029.","Pago con tarjeta de crédito: es una Visa y caduca en marzo de 2029."],"Card details: the type of card and la fecha de caducidad. (Practise with invented details only.)","Paying by credit card: a Visa, expiring May 2029."],
+  ["monedas",[["Cambiar","200 €"],["En","dólares"],["Lugar","casa de cambio"]],["Quisiera cambiar doscientos euros en dólares.","Quisiera cambiar doscientos dólares en euros.","Quisiera cambiar dos mil euros en dólares."],"cambiar + amount + en + the new currency. 200 = doscientos.","Change €200 into dollars."],
+  ["bici",[["Alquiler","bicicleta"],["Bicis","2"],["Tiempo","3 días"]],["Quisiéramos alquilar dos bicicletas para tres días.","Quisiéramos comprar dos bicicletas para tres días.","Quisiéramos alquilar tres bicicletas para dos días."],"Alquilar = to hire. Quisiéramos = we would like.","Hire two bikes for three days."],
+  ["bolsa",[["Precio","60 €"],["Pago","en efectivo"],["Pregunta","¿descuento?"]],["Si pago en efectivo, ¿puede hacerme un descuento?","Si pago con tarjeta, ¿puede subirme el precio?","Si pago en efectivo, ¿me devuelve el dinero?"],"¿Puede hacerme un descuento / una rebaja? is in the syllabus.","A discount for paying cash?"],
+  ["bolsa",[["Producto","jersey"],["Problema","roto"],["Tique","sí"]],["Este jersey está roto. Aquí tiene el tique. ¿Me devuelven el dinero?","Este jersey me queda muy bien. Aquí tiene el tique. ¿Me devuelven el dinero?","Este jersey está roto. No tengo el tique. ¿Me lo regalan?"],"Refund: ¿Me devuelven el dinero? Bring el tique (the receipt).","The jumper is torn: a refund, with the receipt."],
+  ["camiseta",[["Producto","pantalones"],["Problema","grandes"],["Quiero","otra talla"]],["Estos pantalones me quedan grandes. ¿Me los cambia por una talla más pequeña?","Estos pantalones me quedan pequeños. ¿Me los cambia por una talla más pequeña?","Estos pantalones me quedan grandes. ¿Me cambia la camiseta?"],"Replacement: cambiar por otra talla. Quedar grande / pequeño.","Too big: exchange for a smaller size."],
+  ["telefono",[["Llamada","a la tienda"],["Para","Sra. Ruiz"],["Dejar","un recado"]],["¿Podría dejar un recado para la señora Ruiz?","¿Podría hablar con el señor Ruiz?","¿Podría dejar un regalo para la señora Ruiz?"],"Syllabus: ¿Podría dejar un recado para…? Un recado = a message.","Leave a message for Mrs Ruiz."],
+  ["tarjeta",[["Pedido","nº 2045"],["Pido","factura"],["Por","correo electrónico"]],["¿Pueden enviarme una factura por correo electrónico?","¿Pueden enviarme un paquete por correo electrónico?","¿Pueden enviarme una factura por correo postal?"],"Syllabus: ¿Pueden enviarme una factura? Una factura = an invoice.","The invoice for order 2045, by email."],
+  ["fruta",[["Mercado","frutería"],["Producto","manzanas"],["Cantidad","1 kg"]],["Póngame un kilo de manzanas, por favor.","Póngame medio kilo de manzanas, por favor.","Póngame un kilo de naranjas, por favor."],"At the market: póngame + quantity + de + product.","A kilo of apples, please."],
+];
+const ITEMNAME = {camiseta:"ropa",zapatos:"zapatos",telefono:"por teléfono",tarjeta:"pago",monedas:"dinero",bici:"alquiler",bolsa:"en la tienda",fruta:"el mercado"};
+// Praising, complaining, paying: [sentence with ___, options, right, rule]
+const REP = [
+  ["Esta camiseta te ___ muy bien.",["queda","quedan","quedas"],0,"Quedar works like gustar: la camiseta (singular) → te queda."],
+  ["Estos zapatos me ___ pequeños.",["quedan","queda","quedo"],0,"Los zapatos (plural) → me quedan."],
+  ["¿Cuánto ___ estas gafas de sol?",["cuestan","cuesta","costan"],0,"costar (o → ue), plural: ¿cuánto cuestan?"],
+  ["¿Tiene esta falda en otra ___?",["talla","número","tamaño"],0,"Clothes: la talla. Shoes: el número. Objects: el tamaño."],
+  ["Calzo el ___ cuarenta.",["número","talla","tamaño"],0,"Shoes take el número: ¿Qué número calza?"],
+  ["¡Qué ___ es este vestido!",["bonito","bonita","bonitos"],0,"El vestido is masculine singular: ¡qué bonito!"],
+  ["Me gusta mucho la chaqueta. Me ___ llevo.",["la","lo","le"],0,"La chaqueta → me la llevo (direct object pronoun)."],
+  ["¿Puede hacerme un ___?",["descuento","descuenta","rebajado"],0,"Syllabus: ¿Puede hacerme una rebaja / un descuento?"],
+  ["¿Me ___ el dinero?",["devuelven","devuelvan","devolven"],0,"devolver (o → ue): ¿Me devuelven el dinero? (syllabus)."],
+  ["Voy a pagar ___ tarjeta de crédito.",["con","en","por"],0,"con tarjeta; but en efectivo, en metálico."],
+  ["Prefiero pagar ___ efectivo.",["en","con","de"],0,"en efectivo = in cash."],
+  ["Los pantalones son ___ largos. ¿Los tiene más cortos?",["demasiado","demasiados","muy mucho"],0,"Demasiado before an adjective never changes."],
+];
+// Discounts, refunds, offers and budgets: [situation, icon, question, short label, yes?, model answer]
+const ACT = [
+  ["Tengo 40 €. Los vaqueros cuestan 45 €, pero hoy tienen un descuento del 20 %.","bolsa","¿Puedo comprarlos?","vaqueros −20 %",true,"Sí. Con el descuento cuestan treinta y seis euros, y me sobran cuatro."],
+  ["Compré un jersey hace dos semanas y tiene un agujero. Tengo el tique. La tienda acepta devoluciones durante treinta días.","camiseta","¿Me devuelven el dinero?","jersey roto",true,"Sí. Tengo el tique y han pasado menos de treinta días: me pueden devolver el dinero o cambiar el jersey."],
+  ["Compré unas zapatillas en rebajas. En la caja hay un cartel: «Artículos rebajados: no se admiten devoluciones». Me quedan pequeñas.","zapatos","¿Me devuelven el dinero?","rebajas",false,"No. Los artículos rebajados no se pueden devolver. Puedo preguntar si me las cambian por otro número."],
+  ["En el mercado, las fresas cuestan 4 € el kilo. Quiero un kilo y medio y tengo un billete de 5 €.","fruta","¿Tengo bastante dinero?","fresas",false,"No. Un kilo y medio cuesta seis euros: me falta un euro. Pediré solo un kilo."],
+  ["El alquiler de bicis cuesta 4 € más 3 € por hora. Tengo 15 € y quiero la bici tres horas.","bici","¿Tengo bastante dinero?","bici 3 h",true,"Sí. Tres horas cuestan trece euros, y me sobran dos."],
+  ["La tienda dice: «Envío gratis en pedidos de más de 50 €». Mi pedido por teléfono es de 48 €.","telefono","¿Es gratis el envío?","envío gratis",false,"No. Mi pedido no llega a cincuenta euros. Si añado unos calcetines, el envío será gratis."],
+  ["En una tienda pequeña hay un cartel: «Pago mínimo con tarjeta: 10 €». Solo compro una revista de 3,50 €.","tarjeta","¿Puedo pagar con tarjeta?","mínimo 10 €",false,"No. El mínimo es de diez euros. Tendré que pagar en efectivo."],
+  ["Quiero cambiar 200 € en dólares. La casa de cambio cobra una comisión de 5 € y tengo 210 €.","monedas","¿Tengo bastante dinero?","comisión",true,"Sí. Necesito doscientos cinco euros y tengo doscientos diez."],
+  ["Un abrigo cuesta 120 €. Hay un descuento del 25 % para estudiantes y tengo 85 €.","bolsa","¿Puedo comprarlo?","abrigo −25 %",false,"No. Con el descuento cuesta noventa euros: me faltan cinco."],
+  ["Pedí unos cascos por teléfono y no funcionan. La tienda los sustituye en un plazo de catorce días, y han pasado diez.","telefono","¿Puedo pedir que me los cambien?","cascos",true,"Sí. Solo han pasado diez días: pueden cambiármelos por otros."],
+  ["Compro tres camisetas a 12 € cada una. Hay una oferta: «Tres por dos». Tengo 25 €.","camiseta","¿Tengo bastante dinero?","tres por dos",true,"Sí. Con la oferta pago solo dos: veinticuatro euros. Me sobra un euro."],
+  ["Quiero alquilar un coche para el fin de semana: tres días a 35 € al día. Tengo 100 €.","monedas","¿Tengo bastante dinero?","coche 3 días",false,"No. Tres días cuestan ciento cinco euros: me faltan cinco. Puedo preguntar si me hacen un descuento."],
+];
+const HERO = [["bolsa","Voy de compras al centro."],["camiseta","¿Tiene esta camiseta en azul?"],["zapatos","Calzo el número treinta y nueve."],["tarjeta","¿Puedo pagar con tarjeta?"],["fruta","Póngame un kilo de naranjas."],["bici","Quisiera alquilar una bici."]];
+/* ---------- drawings ---------- */
+function fitFont(ctx,t,max,start,min,w=700){ let fs=start; ctx.font=F(fs,w); while(ctx.measureText(t).width>max && fs>min){ fs--; ctx.font=F(fs,w); } return fs; }
+function fitLine(pts){ if(pts.length<2) return null; const n=pts.length, mx=pts.reduce((a,p)=>a+p[0],0)/n, my=pts.reduce((a,p)=>a+p[1],0)/n; let sxy=0,sxx=0; pts.forEach(([x,y])=>{ sxy+=(x-mx)*(y-my); sxx+=(x-mx)**2; }); if(!sxx) return null; const m=sxy/sxx; return {m,c:my-m*mx}; }
+// Shopping icons, centred on (x, y), about 80 × 50 units at s = 1
+function drawTr(ctx,k,x,y,s){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=2.5; ctx.strokeStyle=C.ink;
+  if(k==="bolsa"){ ctx.beginPath(); ctx.moveTo(-24,-14); ctx.lineTo(24,-14); ctx.lineTo(30,30); ctx.lineTo(-30,30); ctx.closePath(); ctx.fillStyle=C.terra; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-14,12,Math.PI,0); ctx.stroke(); rr(ctx,-12,2,24,14,3); ctx.fillStyle=C.cream; ctx.fill(); }
+  else if(k==="camiseta"){ ctx.beginPath(); ctx.moveTo(-12,-28); ctx.quadraticCurveTo(0,-20,12,-28); ctx.lineTo(34,-16); ctx.lineTo(26,-2); ctx.lineTo(18,-6); ctx.lineTo(18,30); ctx.lineTo(-18,30); ctx.lineTo(-18,-6); ctx.lineTo(-26,-2); ctx.lineTo(-34,-16); ctx.closePath(); ctx.fillStyle=C.apricot; ctx.fill(); ctx.stroke(); }
+  else if(k==="zapatos"){ ctx.beginPath(); ctx.moveTo(-38,-18); ctx.lineTo(-18,-18); ctx.lineTo(-10,-4); ctx.quadraticCurveTo(30,0,38,10); ctx.lineTo(38,18); ctx.lineTo(-38,18); ctx.closePath(); ctx.fillStyle=C.sage; ctx.fill(); ctx.stroke(); line(ctx,-38,12,38,12,C.ink,2); [-6,2,10].forEach(lx=>line(ctx,lx-4,-6,lx+2,-2,C.ink,2)); }
+  else if(k==="tarjeta"){ rr(ctx,-40,-26,80,52,7); ctx.fillStyle=C.olive; ctx.fill(); ctx.stroke(); ctx.fillStyle=C.ink; ctx.fillRect(-40,-14,80,9); rr(ctx,-30,4,16,12,2); ctx.fillStyle=C.apricot; ctx.fill(); line(ctx,0,14,28,14,C.cream,3); }
+  else if(k==="monedas"){ rr(ctx,-40,-20,52,32,4); ctx.fillStyle=C.sage; ctx.fill(); ctx.stroke(); circle(ctx,-14,-4,8,null,C.ink,2); [[18,10],[30,0],[24,22]].forEach(([cx,cy])=>circle(ctx,cx,cy,11,C.apricot,C.ink,2.5)); }
+  else if(k==="telefono"){ rr(ctx,-16,-30,32,60,6); ctx.fillStyle=C.blush; ctx.fill(); ctx.stroke(); rr(ctx,-11,-22,22,38,2); ctx.fillStyle=C.cream; ctx.fill(); line(ctx,-4,23,4,23,C.ink,2.5); ctx.strokeStyle=C.terra; [10,18].forEach(r=>{ ctx.beginPath(); ctx.arc(20,-26,r,Math.PI*0.1,Math.PI*0.45); ctx.stroke(); }); }
+  else if(k==="fruta"){ circle(ctx,-14,6,20,C.terra,C.ink,2.5); circle(ctx,16,8,17,C.apricot,C.ink,2.5); line(ctx,-14,-14,-10,-24,C.ink,2.5); ctx.beginPath(); ctx.ellipse(-2,-22,8,4,-0.4,0,Math.PI*2); ctx.fillStyle=C.sage; ctx.fill(); ctx.stroke(); }
+  else if(k==="bici"){ ctx.lineWidth=3; [-22,22].forEach(cx=>{ ctx.beginPath(); ctx.arc(cx,10,15,0,Math.PI*2); ctx.stroke(); }); ctx.strokeStyle=C.terra; ctx.beginPath(); ctx.moveTo(-22,10); ctx.lineTo(-4,-12); ctx.lineTo(16,-12); ctx.lineTo(22,10); ctx.moveTo(-4,-12); ctx.lineTo(2,10); ctx.lineTo(-22,10); ctx.moveTo(2,10); ctx.lineTo(16,-12); ctx.moveTo(-8,-20); ctx.lineTo(2,-20); ctx.moveTo(14,-22); ctx.lineTo(20,-22); ctx.stroke(); }
+  ctx.restore();
+}
+function drawScene(ctx,w,h,o){
+  const bgc=o.bgc||C.surface; bg(ctx,w,h,bgc); const cp=!!o.compact, cap=!cp&&o.say;
+  const s=Math.min(w/120,(h-(cap?62:10))/80), cy=cap?(h-58)/2+4:h/2;
+  drawTr(ctx,o.k,w/2,cy,s);
+  if(cap){ const f=fitFont(ctx,o.say,w-30,o.big?24:20,10); text(ctx,o.say,w/2,h-(o.sub?32:20),o.ok==null?C.ink:o.ok?C.good:C.bad,F(f),"center"); if(o.sub){ const f2=fitFont(ctx,o.sub,w-30,13,9,600); text(ctx,o.sub,w/2,h-12,C.muted,F(f2,600),"center"); } }
+}
+function townGeom(w,h,cp){ const p=cp?8:16, top=cp?8:16, bot=cp?26:40, sx=(w-2*p)/4, sy=(h-top-bot)/3; return {X:i=>p+i*sx, Y:j=>top+j*sy, sx, sy, p, top}; }
+function drawTown(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=!!o.compact||w<440, G=townGeom(w,h,!!o.compact), {X,Y,sx,sy}=G, sw=Math.max(6,Math.min(sx,sy)*(o.compact?0.16:0.2)), pos={};
+  ctx.fillStyle=C.grid; for(let i=0;i<=4;i++) ctx.fillRect(X(i)-sw/2,Y(0)-sw/2,sw,Y(3)-Y(0)+sw); for(let j=0;j<=3;j++) ctx.fillRect(X(0)-sw/2,Y(j)-sw/2,X(4)-X(0)+sw,sw);
+  ctx.fillRect(X(2)-sw/2,Y(3),sw,(o.compact?14:24));
+  PLACES.forEach(([id,es,en,i,j])=>{ const x0=X(i)+sw/2+2, y0=Y(j)+sw/2+2, bw=sx-sw-4, bh=sy-sw-4, cx=x0+bw/2, cy=y0+bh/2; pos[id]=[cx,cy];
+    const fl=o.flash&&o.flash.id===id, known=o.names||(o.done&&o.done[id]);
+    rr(ctx,x0,y0,bw,bh,cp?5:8); ctx.fillStyle=id==="mercado"?C.sage:known?C.blush:C["surface-2"]; ctx.fill(); ctx.strokeStyle=fl?(o.flash.ok?C.good:C.bad):C.line; ctx.lineWidth=fl?3:1.2; ctx.stroke();
+    if(known&&!o.compact){ const f=fitFont(ctx,es,bw-8,cp?11:14,7); text(ctx,es,cx,cy+f*0.35,"#3b2b21",F(f),"center"); }
+    else if(!o.compact){ text(ctx,"?",cx,cy+5,C.muted,F(cp?11:14),"center"); } });
+  const ax=X(2), ay=Y(3)+(o.compact?10:18); circle(ctx,ax,ay,o.compact?4:7,C.terra,C.surface,2); arrowHead(ctx,ax,ay-(o.compact?9:15),0,-1,C.terra,o.compact?5:8);
+  if(!o.compact) text(ctx,"Estás aquí",ax+12,ay+4,C.terra,F(cp?10:12),"left");
+  if(!o.compact){ const nx=w-(cp?14:22), ny=cp?h-30:h-36; line(ctx,nx,ny+10,nx,ny-8,C.ink,2); arrowHead(ctx,nx,ny-10,0,-1,C.ink,6); text(ctx,"N",nx-12,ny+4,C.ink,F(cp?9:11),"center"); }
+  return {pos};
+}
+function drawImp(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=!!o.compact, V=IMP[o.v], f=o.f, form=V[1][f], [hi,hl,lab]=impHL(o.v,f);
+  const pad=cp?10:14; let y=cp?Math.max(8,(h-Math.min(w*0.11,26)*1.8*2-60)/2):34;
+  if(!cp) text(ctx,(FORMS[f]+" · "+FORM_EN[f]).toUpperCase(),14,20,C.muted,F(11),"left");
+  const f0=fitFont(ctx,V[0],w-80,cp?Math.min(22,w*0.07):20,9), w0=ctx.measureText(V[0]).width+pad*2, h0=f0*1.8;
+  rr(ctx,(w-w0)/2,y,w0,h0,10); ctx.fillStyle=C.apricot; ctx.fill(); text(ctx,V[0],w/2,y+h0/2+f0*0.35,"#3b2b21",F(f0),"center");
+  const ay=y+h0+(cp?4:8), ry=ay+(cp?14:28); line(ctx,w/2,ay,w/2,ry-8,C.muted,2); arrowHead(ctx,w/2,ry-6,0,1,C.muted,cp?5:7);
+  const rf=fitFont(ctx,form,w-60,cp?Math.min(30,w*0.1):34,10), tw=ctx.measureText(form).width, rw=tw+pad*3, rh=rf*1.8, rx=(w-rw)/2;
+  rr(ctx,rx,ry,rw,rh,12); ctx.fillStyle=C.blush; ctx.fill();
+  let x=(w-tw)/2; const by=ry+rh/2+rf*0.35;
+  [[form.slice(0,hi),0],[form.slice(hi,hi+hl),1],[form.slice(hi+hl),0]].forEach(([p,isH])=>{ if(!p) return; ctx.font=F(rf); const pw=ctx.measureText(p).width; if(isH){ rr(ctx,x-2,ry+rh*0.16,pw+4,rh*0.68,6); ctx.fillStyle=C.terra; ctx.fill(); } text(ctx,p,x,by,isH?(C["on-accent"]||"#fff"):"#3b2b21",F(rf),"left"); x+=pw; });
+  const ly=ry+rh+(cp?12:20), lf=fitFont(ctx,lab,w-30,13,8,600); text(ctx,lab,w/2,ly,C.terra,F(lf,700),"center");
+  if(!cp){ const s=impSentence(o.v,f), sy=ly+30, f1=fitFont(ctx,s.es,w-30,18,10); text(ctx,s.es,w/2,sy,C.ink,F(f1),"center"); const f2=fitFont(ctx,s.en,w-30,13,9,600); text(ctx,s.en,w/2,sy+22,C.muted,F(f2,600),"center"); }
+}
+function drawSurvey(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const pts=o.pts||[], fr=frame(ctx,w,h,{x0:0,x1:9,y0:0,y1:35,xl:"horas",yl:"precio (€)",compact:o.compact,xt:1,yt:o.compact?10:5});
+  const f=fitLine(pts); if(f) line(ctx,fr.X(0),fr.Y(f.c),fr.X(9),fr.Y(f.c+f.m*9),C.terra,2.5,[7,5]);
+  pts.forEach(([x,y],i)=>circle(ctx,fr.X(x),fr.Y(y),o.compact?3.5:5,i===pts.length-1&&!o.compact?C.apricot:C.surface,C.ink,2));
+}
+function drawTicket(ctx,w,h,o){
+  const bgc=o.bgc||C.surface; bg(ctx,w,h,bgc); const cp=!!o.compact||w<440, T=TK[o.k], cap=!o.compact&&o.say, th=h-(cap?(o.sub?54:40):10)-10, tw=Math.min(w-20,th*2.4), tx=(w-tw)/2, ty=8;
+  rr(ctx,tx,ty,tw,th,12); ctx.fillStyle=C.cream; ctx.fill(); ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.stroke();
+  const sx=tx+tw*0.3; ctx.save(); ctx.setLineDash([5,5]); line(ctx,sx,ty+8,sx,ty+th-8,C.terra,1.5); ctx.restore(); circle(ctx,sx,ty,7,bgc); circle(ctx,sx,ty+th,7,bgc);
+  drawTr(ctx,T[0],tx+tw*0.15,ty+th*0.45,Math.min(tw*0.25/90,th/80));
+  if(!o.compact) text(ctx,"PEDIDO",tx+tw*0.15,ty+th-12,C.ink,F(cp?9:12),"center");
+  const rows=T[1], rh=(th-16)/rows.length, lx=sx+12, fs=Math.max(8,Math.min(cp?12:16,rh*0.42));
+  rows.forEach(([k,v],i)=>{ const yy=ty+8+rh*(i+0.62); text(ctx,k.toUpperCase(),lx,yy,C.ink,F(fs*0.8,700),"left"); const vf=fitFont(ctx,v,tx+tw-lx-tw*0.28-10,fs*1.1,7); text(ctx,v,lx+tw*0.28,yy,C.ink,F(vf),"left"); });
+  if(cap){ const f=fitFont(ctx,o.say,w-24,17,9); text(ctx,o.say,w/2,h-(o.sub?30:16),o.ok==null?C.ink:o.ok?C.good:C.bad,F(f),"center"); if(o.sub){ const f2=fitFont(ctx,o.sub,w-30,12,8,600); text(ctx,o.sub,w/2,h-10,C.muted,F(f2,600),"center"); } }
+}
+function drawGap(ctx,w,h,o){
+  bg(ctx,w,h,o.bgc); const cp=!!o.compact, G=REP[o.k], fs=cp?(w<300?12:15):(w<440?16:20), pad=cp?5:8, bh=fs*1.6, lh=bh+(cp?6:10); ctx.font=F(fs);
+  const toks=G[0].split(" ").map(t=>{ const g=t.includes("___"); return {t:g?t.replace("___", o.done? G[1][o.pick!=null?o.pick:G[2]] : "  ?  "):t, g}; });
+  let x=12, y=cp?10:22; toks.forEach(tk=>{ ctx.font=F(fs); tk.w=Math.min(w-24,ctx.measureText(tk.t).width+pad*2); if(x+tk.w>w-12 && x>12){ x=12; y+=lh; } tk.x=x; tk.y=y; x+=tk.w+(cp?4:6); });
+  toks.forEach(tk=>{ rr(ctx,tk.x,tk.y,tk.w,bh,8); ctx.fillStyle=tk.g?(o.done?(o.ok?C.sage:C.blush):C.apricot):C["surface-2"]; ctx.fill(); if(tk.g){ ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.stroke(); } const f=fitFont(ctx,tk.t,tk.w-4,fs,8); text(ctx,tk.t,tk.x+tk.w/2,tk.y+bh/2+f*0.35,tk.g?"#3b2b21":C.ink,F(f),"center"); });
+  const ry=y+lh+(cp?6:14), msg=o.done? G[3] : "Which word fills the gap?", f2=fitFont(ctx,msg,w-40,cp?11:14,7,600);
+  rr(ctx,12,ry,w-24,f2*2.4,10); ctx.fillStyle=o.done?C["surface-2"]:C.surface; ctx.fill(); ctx.strokeStyle=C.line; ctx.lineWidth=1.2; ctx.stroke(); text(ctx,msg,w/2,ry+f2*1.2+f2*0.35,o.done?C.ink:C.muted,F(f2,600),"center");
+}
+function drawAct(ctx,w,h,o){
+  const bgc=o.bgc||C.surface; bg(ctx,w,h,bgc); const cp=!!o.compact||w<440, A=ACT[o.k], s=Math.min(w*0.42/95,h/75);
+  drawTr(ctx,A[1],w*0.25,h*0.5,s);
+  line(ctx,w/2,14,w/2,h-14,C.line,1.5,[5,5]);
+  const lf=fitFont(ctx,A[3],w*0.44,cp?18:28,9); text(ctx,A[3],w*0.75,h*0.36,C.ink,F(lf),"center");
+  text(ctx,"¿sí o no?",w*0.75,h*0.36+(cp?18:26),C.muted,F(cp?11:14,600),"center");
+  if(o.done){ const yes=A[4], t=yes?"SÍ":"NO", col=yes?C.good:C.bad, sw=cp?60:90, sh=cp?30:44, sy=h*0.58;
+    ctx.save(); ctx.translate(w*0.75,sy+sh/2); ctx.rotate(-0.12); rr(ctx,-sw/2,-sh/2,sw,sh,8); ctx.strokeStyle=col; ctx.lineWidth=3; ctx.stroke(); text(ctx,t,0,(cp?20:30)*0.35,col,F(cp?20:30),"center"); ctx.restore(); }
+}
+
+
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "tiendas", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${LO_HEAD[i]}</small></span></label></li>`).join("");
+const loState=store.get("es15-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("es15-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("es15-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+/* ================= LEARN ================= */
+const LEARN = {
+  tiendas:{ vis:[["town",{names:true}]], cap:"An invented shopping street: twelve shops and services. -ería often means \"the shop\": pan → panadería.",
+    keys:[["?","Ask: Perdone, ¿hay una farmacia por aquí? ¿Dónde venden sellos? ¿A qué hora abren?"],["🏪","Shops: la panadería, la carnicería, la frutería, la zapatería, la librería, la farmacia, el estanco."],["🏦","Services: el banco, la casa de cambio, el alquiler de bicis, Correos."]],
+    f:"¿Dónde puedo comprar…? · ¿Hay… por aquí?", mistake:"\"La librería\" for the library. La librería is a bookshop; the library is la biblioteca." },
+  pagar:{ vis:[["imp",{v:3,f:1}]], cap:"introducir → introduzca (usted): what the card machine and the assistant say.",
+    keys:[["💳","¿Aceptan tarjetas? Pago con tarjeta / en efectivo (en metálico). Card details: el tipo de tarjeta, la fecha de caducidad."],["💱","Changing money: Quisiera cambiar cien euros en dólares. ¿Cobran comisión?"],["👉","Instructions (usted): pague en la caja, introduzca el PIN, firme aquí, guarde el tique."]],
+    f:"Pago con tarjeta · en efectivo · Firme aquí", mistake:"\"Pagar en tarjeta\". It's con tarjeta, but en efectivo." },
+  precios:{ vis:[["survey",{pts:SV_SAMPLE}]], cap:"Invented bike-hire prices: the longer the hire, the higher the price; the slope is the price per hour.",
+    keys:[["€","Prices in words: catorce euros con cincuenta; un euro, veintiún euros (un before a masculine noun)."],["⚖","Quantities: un kilo, medio kilo, cien gramos, una docena, una barra, un paquete, una botella."],["⏱","Hire: cuesta tres euros por hora / treinta y cinco euros al día. ¿Cuánto cuesta alquilar…?"]],
+    f:"¿Cuánto cuesta? · ¿Cuánto cuestan?", mistake:"\"Veintiuno euros\". Before a masculine noun, uno shortens: veintiún euros, un euro." },
+  pedidos:{ vis:[["ticket",{k:0}]], cap:"Una camiseta azul de la talla M: the colour follows the noun.",
+    keys:[["📏","Size: la talla (clothes), el número (shoes), el tamaño (objects). ¿Puedo probármelo?"],["📞","On the phone: Quisiera pedir… ¿Hacen envíos a domicilio? ¿Podría dejar un recado para…?"],["🚲","Hiring: Quisiéramos alquilar dos bicicletas para tres días. ¿Cuánto cuesta por día?"]],
+    f:"Quisiera + producto + talla / número + color", mistake:"\"Una azul camiseta\". In Spanish the colour comes after the noun: una camiseta azul." },
+  opinar:{ vis:[["gap",{k:0,done:true,ok:true}]], cap:"Esta camiseta te queda muy bien: quedar works like gustar.",
+    keys:[["👍","Praise: ¡Qué bonito! Te queda muy bien. Le está precioso. El servicio es excelente."],["👎","Complain: ¡Es un desastre! No funciona. Está roto. Me queda pequeño. ¡Qué horroroso!"],["🎚","Tone: a polite complaint works better: Perdone, pero este móvil no funciona."]],
+    f:"te queda bien · te quedan bien", mistake:"\"Los zapatos me queda bien\". Quedar agrees with the thing: los zapatos me quedan bien." },
+  devolver:{ vis:[["act",{k:0,done:true}]], cap:"45 € minus 20 % is 36 €: sí, puedo comprar los vaqueros.",
+    keys:[["%","Discounts: ¿Puede hacerme un descuento / una rebaja? Está de oferta. Las rebajas."],["↩","Refunds: ¿Me devuelven el dinero? Aquí tiene el tique. ¿Me lo cambian por otra talla?"],["📄","Paperwork: el tique, la factura, la garantía. ¿Pueden enviarme una factura?"]],
+    f:"¿Me devuelven el dinero? · ¿Me lo cambian?", mistake:"Haggling in an ordinary shop. In Spain and Ireland, prices in shops are fixed; ask about offers or a discount politely." },
+};
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+/* ================= INFOGRAPHICS ================= */
+const CASES = [
+  ["tiendas","1 · Find it","var(--blush)","Perdone, ¿hay una zapatería por aquí?"],
+  ["pedidos","2 · Ask","var(--apricot)","¿Tiene estas zapatillas en el número treinta y nueve?"],
+  ["opinar","3 · Try it on","var(--sage)","¿Puedo probármelas? ¡Me quedan muy bien!"],
+  ["pagar","4 · Pay","var(--cream)","¿Cuánto cuestan? ¿Puedo pagar con tarjeta?"],
+  ["devolver","5 · Return it","var(--blush)","Están rotas. Aquí tiene el tique. ¿Me devuelven el dinero?"],
+];
+$("cases").innerHTML = CASES.map(([i,n,tn,d])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${n}</h3></div><p style="font-family:var(--f-display);font-size:1.05rem">${d}</p></div>`).join("");
+(()=>{ const B=[["ropa",20],["ocio",15],["móvil",10],["ahorro",10],["transporte",5]], mx=20;
+  $("bars").innerHTML = B.map(([n,v],i)=>`<div class="barrow"><span><b>${n}</b></span><div class="track"><i style="width:${(v/mx*100).toFixed(1)}%;background:var(--${["terra","apricot","olive","sage","blush"][i]})"></i></div><span class="v">${v} € · ${eurES(v)}</span></div>`).join("") + `<p class="result">Invented figures (total 60 €). Useful phrases: Gasto veinte euros al mes en ropa. Ahorro diez euros. Gasto más en ropa que en transporte.</p>`; })();
+const AROUND = [
+  ["bag","Las rebajas","In Spain the big sales traditionally start in early January, after the feast of the Three Kings, and again in summer. Look for carteles: rebajas, ofertas, liquidación.",[["Spain","neutral"],["Reading","real"]],"var(--blush)"],
+  ["clock","Opening hours","Many small shops close for a few hours in the afternoon and stay open until about eight or nine in the evening; big stores and centros comerciales usually stay open all day.",[["Horario","real"]],"var(--apricot)"],
+  ["pedidos","El estanco","Spain's estancos sell tobacco, but also stamps (sellos). Look for the sign with the word \"Tabacos\".",[["Spain","neutral"]],"var(--sage)"],
+  ["phone","Tú or usted?","Shop assistants in Spain often say tú to young customers; usted is always safe with staff and older people: ¿Me podría decir…?",[["Oral","real"]],"var(--cream)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+// Phrase bank
+$("pbank").innerHTML = `<div class="panel fcell"><span class="pill">Las tiendas</span><span class="big">¿Hay una farmacia por aquí?</span><dl><dt>-ería</dt><dd>panadería, carnicería, frutería, zapatería, librería</dd><dt>Servicios</dt><dd>el banco, la casa de cambio, el estanco, el alquiler de bicis</dd></dl></div>`
+  + `<div class="panel fcell"><span class="pill">En la tienda</span><span class="big">¿Cuánto cuesta? · ¿Cuánto cuestan?</span><dl><dt>Mirar</dt><dd>Solo estoy mirando, gracias.</dd><dt>Probar</dt><dd>¿Puedo probármelo? ¿Dónde están los probadores?</dd><dt>Comprar</dt><dd>Me lo llevo. / Me la llevo.</dd></dl></div>`
+  + `<div class="panel fcell"><span class="pill">Tallas y colores</span><span class="big">la talla · el número · el tamaño</span><dl><dt>Ropa</dt><dd>¿Qué talla tiene? La M.</dd><dt>Zapatos</dt><dd>¿Qué número calza? El treinta y nueve.</dd><dt>Colores</dt><dd>una falda roja, unos zapatos marrones, un abrigo naranja</dd></dl></div>`
+  + [0,1,3,5].map(v=>`<div class="panel fcell"><span class="pill">Imperativo</span><span class="big">${IMP[v][0]}</span><table class="ptable">${FORMS.map((t,i)=>`<tr><td>${t}</td><td><b>${IMP[v][1][i]}</b></td></tr>`).join("")}</table></div>`).join("")
+  + `<div class="panel fcell"><span class="pill a">Pagar</span><span class="big">con tarjeta · en efectivo</span><dl><dt>Preguntar</dt><dd>¿Aceptan tarjetas? ¿Cobran comisión?</dd><dt>Datos</dt><dd>Es una Visa; caduca en mayo.</dd><dt>Cambio</dt><dd>Quisiera cambiar cien euros en dólares.</dd></dl></div>`
+  + `<div class="panel fcell"><span class="pill a">Por teléfono</span><span class="big">Quisiera pedir…</span><dl><dt>Envío</dt><dd>¿Hacen envíos a domicilio?</dd><dt>Recado</dt><dd>¿Podría dejar un recado para…? ¿Sería posible hablar con…?</dd><dt>Factura</dt><dd>¿Pueden enviarme una factura?</dd></dl></div>`
+  + `<div class="panel fcell"><span class="pill a">Opinar</span><span class="big">¡Qué bonito! · ¡Es un desastre!</span><dl><dt>Bien</dt><dd>Te queda muy bien. Le está precioso.</dd><dt>Mal</dt><dd>No funciona. Está roto. Me queda pequeño. ¡Qué horroroso!</dd></dl></div>`
+  + `<div class="panel fcell"><span class="pill a">Devolver</span><span class="big">¿Me devuelven el dinero?</span><dl><dt>Descuento</dt><dd>¿Puede hacerme un descuento / una rebaja?</dd><dt>Cambiar</dt><dd>¿Me lo cambian por otra talla?</dd><dt>Papeles</dt><dd>el tique, la factura, la garantía</dd></dl></div>`;
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"tiendas",label:"Las tiendas",col:"var(--blush)",leaves:[["Panadería","Bakery."],["Farmacia","Chemist's."],["Estanco","Stamps, tobacco."],["Casa de cambio","Bureau de change."]]},
+  {id:"pagar",label:"Pagar",col:"var(--apricot)",leaves:[["Con tarjeta","By card."],["En efectivo","In cash."],["Firme aquí","Sign here."],["Comisión","Fee."]]},
+  {id:"precios",label:"Precios",col:"var(--sage)",leaves:[["¿Cuánto cuesta?","How much?"],["Con cincuenta","…euros 50."],["Medio kilo","Half a kilo."],["Por hora","Per hour."]]},
+  {id:"pedidos",label:"Pedir",col:"var(--cream)",leaves:[["La talla","Clothes size."],["El número","Shoe size."],["Por teléfono","By phone."],["Alquilar","To hire."]]},
+  {id:"opinar",label:"Opinar",col:"var(--blush)",leaves:[["Te queda bien","It suits you."],["¡Qué bonito!","How lovely!"],["No funciona","It doesn't work."],["¡Un desastre!","A disaster!"]]},
+  {id:"devolver",label:"Devolver",col:"var(--sage)",leaves:[["Descuento","Discount."],["El tique","Receipt."],["Me lo cambian","Exchange."],["La factura","Invoice."]]},
+];
+
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">De</text><text x="${cx}" y="${cy+22}" text-anchor="middle">compras</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["tiendas","Where do you buy bread, meat and fruit?","En la panadería, la carnicería y la frutería."],
+  ["tiendas","How do you ask if there's a chemist's nearby?","Perdone, ¿hay una farmacia por aquí?"],
+  ["tiendas","La librería or la biblioteca: which one sells books?","La librería (bookshop). La biblioteca is the library."],
+  ["tiendas","Where do you buy stamps in Spain?","En el estanco (or en Correos)."],
+  ["tiendas","\"Where can I change money?\"","¿Dónde puedo cambiar dinero? En el banco o en la casa de cambio."],
+  ["pagar","\"Do you take cards?\"","¿Aceptan tarjetas? (¿Se puede pagar con tarjeta?)"],
+  ["pagar","\"I'll pay in cash.\" (two ways)","Pago en efectivo. / Pago en metálico."],
+  ["pagar","\"I'd like to change 100 euros into dollars.\"","Quisiera cambiar cien euros en dólares."],
+  ["pagar","What details do you give when you pay by card on the phone?","The type of card and the expiry date (la fecha de caducidad), and the number. Never share your real details in class!"],
+  ["pagar","\"Pay at the till\" (usted) and \"Sign here\" (usted)?","Pague en la caja. Firme aquí."],
+  ["pagar","Why is it \"pague\" and \"elija\"?","pagar: g → gu before e (pague). elegir: e → i and g → j before a (elija)."],
+  ["precios","Say 14,50 € in words.","catorce euros con cincuenta (céntimos)."],
+  ["precios","Why \"veintiún euros\", not \"veintiuno euros\"?","Uno shortens to un before a masculine noun: un euro, veintiún euros, treinta y un euros."],
+  ["precios","\"Half a kilo of tomatoes, please.\"","Medio kilo de tomates, por favor. (Póngame medio kilo de tomates.)"],
+  ["precios","\"How much does it cost to hire a bike?\"","¿Cuánto cuesta alquilar una bici? Cuesta tres euros por hora."],
+  ["pedidos","Clothes size, shoe size, object size?","la talla, el número, el tamaño."],
+  ["pedidos","\"Can I try it on?\" (a jumper)","¿Puedo probármelo? (¿Me lo puedo probar?)"],
+  ["pedidos","\"I'll take it\" for a skirt and for shoes?","Me la llevo (la falda). Me los llevo (los zapatos)."],
+  ["pedidos","\"I'd like to order two T-shirts by phone.\"","Quisiera pedir dos camisetas por teléfono."],
+  ["pedidos","\"Could I leave a message for Mrs Ruiz?\"","¿Podría dejar un recado para la señora Ruiz?"],
+  ["opinar","\"It suits you very well\" to a friend and to usted?","Te queda muy bien. / Le queda muy bien."],
+  ["opinar","\"These shoes are too small for me.\"","Estos zapatos me quedan pequeños."],
+  ["opinar","Three ways to complain about a product.","No funciona. Está roto. ¡Es un desastre!"],
+  ["opinar","\"How lovely!\" and \"How awful!\"","¡Qué bonito! ¡Qué horroroso!"],
+  ["devolver","\"Can you give me a discount?\" (usted)","¿Puede hacerme un descuento? (¿una rebaja?)"],
+  ["devolver","\"Will you give me my money back?\"","¿Me devuelven el dinero?"],
+  ["devolver","\"Can you exchange it for another size?\"","¿Me lo pueden cambiar por otra talla?"],
+  ["devolver","el tique, la factura, la garantía?","the receipt, the invoice, the guarantee."],
+];
+
+let fcKnown = store.get("es15-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("es15-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("es15-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("es15-fc",fcKnown); fcBuild(); });
+fcBuild();
+/* ================= QUIZ ================= */
+const QUIZ = [
+  ["tiendas","You want stamps in Spain. You go to:",["la panadería","el estanco","la librería","la carnicería"],1,"Estancos sell stamps (sellos) as well as tobacco."],
+  ["tiendas","La librería is:",["the library","the bookshop","the bakery","the bank"],1,"Librería = bookshop; biblioteca = library."],
+  ["tiendas","Where do you change euros into dollars?",["en la casa de cambio","en la frutería","en el estanco","en la zapatería"],0,"La casa de cambio (or el banco)."],
+  ["pagar","\"I'll pay in cash\" is:",["Pago con tarjeta.","Pago en efectivo.","Pago la cuenta.","Pago por teléfono."],1,"En efectivo / en metálico = in cash."],
+  ["pagar","The assistant (usted) tells you to enter your PIN:",["Introduce el PIN.","Introduzca el PIN.","Introducid el PIN.","Introducir el PIN."],1,"usted: introducir → introduzca."],
+  ["pagar","The usted imperative of pagar is:",["paga","pague","paguen","pagad"],1,"g → gu before e: pague."],
+  ["precios","\"21 €\" in words is:",["veintiuno euros","veintiún euros","veinte y uno euros","veintiuna euros"],1,"Before a masculine noun: veintiún euros."],
+  ["precios","\"¿Cuánto cuestan?\" asks about:",["one thing","more than one thing","the opening hours","the size"],1,"Cuestan is plural (costar, o → ue)."],
+  ["precios","\"Medio kilo de fresas\" is:",["a kilo of strawberries","half a kilo of strawberries","a box of strawberries","100 g of strawberries"],1,"medio kilo = half a kilo."],
+  ["pedidos","Your shoe size is:",["la talla","el número","el tamaño","la medida"],1,"Shoes: el número. Clothes: la talla."],
+  ["pedidos","\"Quisiéramos alquilar dos bicicletas\" means:",["We'd like to buy two bikes.","We'd like to hire two bikes.","We'd like to repair two bikes.","We've hired two bikes."],1,"alquilar = to hire / rent."],
+  ["pedidos","\"¿Podría dejar un recado?\" is used:",["on the phone, to leave a message","to ask for a discount","to try something on","to pay"],0,"Un recado = a message (syllabus phrase)."],
+  ["opinar","\"Los zapatos me ___ bien.\"",["queda","quedan","quedo","quedamos"],1,"Quedar agrees with los zapatos: me quedan."],
+  ["opinar","Which is a complaint?",["¡Qué bonito!","Te queda muy bien.","No funciona.","Le está precioso."],2,"No funciona = it doesn't work."],
+  ["devolver","\"¿Me devuelven el dinero?\" asks for:",["a discount","a refund","a receipt","a bag"],1,"devolver = to give back: a refund."],
+  ["devolver","45 € with a 20 % discount costs:",["25 €","36 €","40 €","9 €"],1,"20 % of 45 is 9; 45 − 9 = 36 €."],
+];
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("es15-best",null); if(best==null||pct>best) store.set("es15-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[A-Za-z]/.test(g.t[0]) ? g.t[0].toUpperCase() : "#";
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Contesta en inglés","Answer in English (listening and reading questions are usually answered in English or Irish).","Contesta en inglés a las preguntas."],
+  ["Lee el texto","Read the text.","Lee el texto y contesta a las preguntas."],
+  ["Escucha","Listen.","Escucha la conversación."],
+  ["Escribe","Write.","Escribe un correo electrónico a tu amigo."],
+  ["unas 90 palabras","about 90 words: stay close to the limit.","Escribe unas 90 palabras."],
+  ["Busca / encuentra","Find (a word or phrase in the text).","Busca en el texto una palabra que significa…"],
+  ["Explica","Explain.","Explica por qué…"],
+  ["Menciona","Mention / name.","Menciona dos cosas que…"],
+  ["Rellena","Fill in.","Rellena la ficha."],
+  ["Verdadero o falso","True or false.","¿Verdadero o falso?"],
+];
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+// Grammar trainer (typed answers; accents checked)
+const ROPA = [["a red skirt",["una falda roja"]],["some black trousers",["unos pantalones negros"]],["a white shirt",["una camisa blanca"]],["two green T-shirts",["dos camisetas verdes"]],["a blue jumper",["un jersey azul"]],["some brown shoes",["unos zapatos marrones"]],["a yellow dress",["un vestido amarillo"]],["some grey socks",["unos calcetines grises"]],["an orange coat",["un abrigo naranja"]],["a pink cap",["una gorra rosa"]]];
+const POL = [
+  ["How much is it?",["¿cuánto cuesta?","¿cuánto es?","¿cuánto vale?"]],
+  ["How much are they?",["¿cuánto cuestan?","¿cuánto valen?"]],
+  ["Can I try it on? (a jumper)",["¿puedo probármelo?","¿me lo puedo probar?"]],
+  ["Can I pay by card?",["¿puedo pagar con tarjeta?","¿se puede pagar con tarjeta?"]],
+  ["I'll take it. (a skirt)",["me la llevo"]],
+  ["Can you give me a discount? (usted)",["¿puede hacerme un descuento?","¿me puede hacer un descuento?","¿puede hacerme una rebaja?","¿me puede hacer una rebaja?"]],
+  ["Will you give me my money back?",["¿me devuelven el dinero?","¿me devuelve el dinero?"]],
+  ["Could you send me an invoice? (ustedes)",["¿pueden enviarme una factura?","¿me pueden enviar una factura?"]],
+  ["I'm just looking, thanks.",["solo estoy mirando gracias","sólo estoy mirando gracias"]],
+  ["It suits you very well. (usted)",["le queda muy bien"]],
+];
+const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[¿?¡!.,«»]/g,"").replace(/\s+/g," ").trim();
+const clean = s => s.toLowerCase().replace(/[¿?¡!.,«»]/g,"").replace(/\s+/g," ").trim();
+const PTYPES = {
+  imp:{ name:"Imperatives", gen(){ const v=rnd(0,IMP.length-1), f=pick([0,1,3,4]), V=IMP[v], ans=`${V[1][f]} ${V[2]}`;
+      return { q:`Give the instruction <b>${FORM_EN[f]}</b> (${FORMS[f]}): <i>${f===4?"don't "+V[3]:V[3]}</i>`, ans:[ans], steps:[`${V[0]} → ${FORMS[f]}: ${V[1][f]}`,V[4],`<b>${cap1(ans)}.</b>`] }; } },
+  precio:{ name:"Prices in words", gen(){ const e=rnd(1,99), c=pick([0,0,10,20,25,30,40,50,50,60,75,80,90,95]), p=e+c/100, base=`${numES(e,true)} ${e===1?"euro":"euros"}`, ans=c?[`${base} con ${numES(c)}`,`${base} ${numES(c)}`]:[base];
+      return { q:`Write the price in words: <b>${eurD(p)}</b> (e.g. "catorce euros con cincuenta")`, ans, steps:[e%10===1&&e!==11?"Ends in one: un before euros (un euro, veintiún, treinta y un)":"Euros first",c?"Then con + the cents (con is optional)":"No cents: just the euros",`<b>${ans[0]}</b>`] }; } },
+  ropa:{ name:"Clothes & colours", gen(){ const [en,ans]=pick(ROPA);
+      return { q:`Say it in Spanish: <b>${en}</b>`, ans, steps:["The colour comes after the noun","-o colours agree (roja, negros); -e and consonant colours add -s / -es (verdes, marrones); naranja and rosa usually stay the same",`<b>${ans[0]}</b>`] }; } },
+  pol:{ name:"In the shop", gen(){ const [en,ans]=pick(POL);
+      return { q:`Say it in Spanish: <b>${en}</b>`, ans, steps:["Polite: quisiera / ¿puede…? / ¿podría…?","Questions need ¿ at the start",`<b>${cap1(ans[0])}</b>`] }; } },
+};
+
+let pType="imp", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+$("accKeys").innerHTML = ["á","é","í","ó","ú","ñ","ü","¿","¡"].map(c=>`<button data-c="${c}" style="min-width:38px">${c}</button>`).join("");
+$("accKeys").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const el=$("paIn"), s=el.selectionStart??el.value.length; el.value=el.value.slice(0,s)+b.dataset.c+el.value.slice(el.selectionEnd??s); el.focus(); el.setSelectionRange(s+1,s+1); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paIn").value=""; $("paFb").innerHTML=""; document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{ const v=$("paIn").value; if(!v.trim()){ $("paFb").innerHTML=`<div class="fb no">Type your answer first.</div>`; return; }
+  const exact=pCur.ans.some(a=>clean(a)===clean(v)), close=!exact && pCur.ans.some(a=>strip(a)===strip(v));
+  if(!pDone){ pTried++; if(exact) pRight++; pDone=true; }
+  $("paFb").innerHTML = exact? `<div class="fb ok"><b style="color:var(--good)">¡Correcto!</b>${pSteps()}</div>` : close? `<div class="fb no"><b style="color:var(--bad)">Almost.</b> Check the accents: <b>${pCur.ans[0]}</b>. Accents count in the exam.</div>` : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Try again or show the answer.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; });
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Answer</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+// What is the speaker doing? drill
+const FUNCS = ["Finding a shop","Paying","Ordering or hiring","Discount or refund","Praising or complaining"];
+const FN = [
+  ["¿Hay una farmacia por aquí?",0],["¿Dónde puedo cambiar dinero?",0],["¿Sabe dónde venden sellos?",0],
+  ["¿Aceptan tarjetas de crédito?",1],["Pago en efectivo.",1],["Es una Visa y caduca en mayo.",1],
+  ["Quisiera pedir dos camisetas por teléfono.",2],["Queremos alquilar un coche para el fin de semana.",2],["¿Me lo pueden enviar a casa?",2],
+  ["¿Puede hacerme un descuento?",3],["¿Me devuelven el dinero?",3],["¿Me lo pueden cambiar por otro?",3],
+  ["¡Qué bonito! Te queda muy bien.",4],["¡Es un desastre! Está roto.",4],["El servicio ha sido excelente.",4],["Quiero poner una reclamación.",4],
+];
+let pd = { k:-1, shown:false, sel:null, streak:0 };
+let predC=null;
+$("predBtns").innerHTML = FUNCS.map((f,i)=>`<button data-a="${i}">${f}</button>`).join("");
+function pdNew(){ let k; do{ k=Math.floor(Math.random()*FN.length); }while(k===pd.k); pd={...pd,k,shown:false,sel:null};
+  document.querySelectorAll("#predOpts button").forEach(b=>b.classList.remove("sel")); $("predFb").innerHTML="";
+  $("predQ").innerHTML=`<b>"${FN[k][0]}"</b> What is the speaker doing?`; if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{ if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick one first.</div>`; return; }
+  const ans=FN[pd.k][1], ok=pd.sel===ans; pd.streak=ok?pd.streak+1:0; pd.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"¡Correcto!":"Not quite."}</b> ${FUNCS[ans]}. ${["Finding a shop or service: ¿hay… por aquí?, ¿dónde puedo…?, ¿dónde venden…?","Paying: con tarjeta, en efectivo, card details, changing money.","Ordering or hiring: quisiera pedir…, alquilar, envío a domicilio.","Discount, refund or replacement: ¿puede hacerme un descuento?, ¿me devuelven el dinero?, ¿me lo cambian?","Praising or complaining: ¡qué bonito!, te queda bien, no funciona, está roto, una reclamación."][ans]}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`; });
+$("predNext").addEventListener("click",pdNew);
+
+// Long questions (practice, marks illustrative)
+const LONGQ = [
+  { title:"Written production: a complaint", intro:"Compraste unos auriculares por internet y no funcionan. Escribe un correo electrónico a la tienda (unas 90 palabras). Write in Spanish; the marks shown are illustrative.",
+    parts:[["a","Saluda y explica qué compraste, cuándo y cuánto pagaste.",6,"Formal greeting (2), item, date and price (4). <i>Muy señores míos: El día tres de marzo compré unos auriculares en su tienda en línea. Pagué cuarenta y nueve euros con noventa.</i>"],
+      ["b","Explica el problema.",8,"Problem with detail (8). <i>Cuando llegaron, el auricular izquierdo no funcionaba y la caja estaba rota. Es un desastre, porque eran un regalo para mi hermano.</i>"],
+      ["c","Di lo que quieres: un cambio o la devolución del dinero.",8,"Clear request, polite (8). <i>Les agradecería que me enviaran unos auriculares nuevos o, si no es posible, que me devolvieran el dinero.</i>"],
+      ["d","Pide una respuesta y despídete.",6,"Request + formal closing (6). <i>Adjunto la factura. Espero su respuesta. Atentamente, Aoife Byrne</i>"]] },
+  { title:"The oral: shopping", intro:"These come up in the general conversation and the role-play. Prepare a full answer to each, then compare with the guide. Marks are illustrative.",
+    parts:[["a","¿Te gusta ir de compras? ¿Por qué?",6,"Opinion + reason. <i>Sí, me encanta ir de compras con mis amigas los sábados, pero prefiero comprar ropa de segunda mano porque es más barata.</i>"],
+      ["b","¿Recibes paga? ¿En qué la gastas?",8,"Numbers and spending. <i>Mis padres me dan veinte euros a la semana. Gasto casi todo en salir con mis amigos y ahorro cinco euros.</i>"],
+      ["c","¿Prefieres comprar en tiendas o por internet?",8,"Comparison + reasons. <i>Prefiero las tiendas porque puedo probarme la ropa, pero por internet es más cómodo y a veces más barato.</i>"],
+      ["d","Role-play: en una tienda de ropa. Pide un jersey en otra talla y pregunta el precio.",10,"Usted, size, colour, price. <i>Buenos días. ¿Tiene este jersey en la talla M y en azul? ¿Puedo probármelo? ¿Cuánto cuesta? Me lo llevo. ¿Puedo pagar con tarjeta?</i>"],
+      ["e","Role-play: devuelves un móvil que no funciona.",10,"Problem, receipt, request. <i>Perdone, compré este móvil la semana pasada y no funciona. Aquí tiene el tique. ¿Me lo pueden cambiar o me devuelven el dinero?</i>"]] },
+  { title:"Reading comprehension: condiciones de devolución", intro:"Lee el aviso y contesta en inglés. (Invented text, marks illustrative.) — «Condiciones de devolución. Dispone de treinta días desde la fecha de compra para cambiar o devolver cualquier artículo, siempre que presente el tique y el artículo esté en perfecto estado, con sus etiquetas. Los artículos rebajados solo se pueden cambiar, no devolver. La ropa interior y los bañadores no se pueden cambiar ni devolver por razones de higiene. Si pagó con tarjeta, le devolveremos el dinero en la misma tarjeta en un plazo de cinco días laborables. Las compras por internet se pueden devolver en cualquiera de nuestras tiendas o por correo, en este caso con un coste de cuatro euros con noventa y cinco. Para cualquier duda, llame a nuestro servicio de atención al cliente.»",
+    parts:[["a","How long do you have to exchange or return an item, and what two conditions apply?",4,"30 days from the date of purchase (2); you must show the receipt and the item must be in perfect condition with its labels (2)."],
+      ["b","What is different about items bought in the sales?",2,"They can only be exchanged, not refunded (2)."],
+      ["c","Which items can't be exchanged or returned at all, and why?",4,"Underwear and swimsuits (2); for reasons of hygiene (2)."],
+      ["d","How and when do customers who paid by card get their money back?",4,"On the same card (2); within five working days (2)."],
+      ["e","What are the two ways of returning an online purchase, and what does one of them cost?",4,"In any of the shops or by post (2); by post costs €4.95 (2)."]] },
+];
+
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+// Revision checklist (red / amber / green)
+const RAG = ["Name ten shops and say what they sell","Ask whether there's a shop nearby","Ask whether they take cards, and pay by card or in cash","Give card details (invented!) and change money","Understand pague, introduzca, firme, guarde el tique","Say prices in words, including veintiún euros","Ask for quantities: un kilo, medio kilo, una docena","Ask for a size, a shoe size and a colour","Order something by phone and leave a message","Hire a bike or a car","Praise with ¡qué bonito! and te queda bien","Complain politely: no funciona, está roto","Ask for a discount, a refund or an exchange","Work out a discount and say whether you can afford it"];
+
+const ragState=store.get("es15-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("es15-rag",ragState); ragRender(); });
+ragRender();
+const SKILLS = [["Register","Usted with staff: ¿Me podría…? ¿Puede hacerme…?","Ordering lab"],["Listening for detail","Prices, sizes, opening hours: note the numbers exactly.","Prices lab"],["Numbers","Prices in words without hesitating: catorce euros con cincuenta.","Grammar trainer"],["Agreement","Colours and quedar agree: unos zapatos marrones, me quedan bien.","Praising lab"],["Problem-solving","Say what's wrong, show the receipt, say what you want.","Refunds lab"],["Accuracy","Accents: número, tamaño, ¿cuánto?, dólares, también.","Grammar trainer"]];
+
+const skState=store.get("es15-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("es15-skills",skState); });
+/* ================= LAB STATE + WIRING ================= */
+const btnRow = (id,items,cur) => { $(id).innerHTML = items.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${t}</button>`).join(""); };
+// Tickets (multiple choice)
+const wq = {order:[], i:0, pick:null, right:0, perm:[0,1,2]};
+function wqNew(){ wq.order=shuffle(TK.map((x,i)=>i)); wq.i=0; wq.pick=null; wq.right=0; wq.perm=shuffle([0,1,2]); $("wqFb").innerHTML=""; wqUpd(); }
+function wqUpd(){ const done=wq.i>=TK.length;
+  if(done){ $("wqQ").innerHTML=`¡Terminado! ${wq.right} of ${TK.length} correct. <button class="primary" id="wqAgain" style="margin-left:8px">Again</button>`; $("wqAgain").addEventListener("click",wqNew); $("wqB").innerHTML=""; setReadout($("wqOut"),[["Score",`${wq.right} / ${TK.length}`]]); if(wqC) wqC.redraw(); return; }
+  const T=TK[wq.order[wq.i]]; $("wqQ").innerHTML=`What do you say?<small>Order ${wq.i+1} of ${TK.length}</small>`;
+  $("wqB").innerHTML = wq.perm.map(i=>`<button data-i="${i}" ${wq.pick!=null?"disabled":""} class="${wq.pick!=null&&i===0?"on":""}">${T[2][i]}</button>`).join("") + (wq.pick!=null?`<button class="primary" id="wqNext">Next →</button>`:"");
+  if(wq.pick!=null) $("wqNext").addEventListener("click",()=>{ wq.i++; wq.pick=null; wq.perm=shuffle([0,1,2]); $("wqFb").innerHTML=""; wqUpd(); });
+  setReadout($("wqOut"),[["Score",`${wq.right} / ${wq.i+(wq.pick!=null?1:0)}`],["Type",ITEMNAME[T[0]]],["English",wq.pick==null?"?":T[4]]]); if(wqC) wqC.redraw(); }
+$("wqB").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(!b||wq.pick!=null) return; const T=TK[wq.order[wq.i]]; wq.pick=+b.dataset.i; const ok=wq.pick===0; if(ok) wq.right++;
+  $("wqFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"¡Muy bien!":"Not quite."}</b> "${T[2][0]}" ${T[3]}</div>`; wqUpd(); });
+// Imperatives
+const vw = {v:0, f:0};
+btnRow("vwV",IMP.map(v=>v[0]),vw.v); btnRow("vwT",FORMS,vw.f);
+$("vwV").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; vw.v=+b.dataset.i; pressGroup([...$("vwV").children],b); vwUpd(); });
+$("vwT").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; vw.f=+b.dataset.i; pressGroup([...$("vwT").children],b); vwUpd(); });
+function vwUpd(){ const V=IMP[vw.v], s=impSentence(vw.v,vw.f);
+  $("vwQ").innerHTML=`${s.es}<small>${s.en}</small>`;
+  setReadout($("vwOut"),[["Verb",`${V[0]} · ${V[3]}`],["Form",`${FORMS[vw.f]}: ${V[1][vw.f]}`],["All five",V[1].join(", ")],["Note",V[4]]]);
+  if(vwC) vwC.redraw(); }
+// Town map
+const mp = {i:0, tries:0, right:0, flash:null, names:false, done:{}, P:null};
+function mpNew(){ mp.i=0; mp.tries=0; mp.right=0; mp.flash=null; mp.done={}; $("mpFb").innerHTML=""; mpUpd(); }
+function mpUpd(){ const fin=mp.i>=MP.length;
+  $("mpQ").innerHTML = fin? `¡Lo has encontrado todo!<small>${mp.right} of ${MP.length} right first time. Every shop now has its name.</small>` : `«${MP[mp.i][0]}»<small>Need ${mp.i+1} of ${MP.length} (${MP[mp.i][3]}). Tap the shop or service where you'd go.</small>`;
+  setReadout($("mpOut"),[["Shops found",`${Math.min(mp.i,MP.length)} of ${MP.length}`],["Right first time",mp.right],["Last tap",mp.flash?`${placeBy(mp.flash.id)[1]} (${placeBy(mp.flash.id)[2]})`:"–"]]);
+  if(mpC) mpC.redraw(); }
+function mpTap(x,y){ if(mp.i>=MP.length||!mp.P) return; let best=null, bd=1e9; Object.entries(mp.P.pos).forEach(([id,[px,py]])=>{ const d=Math.hypot(px-x,py-y); if(d<bd){ bd=d; best=id; } }); if(!best) return;
+  const L=MP[mp.i], ok=best===L[1]; mp.tries++; mp.flash={id:best,ok};
+  if(ok){ if(mp.tries===1) mp.right++; mp.done[best]=1; $("mpFb").innerHTML=`<div class="fb ok"><b style="color:var(--good)">¡Eso es!</b> ${cap1(placeBy(best)[1])}. "${L[2]}"</div>`; mp.i++; mp.tries=0; }
+  else $("mpFb").innerHTML=`<div class="fb no"><b style="color:var(--bad)">Not quite.</b> ${cap1(placeBy(best)[1])} is ${placeBy(best)[2]}. Think about what the person needs: -ería shops are named after what they sell (pan → panadería).</div>`;
+  mpUpd(); }
+$("mpReset").addEventListener("click",mpNew);
+$("mpNames").addEventListener("click",e=>{ mp.names=!mp.names; e.currentTarget.setAttribute("aria-pressed",mp.names); mpUpd(); });
+// Timetable survey (collect & fit)
+const sv = {pts:[], cur:null, answered:false, used:[], opts:[]};
+function svGen(){ let pool=ROUTES.map((r,i)=>i).filter(i=>!sv.used.includes(i)); if(!pool.length){ sv.used=[]; pool=ROUTES.map((r,i)=>i); }
+  const k=pick(pool); sv.used.push(k); const name=ROUTES[k][0], hrs=rnd(2,16)/2, dur=hrs*60, dep=rnd(9,18-Math.ceil(hrs))*60+pick([0,0,15,30,45]), arr=dep+dur, [h1,m1]=hm(dep), [h2,m2]=hm(arr), price=Math.max(5,Math.round((4+3*hrs+rnd(-1,1)*0.5)*2)/2);
+  return {name,hrs,dur,dep,arr,price,say:`«Alquilé la bici a ${t24(h1,m1)} y la devolví a ${t24(h2,m2)}. Pagué ${eurES(price)}.»`}; }
+function svNew(){ sv.cur=svGen(); sv.answered=false; const D=sv.cur.dur; sv.opts=shuffle([D,D+30,D>60?D-30:D+90,D+60]); svUpd(); }
+function svUpd(){ const c=sv.cur; $("svQ").innerHTML=`${c.say}<small>${c.name}. ¿Cuánto tiempo tuvo la bici?</small>`;
+  $("svB").innerHTML = sv.opts.map(o=>`<button data-o="${o}" ${sv.answered?"disabled":""} class="${sv.answered&&o===c.dur?"on":""}">${durTxt(o)}</button>`).join("");
+  const f=fitLine(sv.pts); setReadout($("svOut"),[["Customers recorded",sv.pts.length],["Line of best fit",f?`precio = ${nf(f.m,2)} × horas + ${nf(f.c,2)} €`:"record two or more"],["In words",f&&f.m>0?`About ${eurD(Math.round(f.m*2)/2)} per hour, plus a fixed charge of about ${eurD(Math.round(f.c*2)/2)}.`:"–"]]);
+  if(svC) svC.redraw(); }
+$("svB").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||sv.answered) return; const ok=+b.dataset.o===sv.cur.dur; sv.answered=true; sv.pts.push([sv.cur.hrs,sv.cur.price]);
+  svUpd(); $("svQ").innerHTML+=`<div class="fb ${ok?"ok":"no"}" style="margin-top:8px"><b style="color:var(--${ok?"good":"bad"})">${ok?"¡Correcto!":"No."}</b> ${dig(sv.cur.dep)} → ${dig(sv.cur.arr)} = ${durTxt(sv.cur.dur)}, ${eurD(sv.cur.price)}. Point added to the graph.</div>`; });
+$("svNext").addEventListener("click",svNew);
+$("svClr").addEventListener("click",()=>{ sv.pts=[]; sv.used=[]; svNew(); });
+// Comparing (gap-fill)
+const gp = {order:[], i:0, pick:null, right:0, perm:[0,1,2]};
+function gpNew(){ gp.order=shuffle(REP.map((g,i)=>i)); gp.i=0; gp.pick=null; gp.right=0; gp.perm=shuffle([0,1,2]); $("gpFb").innerHTML=""; gpUpd(); }
+function gpUpd(){ const done=gp.i>=REP.length;
+  if(done){ $("gpB").innerHTML=`<button class="primary" id="gpAgain">Again</button>`; $("gpAgain").addEventListener("click",gpNew); setReadout($("gpOut"),[["Score",`${gp.right} / ${REP.length}`]]); if(gpC) gpC.redraw(); return; }
+  const G=REP[gp.order[gp.i]];
+  $("gpB").innerHTML = gp.perm.map(i=>`<button data-i="${i}" ${gp.pick!=null?"disabled":""} class="${gp.pick!=null&&i===G[2]?"on":""}">${G[1][i]}</button>`).join("") + (gp.pick!=null?`<button class="primary" id="gpNext">Next →</button>`:"");
+  if(gp.pick!=null) $("gpNext").addEventListener("click",()=>{ gp.i++; gp.pick=null; gp.perm=shuffle([0,1,2]); $("gpFb").innerHTML=""; gpUpd(); });
+  setReadout($("gpOut"),[["Sentence",`${gp.i+1} of ${REP.length}`],["Score",`${gp.right} / ${gp.i+(gp.pick!=null?1:0)}`]]); if(gpC) gpC.redraw(); }
+$("gpB").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(!b||gp.pick!=null) return; const G=REP[gp.order[gp.i]]; gp.pick=+b.dataset.i; const ok=gp.pick===G[2]; if(ok) gp.right++;
+  $("gpFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"¡Correcto!":"Not quite."}</b> ${G[0].replace("___","<b>"+G[1][G[2]]+"</b>")}</div>`; gpUpd(); });
+// Planning the journey
+const ac = {order:[], i:0, pick:null, right:0};
+function acNew(){ ac.order=shuffle(ACT.map((a,i)=>i)); ac.i=0; ac.pick=null; ac.right=0; $("acFb").innerHTML=""; acUpd(); }
+function acUpd(){ const done=ac.i>=ACT.length;
+  if(done){ $("acQ").innerHTML=`¡Terminado! ${ac.right} of ${ACT.length} correct. <button class="primary" id="acAgain" style="margin-left:8px">Again</button>`; $("acAgain").addEventListener("click",acNew); $("acB").innerHTML=""; setReadout($("acOut"),[["Score",`${ac.right} / ${ACT.length}`]]); if(acC) acC.redraw(); return; }
+  const A=ACT[ac.order[ac.i]]; $("acQ").innerHTML=`«${A[0]}» ${A[2]}<small>Situation ${ac.i+1} of ${ACT.length}</small>`;
+  $("acB").innerHTML = [[1,"Sí"],[0,"No"]].map(([v,l])=>`<button data-v="${v}" ${ac.pick!=null?"disabled":""} class="${ac.pick!=null&&!!v===A[4]?"on":""}">${l}</button>`).join("") + (ac.pick!=null?`<button class="primary" id="acNext">Next →</button>`:"");
+  if(ac.pick!=null) $("acNext").addEventListener("click",()=>{ ac.i++; ac.pick=null; $("acFb").innerHTML=""; acUpd(); });
+  setReadout($("acOut"),[["Score",`${ac.right} / ${ac.i+(ac.pick!=null?1:0)}`],["Situation",A[3]]]); if(acC) acC.redraw(); }
+$("acB").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(!b||ac.pick!=null) return; const A=ACT[ac.order[ac.i]]; ac.pick=+b.dataset.v; const ok=!!ac.pick===A[4]; if(ac.pick!=null&&ok) ac.right++;
+  $("acFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"¡Muy bien!":"Not quite."}</b> ${A[5]}</div>`; acUpd(); });
+
+/* ================= CREATE CANVASES ================= */
+let wqC=null, vwC=null, mpC=null, svC=null, gpC=null, acC=null;
+const hero = makeCanvas($("heroCanvas"), 0.75, 240, s => { const k=Math.floor((reduce?0:heroT)/2.2)%HERO.length; drawScene(s.ctx,s.w,s.h,{k:HERO[k][0],say:HERO[k][1],big:true}); }, 440);
+wqC = makeCanvas($("wqC"), 0.45, 230, s => { const k=wq.i>=TK.length? wq.order[TK.length-1] : wq.order[wq.i]; const T=TK[k]; drawTicket(s.ctx,s.w,s.h,{k,say:wq.i>=TK.length?"¡Terminado!":wq.pick==null?"¿…?":T[2][wq.pick],ok:wq.i>=TK.length?true:wq.pick==null?null:wq.pick===0,sub:wq.pick==null||wq.i>=TK.length?"":T[4]}); }, 380);
+vwC = makeCanvas($("vwC"), 0.5, 260, s => drawImp(s.ctx,s.w,s.h,{v:vw.v,f:vw.f}), 340);
+mpC = makeCanvas($("mpC"), 0.62, 260, s => { mp.P=drawTown(s.ctx,s.w,s.h,{flash:mp.flash,names:mp.names||mp.i>=MP.length,done:mp.done}); }, 520);
+pointerTap($("mpC"),mpTap);
+svC = makeCanvas($("svC"), 0.5, 260, s => drawSurvey(s.ctx,s.w,s.h,{pts:sv.pts}), 420);
+gpC = makeCanvas($("gpC"), 0.3, 180, s => { if(gp.i>=REP.length) return drawGap(s.ctx,s.w,s.h,{k:gp.order[REP.length-1]??0,done:true,ok:true}); drawGap(s.ctx,s.w,s.h,{k:gp.order[gp.i],done:gp.pick!=null,pick:gp.pick,ok:gp.pick===REP[gp.order[gp.i]][2]}); }, 320);
+acC = makeCanvas($("acC"), 0.42, 220, s => { const k=ac.i>=ACT.length? ac.order[ACT.length-1] : ac.order[ac.i]; drawAct(s.ctx,s.w,s.h,{k,done:ac.pick!=null||ac.i>=ACT.length}); }, 360);
+predC = makeCanvas($("predC"), 0.6, 210, s => { bg(s.ctx,s.w,s.h,C["surface-2"]); const gh=(s.h-24)/2;
+  FUNCS.forEach((f,i)=>{ const row=i<3?0:1, n=row?2:3, gw=(s.w-24)/n, x=12+(row?i-3:i)*gw, y=12+row*gh, hit=pd.shown && pd.k>=0 && FN[pd.k][1]===i; rr(s.ctx,x+4,y+4,gw-8,gh-8,12); s.ctx.fillStyle=hit?C.terra:C.surface; s.ctx.fill(); s.ctx.strokeStyle=C.line; s.ctx.lineWidth=1.5; s.ctx.stroke();
+    const fs=fitFont(s.ctx,f,gw-20,s.w<380?11:14,8); text(s.ctx,f,x+gw/2,y+gh/2+5,hit?(C["on-accent"]||"#fff"):C.ink,F(fs),"center"); }); }, 320);
+pdNew();
+const MINI = {
+  scene:(s,o)=>drawScene(s.ctx,s.w,s.h,{...o,compact:true}),
+  town:(s,o)=>drawTown(s.ctx,s.w,s.h,{...o,compact:true}),
+  imp:(s,o)=>drawImp(s.ctx,s.w,s.h,{...o,compact:true}),
+  survey:(s,o)=>drawSurvey(s.ctx,s.w,s.h,{...o,compact:true}),
+  ticket:(s,o)=>drawTicket(s.ctx,s.w,s.h,{...o,compact:true}),
+  gap:(s,o)=>drawGap(s.ctx,s.w,s.h,{...o,compact:true}),
+  act:(s,o)=>drawAct(s.ctx,s.w,s.h,{...o,compact:true}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 150, s=>MINI[kind](s,o), 380); });
+const INFO = { town:["town",{names:true}], ticket:["ticket",{k:5}], survey:["survey",{pts:SV_SAMPLE}] };
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const [k,o]=INFO[el.dataset.mini]; makeCanvas(el,0.7,160,s=>MINI[k](s,{...o,bgc:C["surface-2"]})); });
+vwUpd(); wqNew(); mpNew(); svNew(); gpNew(); acNew();
+
+/* ================= LOOP / THEME / START ================= */
+if(!reduce){ (function loop(t){ heroT=t/1000; if(view==="overview" && hero.el.offsetParent) hero.redraw(); requestAnimationFrame(loop); })(0); }
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
