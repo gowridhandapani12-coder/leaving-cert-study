@@ -8,7 +8,7 @@ Build in this order. Topic numbers follow the syllabus's Ordinary Level grouping
 | 2 | Topaic 2: Cúrsaí Scoile agus Oibre (school and work) | `t2-cursai-scoile-oibre.html` | Done (2026-11-21) |
 | 3 | Topaic 3: An Ghaeilge Timpeall Orainn (Irish around us) | `t3-an-ghaeilge-timpeall-orainn.html` | Done (2026-11-28) |
 | 4 | Topaic 4: Saol an Duine Óig (young people's lives) | `t4-saol-an-duine-oig.html` | Done (2026-11-30) |
-| 5 | Topaic 5: Na Meáin Chumarsáide (the media) | | To do |
+| 5 | Topaic 5: Na Meáin Chumarsáide (the media) | `t5-na-meain-chumarsaide.html` | Done (2026-12-06) |
 | 6 | Béaltriail: An tSraith Pictiúr (picture sequences) | | To do |
 | 7 | Béaltriail: Léamh filíochta agus fáiltiú | | To do |
 | 8 | Páipéar 1: Cluastuiscint | | To do |
@@ -64,6 +64,21 @@ each linked with Ar an gcéad dul síos / Ina theannta sin / Mar fhocal scoir) �
 syllabus phrases), "Cén cheist?" drill, 3 practice tasks. localStorage prefix `ga4-`. Built by splicing the Topic 3
 page's shared code with new data and labs.
 
+## Topic 5 contents
+
+Syllabus 5.1-5.4 read with pdf.js (printed p. 26; Spriocanna and the intro sentence quoted verbatim; functions (a) tuairim a
+nochtadh is a lorg, mothúcháin a nochtadh, (b) easpa suime a léiriú, (c) réiteach a thairiscint with their example phrases;
+HL topic 9 "Na Meáin Chumarsáide" from p. 44). Labs: Sceideal (11 kinds of programme on TV / radio / online, time slider
+18:00-23:45 with the time in Irish and ar + séimhiú (ar cheathrú), féach ar + séimhiú v éist le / leis an, analogue clock, 5
+opinions) · Fíor nó bréagach? (10 made-up posts, trustworthy or suspicious, clues shown after the verdict, score) · Suirbhé
+na meán (simulated age v hours a week for printed papers or social-media news, least-squares line, r, prediction slider) ·
+An chéad leathanach (6 problems from 5.3 as made-up front pages, 4 syllabus reactions incl. go bhfuil, 3 cures each with
+"Is é leigheas a bheadh agamsa air ná…") · Chuala mé… (10 made-up news stories, reaction faces, reported speech gur / go +
+irregulars, negative nár / nach and Níor / Ní) · An comhrá (5 questions). 3 goals, 31 flashcards, 20 quiz questions,
+67 glossary terms, phrase bank, trainer (time with ar, kinds of programme, gur / go after chuala mé, syllabus phrases),
+"Cén cheist?" drill, 3 practice tasks. localStorage prefix `ga5-`. Built by splicing the Topic 4 page's shared code with new
+data and labs.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -74,3 +89,4 @@ page's shared code with new data and labs.
 | 2026-11-28 | Topic 3 An Ghaeilge Timpeall Orainn (5-hour scheduled run, started 12:25). preview_start "studysite" declined (unattended), so checks ran with headless Edge (375 px and 1280 px iframes, dark and light: every view and lab, scrollWidth 360-375/375 and 1265/1280, no errors, no zero-size canvases; 40 trainer questions per type checked for 4 distinct options with the answer present; canvas montage reviewed; fixed: tree letter highlight invisible in dark mode, An Rinn dot off the coastline, place-name trainer with only 3 options). Also fixed Topic 2: its Labs tab opened blank (default lab id was Topic 1's). Second page not started: 5-hour window at 42% after this page. | 5% → 11% (5-hour window 1% → 42%) |
 | 2026-11-30 | Topic 4 Saol an Duine Óig (5-hour scheduled run, started 08:14). preview_start "studysite" declined (unattended), so checks ran with headless Edge over CDP (375 px light, 768 px light, 1280 px dark: every view and lab, scrollWidth within the viewport, no console errors, no zero-size canvases; 60 trainer questions per type checked for 4 distinct options; every quiz answer, ticket, clothing, bin and problem sentence checked by hand; canvases reviewed). Fixed during checks: the feeling dial skipped the solutions and crowded its title on phones; overlapping shoes. Second page not started: another page would take this run past half of the 5-hour window. | 39% → 43% (5-hour window 3% → 33%) |
 | 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |
+| 2026-12-06 | Topic 5 Na Meáin Chumarsáide (5-hour scheduled run, started 13:05). preview_start "studysite" declined and the built-in browser can't script file pages (unattended), so checks ran with headless Edge over CDP (375 px light, 768 px light, 1280 px dark: every view and lab, scrollWidth within the viewport, no console errors after the fix, no zero-size canvases; 300 trainer questions per type checked for 4 distinct options with the answer present; time phrases and every quiz answer checked by hand; canvases reviewed). Fixed during checks: the trainer default type was still Topic 4's (stopped the script), reaction bubble unreadable in dark mode. Second page not started: another page would take this run past half of the 5-hour window. | 21% → 25% (5-hour window 1% → 31%) |
