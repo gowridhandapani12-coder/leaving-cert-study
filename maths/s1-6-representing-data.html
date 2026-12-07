@@ -1,0 +1,1597 @@
+<title>Representing Data · LC Maths 1.6</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18 3v4.5h-4.5M6 21v-4.5h4.5"/></svg></div>
+        <div style="min-width:0"><b>Representing Data</b><span>Leaving Cert Maths · Strand 1 · 1.6</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html" class="on" aria-current="page">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details open><summary>1 · Statistics &amp; probability</summary><ol><li class="link"><a href="s1-1-counting.html"><span class="mono">1.1</span>Counting</a></li><li class="link"><a href="s1-2-probability.html"><span class="mono">1.2</span>Concepts of probability</a></li><li class="link"><a href="s1-3-random-processes.html"><span class="mono">1.3</span>Outcomes of random processes</a></li><li class="link"><a href="s1-4-statistical-reasoning.html"><span class="mono">1.4</span>Statistical reasoning &amp; data</a></li><li class="here"><span class="mono">1.6</span>Representing data</li><li><span class="mono">1.7</span>Inference</li></ol></details>
+      <details><summary>2 · Geometry &amp; trigonometry</summary><ol><li><span class="mono">2.1</span>Synthetic geometry</li><li><span class="mono">2.2</span>Co-ordinate geometry</li><li><span class="mono">2.3</span>Trigonometry</li><li><span class="mono">2.4</span>Transformations</li></ol></details>
+      <details><summary>3 · Number</summary><ol><li><span class="mono">3.1</span>Number systems</li><li><span class="mono">3.2</span>Indices</li><li><span class="mono">3.3</span>Arithmetic</li><li><span class="mono">3.4</span>Length, area, volume</li></ol></details>
+      <details><summary>4 · Algebra</summary><ol><li><span class="mono">4.1</span>Expressions</li><li><span class="mono">4.2</span>Solving equations</li><li><span class="mono">4.3</span>Inequalities</li><li><span class="mono">4.4</span>Complex numbers</li></ol></details>
+      <details><summary>5 · Functions</summary><ol><li><span class="mono">5.1</span>Functions</li><li><span class="mono">5.2</span>Calculus</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Numbering follows the syllabus.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 1 · Statistics and probability</span>
+          <h1 style="margin-top:12px">Draw it.<br>Sum it up.<br><em>Then say what it shows.</em></h1>
+          <p class="lede">A list of numbers tells you very little. Draw the right chart and its shape appears. Find the centre and the spread and you can compare groups. Plot two variables together and you can see whether they move together, and how strongly.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="A histogram whose shape slowly changes from left-skewed to symmetric to right-skewed, with the mean and median marked"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/20</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the syllabus</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Students working at OL should be able to… and, in addition, at HL… Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">Students learn about: methods of representing data. "Students develop a sense that data can convey information and that organising data in different ways can help clarify what the data have to tell us. They see a data set as a whole and so are able to use proportions and measures of centre to describe the data." The first two outcomes are from the Foundation Level column; OL and HL students are expected to know them too. The data come from <a href="s1-4-statistical-reasoning.html">1.4–1.5 Statistical reasoning</a>; the normal curve and the empirical rule follow in 1.7.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Pick the right chart, change a distribution's shape, find quartiles and the standard deviation, compare two classes, guess the correlation, and measure students to fit a line of best fit. All data are simulated.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="displays">
+        <div class="labhead"><span class="pill t">Choose the display</span><p class="goal">A class of 30 answered three questions. Pick a data set, then pick a display. Some displays suit the data; some don't work at all.</p></div>
+        <div class="panel sim">
+          <canvas id="dsC" aria-label="The chosen data set drawn as the chosen display: bar chart, pie chart, line plot, histogram or stem-and-leaf plot"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Data set</span><div class="btns" id="dsD"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Display</span><div class="btns" id="dsK"></div></div>
+            <div class="ctl"><label for="dsW">Histogram class width <output id="dsWo"></output></label><input type="range" id="dsW" min="0" max="2" step="1" value="1"></div>
+          </div>
+          <div class="readout" id="dsOut"></div>
+          <div class="working" id="dsWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Draw the heights as a bar chart. Why is it so hard to read?</div><div class="try"><b>2</b>Change the histogram's class width. Which width shows the shape best?</div><div class="try"><b>3</b>Read the stem-and-leaf plot: what is the tallest height? The median?</div></div>
+      </div>
+
+      <div class="lab" data-lab="centre" hidden>
+        <div class="labhead"><span class="pill t">Shape and centre</span><p class="goal">300 students record how long their journey to school takes (minutes). Change the shape of the distribution and add an extreme value. Watch the mean, the median and the modal class.</p></div>
+        <div class="panel sim">
+          <canvas id="shC" aria-label="Histogram of journey times with the mean and median marked as vertical lines"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="shS">Shape <output id="shSo"></output></label><input type="range" id="shS" min="-1" max="1" step="0.1" value="0.8"></div>
+            <div class="ctl"><span class="lbl">Extreme value</span><div class="btns"><button id="shO" aria-pressed="false">Add one journey of 150 minutes</button></div></div>
+          </div>
+          <div class="readout" id="shOut"></div>
+          <div class="working" id="shWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Make the data symmetric. How do the mean and median compare?</div><div class="try"><b>2</b>Make it positively skewed. Which measure is pulled towards the tail?</div><div class="try"><b>3</b>Add the 150-minute journey. Which measure of centre hardly moves? Which would you report?</div></div>
+      </div>
+
+      <div class="lab" data-lab="spread" hidden>
+        <div class="labhead"><span class="pill t">Quartiles, IQR and σ</span><p class="goal">Minutes of homework done last night by a small group. Order the data, find the quartiles, the interquartile range and the standard deviation. Then add an outlier and pick a value to find its percentile rank.</p></div>
+        <div class="panel sim">
+          <canvas id="spC" aria-label="Dot plot of the data on a number line with the quartiles, the interquartile range, the mean and one standard deviation either side marked, above the ordered list"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">How many values?</span><div class="btns" id="spN"><button data-n="10">10</button><button data-n="11" aria-pressed="true">11</button><button data-n="12">12</button><button data-n="15">15</button></div></div>
+            <div class="ctl"><span class="lbl">Data</span><div class="btns"><button class="primary" id="spNew">New data</button><button id="spO" aria-pressed="false">Make the largest an outlier</button></div></div>
+            <div class="ctl"><label for="spK">Pick a value (by rank) <output id="spKo"></output></label><input type="range" id="spK" min="1" max="11" step="1" value="8"></div>
+          </div>
+          <div class="readout" id="spOut"></div>
+          <div class="working" id="spWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Find Q1, the median and Q3 yourself from the ordered list, then check.</div><div class="try"><b>2</b>Make the largest an outlier. Which change more: the range and σ, or the median and IQR?</div><div class="try"><b>3</b>Move the slider. What percentile rank does the median have?</div></div>
+      </div>
+
+      <div class="lab" data-lab="compare" hidden>
+        <div class="labhead"><span class="pill t">Back-to-back</span><p class="goal">Two groups, one back-to-back stem-and-leaf plot. The stems run down the middle; one group's leaves go left, the other's go right. Compare the centre and the spread, then make a conclusion in context.</p></div>
+        <div class="panel sim">
+          <canvas id="bbC" aria-label="Back-to-back stem-and-leaf plot of two groups, with each group's median marked"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Data</span><div class="btns" id="bbD"></div></div>
+            <div class="ctl"><span class="lbl">Groups</span><div class="btns"><button class="primary" id="bbNew">New groups</button></div></div>
+          </div>
+          <div class="readout" id="bbOut"></div>
+          <div class="working" id="bbWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Read the key. What is the smallest value in each group?</div><div class="try"><b>2</b>Which group has the higher median? Which is more spread out (IQR)?</div><div class="try"><b>3</b>Write one sentence comparing the groups that mentions centre, spread and the context.</div></div>
+      </div>
+
+      <div class="lab" data-lab="scatter" hidden>
+        <div class="labhead"><span class="pill t">Guess the correlation</span><p class="goal">The correlation coefficient r runs from −1 to +1 and measures how close the points are to a straight line. Look at each scatterplot and pick the r value that matches best.</p></div>
+        <div class="panel sim">
+          <canvas id="scC" aria-label="A scatterplot of 30 points; after you guess, the real correlation coefficient is shown"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Your guess for r</span><div class="btns" id="scG"></div></div>
+            <div class="ctl"><span class="lbl">Rounds</span><div class="btns"><button class="primary" id="scNew">New scatterplot</button><button id="scL" aria-pressed="false">Show the line</button></div></div>
+          </div>
+          <div class="readout" id="scOut"></div>
+          <div class="working" id="scWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Get five right in a row. Which values are hardest to tell apart?</div><div class="try"><b>2</b>What does r = 0 look like? Does it mean there is no pattern at all?</div><div class="try"><b>3</b>A strong r between two things doesn't prove one causes the other. Give an example.</div></div>
+      </div>
+
+      <div class="lab" data-lab="bestfit" hidden>
+        <div class="labhead"><span class="pill t">Measure and fit (HL)</span><p class="goal">Measure students' heights and arm spans (simulated). Draw your own line of best fit by eye with the sliders, use it to predict, then compare with the calculator's best line and r.</p></div>
+        <div class="panel sim">
+          <canvas id="bfC" aria-label="Scatterplot of arm span against height with your line of best fit, the mean point, the calculator's best line and a prediction"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Data</span><div class="btns"><button class="primary" id="bfAdd">Measure 1 student</button><button id="bfAdd5">Measure 5</button><button id="bfOdd">Add an odd one out</button><button id="bfClear">Clear</button></div></div>
+            <div class="ctl"><label for="bfB">Your line: slope <output id="bfBo"></output></label><input type="range" id="bfB" min="0.4" max="1.6" step="0.02" value="0.8"></div>
+            <div class="ctl"><label for="bfM">Your line: height at x = 165 cm <output id="bfMo"></output></label><input type="range" id="bfM" min="150" max="180" step="0.5" value="162"></div>
+            <div class="ctl"><label for="bfX">Predict arm span for height <output id="bfXo"></output></label><input type="range" id="bfX" min="145" max="190" step="1" value="175"></div>
+            <div class="ctl"><span class="lbl">Check</span><div class="btns"><button id="bfS" aria-pressed="false">Show the calculator's line</button></div></div>
+          </div>
+          <div class="readout" id="bfOut"></div>
+          <div class="working" id="bfWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Measure 12 students. Move your line until about half the points are above it and half below, and it passes near the mean point.</div><div class="try"><b>2</b>Predict the arm span of someone 175 cm tall. Why is predicting for 190 cm riskier?</div><div class="try"><b>3</b>Add the odd one out. What happens to r and to the best line?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of representing data graphically and numerically"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>Which display, when?</h2></div><p>Match the display to the type of data.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three pictures</p><h2>Shape, outliers, correlation</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="shape"></canvas><h3>The tail pulls the mean</h3><p>In a positively skewed distribution the mean sits to the right of the median, towards the long tail.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="spread"></canvas><h3>Outliers move σ, not the IQR</h3><p>Make one value huge: the range and standard deviation jump, the median and interquartile range barely move.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="gallery"></canvas><h3>From −1 to +1</h3><p>The closer the points are to a straight line, the closer r is to ±1. The sign gives the direction.</p></div>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">In real life</p><h2>Where these graphs and numbers appear</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+    <!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How Maths is examined, what the question words mean, and unlimited practice with worked solutions.</p></div>
+
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Two papers of equal weight, each with a Section A and a Section B">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="182.2 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">P1 · P2</text><text x="80" y="96" text-anchor="middle" class="dn2">two papers</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Paper 1</b><p>Higher or Ordinary Level. Section A: core concepts and skills. Section B: context-based applications.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Paper 2</b><p>Same structure. Probability and statistics (Strand 1) usually appear on Paper 2. Foundation Level has one paper.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this topic</h3>
+          <ol class="tips">
+            <li>Match the display to the data: <b>bar or pie</b> for categories, <b>line plot or bar</b> for small discrete counts, <b>histogram or stem-and-leaf</b> for continuous data, <b>scatterplot</b> for bivariate numerical data.</li>
+            <li>Every stem-and-leaf plot needs a <b>key</b> (e.g. 4 | 7 = 47) and ordered leaves. Back-to-back: leaves on the left read outwards from the stem.</li>
+            <li>Order the data before finding the <b>median</b> and <b>quartiles</b>. Median position = (n + 1) ÷ 2. Show the ordered list in your answer.</li>
+            <li>Standard deviation: use <b>σx</b> on your calculator (divide by n), as in the Formulae and Tables booklet. Write down the mean too.</li>
+            <li>Describe a distribution with <b>shape</b> (symmetric or skewed, which way), <b>centre</b> (mean or median) and <b>spread</b> (IQR or σ), and mention outliers.</li>
+            <li>When comparing groups, give a number for <b>both</b> groups and say what it means <b>in context</b>: "5A's median mark (68) is higher than 5B's (61)…"</li>
+            <li>Correlation: describe direction (positive, negative) and strength (strong, weak). Always add that <b>correlation does not imply causality</b> when asked about cause.</li>
+            <li>(HL) A line of best fit should follow the trend, with points balanced either side, and pass through (x̄, ȳ). Predict only <b>within</b> the range of the data. Questions here are practice questions, not official SEC papers.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Question words</h2></div><p>Common instructions in Maths questions. The meanings are plain-English summaries, not official definitions.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Statistics problems</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="decimal" placeholder="e.g. 12 or 37.5" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Which display?</h2></div></div>
+          <canvas id="predC" aria-label="Four displays; the best one lights up after you check"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns"><button data-a="0">Bar or pie chart</button><button data-a="1">Histogram</button><button data-a="2">Back-to-back stem-and-leaf</button><button data-a="3">Scatterplot</button></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Habits that earn marks</p><h2>Problem-solving skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Habits that turn these questions into marks. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Precise words earn marks in "define" and "explain" questions.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: median, skewed, correlation…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= FORMULAE ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formulae and key facts</h2></div><p>The mean and standard deviation formulas are in the Formulae and Tables booklet; the rest you need to know.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill">Mean</span><span class="big">x̄ = Σx ÷ n</span><div class="ex">Frequency table: x̄ = Σfx ÷ Σf</div></div>
+        <div class="panel fcell"><span class="pill">Median</span><span class="big">middle value, position (n + 1) ÷ 2</span><div class="ex">n = 11: 6th value · n = 12: mean of 6th and 7th</div></div>
+        <div class="panel fcell"><span class="pill">Mode</span><span class="big">most common value</span><dl><dt>Grouped data</dt><dd>modal class = class with the highest frequency</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Range</span><span class="big">largest − smallest</span><div class="ex">Very sensitive to outliers</div></div>
+        <div class="panel fcell"><span class="pill">Quartiles</span><span class="big">Q1 = median of lower half · Q3 = median of upper half</span><div class="ex">Leave out the median when n is odd</div></div>
+        <div class="panel fcell"><span class="pill">Interquartile range</span><span class="big">IQR = Q3 − Q1</span><div class="ex">Spread of the middle 50%; resistant to outliers</div></div>
+        <div class="panel fcell"><span class="pill">Standard deviation</span><span class="big">σ = √( Σ(x − x̄)² ÷ n )</span><div class="ex">Calculator: σx. Typical distance of the data from the mean</div></div>
+        <div class="panel fcell"><span class="pill">Shape</span><span class="big">Symmetric: mean ≈ median</span><dl><dt>Positive skew</dt><dd>tail to the right, mean &gt; median</dd><dt>Negative skew</dt><dd>tail to the left, mean &lt; median</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Correlation</span><span class="big">−1 ≤ r ≤ +1</span><dl><dt>±1</dt><dd>perfect straight line</dd><dt>0</dt><dd>no linear relationship</dd><dt>Remember</dt><dd>correlation does not imply causality</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">HL · Line of best fit</span><span class="big">passes through (x̄, ȳ)</span><div class="ex">Points balanced either side; predict within the data range</div></div>
+        <div class="panel fcell"><span class="pill a">HL · Percentile</span><span class="big">kth percentile: k% of the data are below it</span><div class="ex">Better than 30 of 40 → 75th percentile</div></div>
+        <div class="panel fcell"><span class="pill a">HL · Outliers</span><span class="big">affect x̄, σ, range, r</span><dl><dt>Barely affect</dt><dd>median and IQR</dd><dt>Rule of thumb</dt><dd>more than 1.5 × IQR beyond a quartile</dd></dl></div>
+      </div>
+      <footer>
+        <p>Built on Strand 1, topic 1.6 of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/mathematics/" target="_blank" rel="noopener">Leaving Certificate Mathematics Syllabus</a> (for examination from 2015). Learning outcomes are quoted from the syllabus. All students, classes and data on this page are simulated for illustration.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("ma-theme","auto"), font = store.get("ma-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("ma-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("ma-font",font); applyFont(); });
+
+const ICON = {
+  displays:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  centre:'<path d="M3 20h18"/><path d="M5 20c2-9 4-14 7-14s5 5 7 14"/><path d="M12 6v14" stroke-dasharray="2 2"/>',
+  spread:'<path d="M3 12h18"/><path d="M7 8v8M17 8v8"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+  compare:'<path d="M12 3v18"/><path d="M10 6H6M10 10H4M10 14H7M14 6h3M14 10h6M14 14h4"/>',
+  scatter:'<path d="M4 4v16h16"/><circle cx="8" cy="15" r="1.3"/><circle cx="11" cy="12" r="1.3"/><circle cx="14" cy="11" r="1.3"/><circle cx="17" cy="7" r="1.3"/><circle cx="10" cy="16" r="1.3"/>',
+  bestfit:'<path d="M4 4v16h16"/><path d="M5 18L20 6"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="11" r="1.3"/><circle cx="16" cy="7" r="1.3"/>',
+  pie:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/>',
+  hist:'<path d="M3 20h18"/><rect x="4" y="12" width="4" height="8"/><rect x="8" y="6" width="4" height="14"/><rect x="12" y="9" width="4" height="11"/><rect x="16" y="15" width="4" height="5"/>',
+  stem:'<path d="M9 4v16"/><path d="M5 7h1M5 11h1M5 15h1M12 7h7M12 11h4M12 15h6"/>',
+  census:'<path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-6h6v6"/>',
+  med:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  weather:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  news:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"displays", name:"Charts and plots", short:"Bar and pie charts, line plots, histograms and stem-and-leaf plots, and how to choose the right one.", tint:"var(--blush)"},
+  {id:"centre", name:"Centre and shape", short:"Mean, median and mode; symmetric and skewed distributions, and what the tail does to the mean.", tint:"var(--apricot)"},
+  {id:"spread", name:"Spread and outliers", short:"Range, quartiles, interquartile range and standard deviation; outliers and percentiles (HL).", tint:"var(--sage)"},
+  {id:"compare", name:"Comparing data sets", short:"Back-to-back stem-and-leaf plots, and comparing centre and spread in context.", tint:"var(--cream)"},
+  {id:"scatter", name:"Scatterplots and correlation", short:"Relationships between two variables, the correlation coefficient r from −1 to +1, and why correlation isn't causation.", tint:"var(--blush)"},
+  {id:"bestfit", name:"Line of best fit", short:"Draw a line of best fit by eye, make predictions, and calculate r by calculator. HL", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["displays","use pie charts, bar charts, line plots, histograms (equal intervals), stem and leaf plots to display data","1.6 · FL, assumed at OL and HL"],
+  ["centre","use a variety of summary statistics to describe the data: central tendency – mean, median, mode; variability – range","1.6 · FL, assumed at OL and HL"],
+  ["displays","describe the sample (both univariate and bivariate data) by selecting appropriate graphical or numerical methods","1.6 · OL"],
+  ["centre","explore the distribution of data, including concepts of symmetry and skewness","1.6 · OL"],
+  ["compare","compare data sets using appropriate displays including back-to-back stem and leaf plots","1.6 · OL"],
+  ["scatter","determine the relationship between variables using scatterplots","1.6 · OL"],
+  ["scatter","recognise that correlation is a value from -1 to +1 and that it measures the extent of the linear relationship between two variables","1.6 · OL"],
+  ["scatter","match correlation coefficient values to appropriate scatterplots","1.6 · OL"],
+  ["scatter","understand that correlation does not imply causality","1.6 · OL"],
+  ["spread","recognise standard deviation and interquartile range as measures of variability","1.6 · OL"],
+  ["spread","use a calculator to calculate standard deviation","1.6 · OL"],
+  ["spread","find quartiles and the interquartile range","1.6 · OL"],
+  ["spread","use the interquartile range appropriately when analysing data","1.6 · OL"],
+  ["spread","recognise the existence of outliers","1.6 · OL"],
+  ["compare","analyse plots of the data to explain differences in measures of centre and spread","1.6 · HL"],
+  ["bestfit","draw the line of best fit by eye","1.6 · HL"],
+  ["bestfit","make predictions based on the line of best fit","1.6 · HL"],
+  ["bestfit","calculate the correlation coefficient by calculator","1.6 · HL"],
+  ["spread","recognise the effect of outliers","1.6 · HL"],
+  ["spread","use percentiles to assign relative standing","1.6 · HL"],
+];
+const GLOSS = [
+  ["Univariate data","","Data with one variable for each member, e.g. the height of each student.","displays"],
+  ["Bivariate data","","Data with two variables for each member, e.g. the height and arm span of each student.","displays"],
+  ["Categorical data","","Data in categories (words or labels), e.g. favourite sport. Nominal (no order) or ordinal (ordered).","displays"],
+  ["Discrete data","","Numerical data that can only take certain values, usually counts, e.g. number of siblings.","displays"],
+  ["Continuous data","","Numerical data that can take any value in a range, usually measurements, e.g. height or time.","displays"],
+  ["Frequency","f","How many times a value or category occurs.","displays"],
+  ["Bar chart","","Bars of equal width, with gaps, whose heights show the frequency of each category or value.","displays"],
+  ["Pie chart","","A circle split into sectors whose angles show each category's share. Angle = frequency ÷ total × 360°.","displays","angle = f ÷ n × 360°"],
+  ["Line plot","dot plot","A number line with a dot or cross above it for each data value. Good for small data sets.","displays"],
+  ["Histogram","","Bars with no gaps over equal class intervals of continuous data; the height shows the frequency.","displays"],
+  ["Class interval","","A group of values in a grouped frequency table or histogram, e.g. 160–165 cm.","displays"],
+  ["Stem-and-leaf plot","","A display that splits each value into a stem (e.g. tens) and a leaf (the last digit), with ordered leaves and a key. It keeps the original data.","displays","Key: 4 | 7 = 47"],
+  ["Key","","The line that tells you how to read a stem-and-leaf plot, e.g. 4 | 7 = 47 cm.","displays"],
+  ["Mean","x̄, μ","The sum of the values divided by how many there are.","centre","x̄ = Σx ÷ n"],
+  ["Median","","The middle value when the data are in order; the mean of the two middle values if n is even.","centre","position (n + 1) ÷ 2"],
+  ["Mode","","The value that occurs most often. A data set can have more than one mode.","centre"],
+  ["Modal class","","The class interval with the highest frequency.","centre"],
+  ["Distribution","","The overall pattern of the data: its shape, centre and spread.","centre"],
+  ["Symmetric","","A distribution whose two halves are mirror images; the mean and median are about equal.","centre"],
+  ["Skewed","","A distribution with a longer tail on one side.","centre"],
+  ["Positively skewed","right-skewed","A longer tail to the right (towards high values). Usually mean > median.","centre"],
+  ["Negatively skewed","left-skewed","A longer tail to the left (towards low values). Usually mean < median.","centre"],
+  ["Sigma","Σ","The symbol for \"add them all up\".","centre"],
+  ["Range","","Largest value − smallest value. A simple measure of spread that is very sensitive to outliers.","spread"],
+  ["Spread","variability","How spread out the data are: range, interquartile range, standard deviation.","spread"],
+  ["Lower quartile","Q1","The median of the lower half of the ordered data: a quarter of the data are below it.","spread"],
+  ["Upper quartile","Q3","The median of the upper half of the ordered data: three quarters of the data are below it.","spread"],
+  ["Interquartile range","IQR","Q3 − Q1: the spread of the middle 50% of the data. Not affected much by outliers.","spread","IQR = Q3 − Q1"],
+  ["Standard deviation","σ","A measure of the typical distance of the values from the mean. Use σx on your calculator.","spread","σ = √(Σ(x − x̄)² ÷ n)"],
+  ["Outlier","","A value far away from the rest of the data. Check whether it is a mistake before removing it.","spread"],
+  ["Percentile","","The kth percentile is the value below which k% of the data lie. Used to give relative standing.","spread"],
+  ["Relative standing","","Where a value stands compared with the rest of the data, e.g. \"in the top 10%\".","spread"],
+  ["Back-to-back stem-and-leaf plot","","Two stem-and-leaf plots sharing one column of stems: one data set's leaves to the left, the other's to the right.","compare"],
+  ["Measure of centre","","A single value that represents the middle of the data: mean, median or mode.","compare"],
+  ["Measure of spread","","A value that describes how spread out the data are: range, IQR or standard deviation.","compare"],
+  ["Scatterplot","scatter graph","A graph of bivariate numerical data: one point (x, y) for each member.","scatter"],
+  ["Correlation","","A linear relationship between two variables: as one increases, the other tends to increase (positive) or decrease (negative).","scatter"],
+  ["Positive correlation","","As x increases, y tends to increase.","scatter"],
+  ["Negative correlation","","As x increases, y tends to decrease.","scatter"],
+  ["Correlation coefficient","r","A number from −1 to +1 measuring how close the points are to a straight line. ±1 is perfect; 0 is no linear relationship.","scatter","−1 ≤ r ≤ 1"],
+  ["Causality","causation","When a change in one variable actually causes a change in the other. Correlation alone does not show this.","scatter"],
+  ["Confounding variable","lurking variable","A third variable that affects both variables and creates a link between them.","scatter"],
+  ["Line of best fit","","A straight line drawn through a scatterplot to show the trend, with the points balanced either side. It passes through (x̄, ȳ).","bestfit"],
+  ["Mean point","(x̄, ȳ)","The point whose coordinates are the mean of x and the mean of y. The line of best fit passes through it.","bestfit"],
+  ["Prediction","","Using the line of best fit to estimate y for a given x.","bestfit"],
+  ["Interpolation","","Predicting within the range of the data. Usually reliable.","bestfit"],
+  ["Extrapolation","","Predicting outside the range of the data. Risky: the trend may not continue.","bestfit"],
+  ["Residual","","The vertical distance from a point to the line: actual y − predicted y.","bestfit"],
+];
+/* ---------- maths helpers ---------- */
+const fact = n => { let p=1; for(let i=2;i<=n;i++) p*=i; return p; };
+const nCr = (n,r) => { if(r<0||r>n) return 0; r=Math.min(r,n-r); let c=1; for(let i=1;i<=r;i++) c=c*(n-r+i)/i; return Math.round(c); };
+const big = x => nf(x);
+const gcd = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; };
+const fr = (n,d) => { if(d===0) return "–"; if(n===0) return "0"; const g=gcd(n,d); return d/g===1? String(n/g) : `${n/g}/${d/g}`; };
+const frRaw = (n,d) => `${n}/${d}`;
+const frFull = (n,d) => { const s=fr(n,d); return s===frRaw(n,d)? s : `${frRaw(n,d)} = ${s}`; };
+/* ---------- glossary ---------- */
+GLOSS.forEach((g,i)=>{ GLOSS[i]=(([t,aka,d,topic,f])=>({t,aka,d,topic,f,id:"g-"+t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-")+"-"+t.length}))(g); });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["univariate","Univariate data"],["bivariate","Bivariate data"],["categorical","Categorical data"],["discrete","Discrete data"],["continuous","Continuous data"],["bar chart","Bar chart"],["pie chart","Pie chart"],["line plot","Line plot"],["histogram","Histogram"],["class intervals","Class interval"],["stem-and-leaf","Stem-and-leaf plot"],["key","Key"],["mean","Mean"],["median","Median"],["modal class","Modal class"],["mode","Mode"],["symmetric","Symmetric"],["positively skewed","Positively skewed"],["negatively skewed","Negatively skewed"],["skewed","Skewed"],["range","Range"],["quartiles","Lower quartile"],["interquartile range","Interquartile range"],["IQR","Interquartile range",true],["standard deviation","Standard deviation"],["outlier","Outlier"],["outliers","Outlier"],["percentile","Percentile"],["percentiles","Percentile"],["back-to-back","Back-to-back stem-and-leaf plot"],["scatterplot","Scatterplot"],["scatterplots","Scatterplot"],["correlation coefficient","Correlation coefficient"],["positive correlation","Positive correlation"],["negative correlation","Negative correlation"],["correlation","Correlation"],["causality","Causality"],["confounding variable","Confounding variable"],["line of best fit","Line of best fit"],["mean point","Mean point"],["extrapolation","Extrapolation"],["interpolation","Interpolation"],["residual","Residual"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ if(w<0){ x+=w; w=-w; } if(h<0){ y+=h; h=-h; } r=Math.max(0,Math.min(r,h/2,w/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+/* ================= MODELS + DRAWINGS ================= */
+const fillRR=(ctx,x,y,w,h,r,fill,stroke,lw=1.5)=>{ rr(ctx,x,y,w,h,r); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } };
+const dp=(x,k=4)=>String(+(+x).toFixed(k));
+const pw=(b,e)=>Math.pow(b,e);
+const gauss = R => () => { let u=0; while(u===0) u=R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R()); };
+/* ---------- statistics helpers ---------- */
+const sum = a => a.reduce((s,x)=>s+x,0);
+const mean = a => sum(a)/a.length;
+const srt = a => a.slice().sort((p,q)=>p-q);
+const median = s => { const n=s.length; return n%2? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; };
+const halves = s => { const n=s.length, h=Math.floor(n/2); return [s.slice(0,h), s.slice(n-h)]; };
+const quart = s => { const [lo,up]=halves(s); return {q1:median(lo), q2:median(s), q3:median(up)}; };
+const sdev = a => { const m=mean(a); return Math.sqrt(mean(a.map(x=>(x-m)**2))); };
+function fitLine(P){ const n=P.length; if(n<2) return null; const mx=mean(P.map(p=>p[0])), my=mean(P.map(p=>p[1])); let sxx=0,sxy=0,syy=0; P.forEach(([x,y])=>{ sxx+=(x-mx)**2; sxy+=(x-mx)*(y-my); syy+=(y-my)**2; }); if(sxx===0) return null; const b=sxy/sxx; return {b,a:my-b*mx,r:syy>0?sxy/Math.sqrt(sxx*syy):0,mx,my}; }
+const d1 = x => String(Math.round(x*10)/10), d2v = x => String(Math.round(x*100)/100);
+const mzs = x => String(x).replace("-","−");
+// 1. Displays
+const DS = {
+  sport:{name:"Favourite sport",type:"categorical (nominal)",cats:["Gaelic football","Soccer","Hurling/camogie","Basketball","Rugby","Other"],short:["Gaelic","Soccer","Hurling","Basket.","Rugby","Other"],f:[9,7,4,3,3,4]},
+  sib:{name:"Number of siblings",type:"numerical (discrete)",cats:["0","1","2","3","4","5"],short:["0","1","2","3","4","5"],f:[4,10,9,4,2,1]},
+  ht:{name:"Height (cm)",type:"numerical (continuous)"},
+};
+DS.ht.vals = (()=>{ const g=gauss(rng(5)); return Array.from({length:30},()=>Math.round(Math.max(150,Math.min(186,167+g()*7)))); })();
+DS.sib.vals = DS.sib.f.flatMap((f,v)=>Array(f).fill(v));
+const DS_K=[["bar","Bar chart"],["pie","Pie chart"],["line","Line plot"],["hist","Histogram"],["stem","Stem-and-leaf"]];
+const DS_W=[2,5,10];
+const DS_FIT = {
+  sport:{bar:["good","Categories with frequencies: a bar chart shows which sport is most popular."],pie:["good","A pie chart shows each sport's share of the class. Angle = frequency ÷ 30 × 360°, so Gaelic football gets 108°."],line:["poor","A line plot needs a numerical scale. Sports are names, not numbers."],hist:["poor","A histogram needs numerical class intervals. Categories have no scale and no order."],stem:["poor","A stem-and-leaf plot splits numbers into digits. Names can't be split."]},
+  sib:{bar:["good","Few discrete values: a bar chart (with gaps) shows the frequency of each value clearly."],pie:["ok","It works, but a pie chart hides the order 0, 1, 2… A bar chart is clearer."],line:["good","A line plot shows every value as a dot on a number line: ideal for small discrete data."],hist:["ok","Possible, but histograms suit continuous data. For counts, a bar chart with gaps is better."],stem:["poor","Every value has the same stem (0), so all the data end up on one line."]},
+  ht:{bar:["poor","Almost every height is different, so you get many short bars and no clear shape."],pie:["poor","Too many slices, and a pie chart hides the order of the values."],line:["ok","Works for 30 values, but the dots are spread thinly. Grouping shows the shape better."],hist:["good","Continuous data grouped into equal class intervals: a histogram shows the shape."],stem:["good","A stem-and-leaf plot shows the shape and keeps every value, so you can read off the median."]},
+};
+function dsCounts(o){ const D=DS[o.d]; if(D.cats) return {labels:D.short,f:D.f}; const m=new Map(); srt(D.vals).forEach(v=>m.set(v,(m.get(v)||0)+1)); return {labels:[...m.keys()].map(String),f:[...m.values()]}; }
+function dsMsg(ctx,w,h,t){ text(ctx,"✕",w/2,h/2-12,C.bad,F(30,800),"center"); ctx.save(); ctx.font=F(13); const L=wrapLines(ctx,t,w-40); ctx.restore(); L.forEach((s,i)=>text(ctx,s,w/2,h/2+16+i*17,C.muted,F(13),"center")); }
+function wrapLines(ctx,str,maxW){ const words=str.split(" "), out=[]; let cur=""; words.forEach(wd=>{ const t=cur?cur+" "+wd:wd; if(ctx.measureText(t).width>maxW && cur){ out.push(cur); cur=wd; } else cur=t; }); if(cur) out.push(cur); return out; }
+const COLS = () => [C.terra,C.apricot,C.sage,C.olive,C.blush,C.muted];
+function drawDisplay(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, D=DS[o.d], k=o.k;
+  if(D.cats&&o.d==="sport"&&(k==="line"||k==="hist"||k==="stem")) return dsMsg(ctx,w,h,DS_FIT.sport[k][1]);
+  if(k==="bar"){ const {labels,f}=dsCounts(o), n=f.length, top=Math.max(...f)+1, {X,Y}=frame(ctx,w,h,{x0:0,x1:n,y0:0,y1:top,xt:100,yt:top>8?2:1,yl:cp?null:"frequency",compact:cp});
+    f.forEach((v,i)=>{ const gap=n>12?0.15:0.25; fillRR(ctx,X(i+gap),Y(v),X(i+1-gap)-X(i+gap),Y(0)-Y(v),n>12?1:5,C.apricot,C.terra,1.2); if(n<=12||i%3===0) text(ctx,labels[i],X(i+0.5),Y(0)+(cp?11:14),C.muted,F(cp?8:n>8?9:11),"center"); }); return; }
+  if(k==="pie"){ const {labels,f}=dsCounts(o), tot=sum(f), cx=w/2-(cp?0:60), cy=h/2, r=Math.min(h/2-14,w/2-(cp?16:90)); let a=-Math.PI/2; const cols=COLS();
+    f.forEach((v,i)=>{ const da=v/tot*2*Math.PI; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+da); ctx.closePath(); ctx.fillStyle=cols[i%cols.length]; ctx.fill(); ctx.strokeStyle=C.surface; ctx.lineWidth=f.length>12?0.6:2; ctx.stroke();
+      if(f.length<=8){ const m=a+da/2; if(!cp) text(ctx,`${labels[i]} (${Math.round(v/tot*360)}°)`,cx+Math.cos(m)*(r+10),cy+Math.sin(m)*(r+10)+4,C.ink,F(11,700),Math.cos(m)>=0?"left":"right"); }
+      a+=da; }); return; }
+  const vals=D.vals, lo=o.d==="sib"?-0.5:146, hi=o.d==="sib"?5.5:190;
+  if(k==="line"){ const cnt={}; vals.forEach(v=>cnt[v]=(cnt[v]||0)+1); const mx=Math.max(...Object.values(cnt)), {X,Y,T}=frame(ctx,w,h,{x0:lo,x1:hi,y0:0,y1:mx+1,xt:o.d==="sib"?1:5,yt:100,xl:cp?null:D.name.toLowerCase(),compact:cp});
+    const r=Math.max(2.5,Math.min(cp?4:7,(Y(0)-Y(1))/2-1)); Object.entries(cnt).forEach(([v,c])=>{ for(let j=0;j<c;j++) circle(ctx,X(+v),Y(j+0.5),r,C.terra,C.surface,1); }); return; }
+  if(k==="hist"){ const wd=o.d==="sib"?1:DS_W[o.wi], s0=o.d==="sib"?-0.5:150, nb=Math.ceil(((o.d==="sib"?5.5:190)-s0)/wd), f=Array(nb).fill(0); vals.forEach(v=>{ f[Math.min(nb-1,Math.floor((v-s0)/wd))]++; });
+    const top=Math.max(...f)+1, x1=s0+nb*wd, {X,Y}=frame(ctx,w,h,{x0:s0,x1,y0:0,y1:top,xt:o.d==="sib"?1:Math.max(wd,5),yt:top>10?2:1,xl:cp?null:D.name.toLowerCase(),yl:cp?null:"frequency",compact:cp});
+    f.forEach((v,i)=>{ if(v) fillRR(ctx,X(s0+i*wd),Y(v),X(s0+(i+1)*wd)-X(s0+i*wd),Y(0)-Y(v),0,C.apricot,C.terra,1.2); }); return; }
+  if(k==="stem"){ const s=srt(vals), st=o.d==="sib"?[0]:[15,16,17,18], fs=cp?11:15, lh=Math.min(cp?20:30,(h-40)/(st.length+1)), x0=cp?40:70, y0=cp?24:36;
+    st.forEach((stem,i)=>{ const leaves=s.filter(v=>Math.floor(v/10)===stem).map(v=>v%10), y=y0+i*lh; text(ctx,String(stem),x0,y,C.ink,M(fs),"right"); line(ctx,x0+8,y-lh*0.7,x0+8,y+lh*0.3,C.ink,1.5); leaves.forEach((l,j)=>text(ctx,String(l),x0+20+j*(fs*0.72),y,C.terra,M(fs),"left")); });
+    text(ctx,o.d==="sib"?"Key: 0 | 2 = 2 siblings":"Key: 16 | 4 = 164 cm",x0,y0+st.length*lh+6,C.muted,F(cp?10:12,700),"left"); return; }
+}
+// 2. Shape
+const SH_Z = (()=>{ const g=gauss(rng(9)); return Array.from({length:300},()=>g()); })();
+function shData(s,out){ const v=SH_Z.map(z=>Math.max(1,Math.min(69.9,25+6*(z+s/2*(z*z-1))))); if(out) v.push(150); return v; }
+function shStats(s,out){ const v=shData(s,out), so=srt(v), m=mean(v), md=median(so), f=Array(14).fill(0); v.forEach(x=>{ if(x<70) f[Math.floor(x/5)]++; }); const mc=f.indexOf(Math.max(...f)), sd=sdev(v), sk=(m-md)/sd;
+  return {v,m,md,f,mc,sd,shape:sk>0.06?"positively skewed (tail to the right)":sk<-0.06?"negatively skewed (tail to the left)":"roughly symmetric"}; }
+function drawShape(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=shStats(o.s,o.out), top=Math.ceil((Math.max(...r.f)+6)/10)*10;
+  const {X,Y,T}=frame(ctx,w,h,{x0:0,x1:70,y0:0,y1:top,xt:10,yt:top>60?20:10,xl:cp?null:"journey time (minutes)",yl:cp?null:"students",compact:cp});
+  r.f.forEach((v,i)=>{ if(v) fillRR(ctx,X(i*5),Y(v),X(5)-X(0),Y(0)-Y(v),0,i===r.mc?C.apricot:C.sage,C.olive,1); });
+  const mm=Math.min(r.m,69.5); line(ctx,X(mm),Y(top),X(mm),Y(0),C.terra,cp?2:3); line(ctx,X(r.md),Y(top),X(r.md),Y(0),C.ink,cp?1.5:2.5,[6,4]);
+  if(!cp){ const left=r.m<r.md; text(ctx,"mean "+d1(r.m),X(mm)+(left?-6:6),Y(top)+12,C.terra,F(12,800),left?"right":"left"); text(ctx,"median "+d1(r.md),X(r.md)+(left?6:-6),Y(top)+28,C.ink,F(12,800),left?"left":"right"); }
+  if(o.out){ text(ctx,"→ 150",X(70)-4,Y(0)-8,C.bad,F(cp?9:12,800),"right"); }
+  return r; }
+// 3. Spread
+function spGen(n,R){ const out=[]; for(let i=0;i<n;i++) out.push(15+Math.floor(R()*60)); return srt(out); }
+function spStats(base,out){ const s=srt(base.slice()); if(out) s[s.length-1]+=60; const q=quart(s), iqr=q.q3-q.q1, m=mean(s), sd=sdev(s), hiF=q.q3+1.5*iqr, loF=q.q1-1.5*iqr;
+  return {s,...q,iqr,m,sd,rng:s[s.length-1]-s[0],hiF,loF,outs:s.filter(x=>x>hiF||x<loF)}; }
+const SP_DEMO=[18,22,25,27,30,31,34,36,38,41,45];
+function drawSpread(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=spStats(o.base,o.out), s=r.s, n=s.length;
+  const lo=Math.min(0,Math.floor(s[0]/10)*10), hi=Math.max(80,Math.ceil((s[n-1]+1)/10)*10), L=cp?14:24, Rm=cp?14:24, W=w-L-Rm, X=v=>L+(v-lo)/(hi-lo)*W;
+  const axY=cp?h*0.56:h*0.52, tileY=axY+(cp?26:44);
+  // sigma band and mean
+  ctx.save(); ctx.globalAlpha=0.16; ctx.fillStyle=C.terra; ctx.fillRect(X(r.m-r.sd),axY-(cp?40:70),X(r.m+r.sd)-X(r.m-r.sd),cp?40:70); ctx.restore();
+  line(ctx,L,axY,w-Rm,axY,C.ink,1.5); const stp=hi-lo>100?20:10; for(let v=lo;v<=hi;v+=stp){ line(ctx,X(v),axY,X(v),axY+4,C.ink,1); text(ctx,String(v),X(v),axY+(cp?13:16),C.muted,M(cp?8:11),"center"); }
+  const cnt={}; s.forEach((v,i)=>{ const j=cnt[v]=(cnt[v]||0)+1; const sel=o.k!=null&&i===o.k-1; circle(ctx,X(v),axY-(cp?6:9)-(j-1)*(cp?9:14),cp?3.5:6,sel?C.ink:r.outs.includes(v)?C.bad:C.olive,C.surface,1.2); });
+  [[r.q1,"Q1"],[r.q2,"median"],[r.q3,"Q3"]].forEach(([v,lab],i)=>{ line(ctx,X(v),axY-(cp?44:78),X(v),axY,i===1?C.ink:C.apricot,cp?1.5:2.5,i===1?null:[5,4]); if(!cp) text(ctx,lab,X(v),axY-84,i===1?C.ink:C.terra,F(11,800),"center"); });
+  const by=axY-(cp?50:100); line(ctx,X(r.q1),by,X(r.q3),by,C.terra,2); line(ctx,X(r.q1),by-4,X(r.q1),by+4,C.terra,2); line(ctx,X(r.q3),by-4,X(r.q3),by+4,C.terra,2); if(!cp) text(ctx,`IQR = ${d1(r.iqr)}`,(X(r.q1)+X(r.q3))/2,by-6,C.terra,F(12,800),"center");
+  const tri=X(Math.min(r.m,hi)); ctx.save(); ctx.fillStyle=C.terra; ctx.beginPath(); ctx.moveTo(tri,axY+2); ctx.lineTo(tri-6,axY+11); ctx.lineTo(tri+6,axY+11); ctx.closePath(); ctx.fill(); ctx.restore();
+  if(!cp){ text(ctx,`▲ mean ${d1(r.m)}   shaded: mean ± σ (σ = ${d2v(r.sd)})`,L,22,C.terra,F(12,800),"left"); }
+  // ordered tiles
+  const tw=Math.min(cp?24:40,(W)/n-3); s.forEach((v,i)=>{ const x=L+i*(tw+3), sel=o.k!=null&&i===o.k-1; fillRR(ctx,x,tileY,tw,cp?18:28,6,sel?C.ink:C.surface,C.line,1); text(ctx,String(v),x+tw/2,tileY+(cp?13:19),sel?C.surface:C.ink,M(cp?9:12),"center"); if(!cp) text(ctx,String(i+1),x+tw/2,tileY+42,C.muted,M(10),"center"); });
+  return r; }
+// 4. Back-to-back
+const BB_D=[["test","Maths test (%): 5A v 5B","5A","5B",[68,10],[60,16],30,99],["react","Reaction time (hundredths of a second): right v left hand","Right","Left",[32,5],[37,7],20,69]];
+function bbGen(k,R){ const d=BB_D.find(x=>x[0]===k), g=gauss(R), mk=([m,s])=>srt(Array.from({length:15},()=>Math.round(Math.max(d[6],Math.min(d[7],m+s*g()))))); return {k,a:mk(d[4]),b:mk(d[5])}; }
+function drawBB(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, d=BB_D.find(x=>x[0]===o.k), A=o.a, B=o.b, lo=Math.floor(Math.min(A[0],B[0])/10), hi=Math.floor(Math.max(A[14],B[14])/10), ns=hi-lo+1;
+  const fs=cp?10:15, cw=fs*0.85, cx=w/2, T=cp?22:44, lh=Math.min(cp?18:30,(h-T-(cp?22:40))/ns), qa=quart(A), qb=quart(B);
+  text(ctx,d[2],cx-14,T-(cp?8:16),C.terra,F(cp?10:13,800),"right"); text(ctx,d[3],cx+14,T-(cp?8:16),C.olive,F(cp?10:13,800),"left");
+  for(let st=lo;st<=hi;st++){ const y=T+(st-lo)*lh+lh*0.7;
+    text(ctx,String(st),cx,y,C.ink,M(fs),"center");
+    const leaves=(S,side,col)=>S.map((v,i)=>[v,i]).filter(([v])=>Math.floor(v/10)===st).forEach(([v,i],j)=>{ const x=cx+side*(14+cw*(j+0.5)); if(i===7) circle(ctx,x,y-fs*0.35,fs*0.62,C.blush); text(ctx,String(v%10),x,y,i===7?"#3b2b21":col,M(fs),"center"); });
+    leaves(A,-1,C.terra); leaves(B,1,C.olive); }
+  line(ctx,cx-9,T,cx-9,T+ns*lh,C.ink,1.5); line(ctx,cx+9,T,cx+9,T+ns*lh,C.ink,1.5);
+  const ex=lo+Math.floor(ns/2); text(ctx,`Key: 2 | ${ex} | 4 means ${ex}2 (${d[2]}) and ${ex}4 (${d[3]})${cp?"":" · medians circled"}`,cx,T+ns*lh+(cp?14:24),C.muted,F(cp?9:12,700),"center");
+  return {qa,qb}; }
+// 5. Scatter game
+const SC_RHO=[-1,-0.9,-0.8,-0.6,-0.5,-0.3,0,0,0.3,0.5,0.6,0.8,0.9,1], SC_G=[-1,-0.8,-0.5,0,0.5,0.8,1];
+function scGen(R,rho){ const g=gauss(R), p=rho==null?SC_RHO[Math.floor(R()*SC_RHO.length)]:rho, pts=[]; for(let i=0;i<30;i++){ const x=g(), y=p*x+Math.sqrt(Math.max(0,1-p*p))*g(); pts.push([Math.max(0.2,Math.min(9.8,5+1.5*x)),Math.max(0.2,Math.min(9.8,5+1.5*y))]); } const f=fitLine(pts); return {pts,r:f?f.r:0,f}; }
+const nearestG = r => SC_G.reduce((b,g)=>Math.abs(g-r)<Math.abs(b-r)?g:b,SC_G[0]);
+function drawScatter(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, {X,Y}=frame(ctx,w,h,{x0:0,x1:10,y0:0,y1:10,xt:2,yt:2,xl:cp?null:"x",yl:cp?null:"y",compact:cp});
+  if(o.line&&o.f){ ctx.save(); ctx.beginPath(); ctx.rect(X(0),Y(10),X(10)-X(0),Y(0)-Y(10)); ctx.clip(); line(ctx,X(0),Y(o.f.a),X(10),Y(o.f.a+10*o.f.b),C.terra,2,[7,5]); ctx.restore(); }
+  o.pts.forEach(([x,y])=>circle(ctx,X(x),Y(y),cp?3:5,C.olive,C.surface,1));
+  if(o.shown) text(ctx,`r = ${d2v(o.r)}`,X(0)+8,Y(10)+(cp?12:18),C.terra,F(cp?11:15,800),"left"); }
+const SC_GAL=[[-1,1],[-0.8,1],[-0.4,11],[0,13],[0.5,12],[0.9,2]].map(([p,sd])=>({p,...scGen(rng(sd),p)}));
+function drawGallery(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cols=3, rows=2, cw=w/cols, ch=h/rows;
+  SC_GAL.forEach((g,i)=>{ const x0=(i%cols)*cw, y0=Math.floor(i/cols)*ch, pad=8, s=Math.min(cw,ch-14)-2*pad, ox=x0+(cw-s)/2, oy=y0+16;
+    rr(ctx,ox,oy,s,s,6); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.stroke(); g.pts.forEach(([x,y])=>circle(ctx,ox+x/10*s,oy+s-y/10*s,2.2,C.terra));
+    text(ctx,`r ≈ ${d1(g.r)}`,x0+cw/2,y0+12,C.ink,F(11,800),"center"); }); }
+// 6. Best fit
+function bfStudent(R){ const g=gauss(R), x=Math.round(165+8*g()), y=Math.round(2+0.99*x+3.2*g()); return [x,y]; }
+const BF_DEMO=(()=>{ const R=rng(23); return Array.from({length:12},()=>bfStudent(R)); })();
+function drawFit(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, P=o.pts, f=fitLine(P);
+  const {X,Y}=frame(ctx,w,h,{x0:145,x1:190,y0:145,y1:195,xt:cp?10:5,yt:cp?10:5,xl:cp?null:"height x (cm)",yl:cp?null:"arm span y (cm)",compact:cp});
+  const clip=()=>{ ctx.beginPath(); ctx.rect(X(145),Y(195),X(190)-X(145),Y(145)-Y(195)); ctx.clip(); };
+  if(o.b!=null){ ctx.save(); clip(); line(ctx,X(145),Y(o.m+o.b*(145-165)),X(190),Y(o.m+o.b*(190-165)),C.terra,cp?2:3); ctx.restore(); }
+  if(o.best&&f){ ctx.save(); clip(); line(ctx,X(145),Y(f.a+145*f.b),X(190),Y(f.a+190*f.b),C.ink,2,[7,5]); ctx.restore(); }
+  P.forEach(([x,y],i)=>circle(ctx,X(x),Y(y),cp?3:5,o.odd&&i===o.oddI?C.bad:C.olive,C.surface,1.2));
+  if(f&&P.length>=2){ const mx=X(f.mx), my=Y(f.my); line(ctx,mx-7,my,mx+7,my,C.ink,2); line(ctx,mx,my-7,mx,my+7,C.ink,2); if(!cp) text(ctx,"(x̄, ȳ)",mx+8,my-8,C.ink,F(11,800),"left"); }
+  if(o.x0!=null&&o.b!=null&&!cp){ const yp=o.m+o.b*(o.x0-165); line(ctx,X(o.x0),Y(145),X(o.x0),Y(yp),C.apricot,1.5,[4,4]); line(ctx,X(145),Y(yp),X(o.x0),Y(yp),C.apricot,1.5,[4,4]); circle(ctx,X(o.x0),Y(yp),5,C.apricot,C.ink,1.5); }
+  if(!P.length) text(ctx,"Measure a student to add a point",w/2,h/2,C.muted,F(13),"center");
+  return f; }
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "displays", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s,h],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${h}</small></span></label></li>`).join("");
+const loState=store.get("m16-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("m16-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("m16-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+const LEARN = {
+  displays:{ vis:[["disp",{d:"ht",k:"hist",wi:1}]], cap:"The heights of 30 students in 5 cm class intervals. A histogram shows the shape of continuous data: most students are 165–175 cm tall.",
+    keys:[["📊","Categorical data: a bar chart (bars with gaps) or a pie chart (angle = frequency ÷ total × 360°). Small sets of discrete data: a line plot (a dot for each value) or a bar chart."],["📶","Continuous data: a histogram with equal class intervals and no gaps, or a stem-and-leaf plot. A stem-and-leaf plot keeps every value, needs ordered leaves and must have a key, e.g. 16 | 4 = 164 cm."],["🔍","Univariate data (one variable) use the displays above; bivariate numerical data (two variables per person) use a scatterplot. Choose the display that answers the question best, then describe what it shows."]],
+    f:"Pie chart angle = f ÷ n × 360°", mistake:"Drawing a histogram for categories, or leaving gaps between histogram bars. Histograms are for continuous data and the bars touch." },
+  centre:{ vis:[["shape",{s:0.8}]], cap:"Journey times of 300 students (simulated). The distribution is positively skewed: the long tail of slow journeys pulls the mean (24.7 min) above the median (23 min).",
+    keys:[["⚖","Mean = Σx ÷ n (uses every value). Median = the middle value of the ordered data, at position (n + 1) ÷ 2. Mode = the most common value; for grouped data, the modal class."],["📐","Shape: in a symmetric distribution the mean and median are about equal. Positively skewed: a long tail to the right and mean > median. Negatively skewed: a long tail to the left and mean < median."],["🧲","The mean is pulled towards the tail and by outliers; the median is not. For skewed data or data with outliers, the median is usually the better measure of centre. The range = largest − smallest."]],
+    f:"x̄ = Σx ÷ n · median at (n + 1) ÷ 2", mistake:"Finding the median without ordering the data first, or giving its position ((n + 1) ÷ 2) instead of its value." },
+  spread:{ vis:[["spread",{base:SP_DEMO,out:false,k:null}]], cap:"11 values: Q1 = 25, median = 31, Q3 = 38, so IQR = 13. The mean is 31.5 and σ ≈ 7.86; the shaded band is mean ± σ.",
+    keys:[["📏","Order the data. Q1 is the median of the lower half and Q3 the median of the upper half (leave out the median when n is odd). IQR = Q3 − Q1 is the spread of the middle 50%."],["σ","Standard deviation σ = √(Σ(x − x̄)² ÷ n) measures the typical distance from the mean. Use σx on your calculator. Bigger σ or IQR means more spread out."],["🚩","An outlier is a value far from the rest (a rule of thumb: more than 1.5 × IQR beyond a quartile). Outliers have a big effect on the mean, range and σ but little on the median and IQR (HL). The kth percentile is the value with k% of the data below it (HL)."]],
+    f:"IQR = Q3 − Q1 · σ = √(Σ(x − x̄)² ÷ n)", mistake:"Using sx (dividing by n − 1) instead of σx. The Formulae and Tables booklet uses σ, dividing by n." },
+  compare:{ vis:[["bb",{}]], cap:"Maths test results for two classes of 15 (simulated). 5A has the higher median (68 v 53) and is less spread out (IQR 15 v 28). Medians are circled.",
+    keys:[["🌿","A back-to-back stem-and-leaf plot shares one column of stems. The leaves on the left read outwards from the stem (so 5 | 6 on the left means 65), and the key must show both sides."],["🆚","Compare centre (median or mean) and spread (IQR, range or σ) using numbers for both groups, then say what that means in context: \"5A scored higher on average, and their marks were more consistent.\""],["🔬","(HL) Analyse the plots: explain differences in centre and spread, e.g. a few very low marks in one class lower its mean more than its median; a wider IQR means less consistent results."]],
+    f:"Compare: centre · spread · shape · outliers", mistake:"Writing \"5A did better\" with no numbers. Quote the median (or mean) and a measure of spread for both groups." },
+  scatter:{ vis:[["gallery",{}]], cap:"Six scatterplots and their correlation coefficients. The closer the points are to a straight line, the closer r is to −1 or +1.",
+    keys:[["📈","A scatterplot shows bivariate data. Positive correlation: as x increases, y tends to increase. Negative correlation: as x increases, y tends to decrease. No correlation: no linear pattern."],["r","The correlation coefficient r is a value from −1 to +1. It measures the extent of the linear relationship: close to ±1 is strong, near 0.5 is moderate, near 0 is weak or none. (HL) Calculate r by calculator."],["🍦","Correlation does not imply causality. Ice cream sales and drownings are positively correlated, but hot weather (a confounding variable) causes both. Only a designed experiment can show cause."]],
+    f:"−1 ≤ r ≤ +1", mistake:"Saying r = 0 means there is no relationship at all. It means no linear relationship: the points could still follow a curve." },
+  bestfit:{ vis:[["fit",{}]], cap:"Heights and arm spans of 12 students (simulated): r ≈ 0.95, a strong positive correlation. The line of best fit passes through the mean point (x̄, ȳ).",
+    keys:[["✏","(HL) Draw the line of best fit by eye: a straight line following the trend, with roughly as many points above as below, passing through the mean point (x̄, ȳ). It doesn't have to go through the origin or any data point."],["🎯","Make predictions by reading up from x to the line and across to y, or by using the line's equation. Predicting within the range of the data (interpolation) is fairly reliable; outside it (extrapolation) is risky."],["🧮","Your calculator gives r and the least-squares line in two-variable statistics mode. One outlier can change the line and lower r a lot, so look at the scatterplot first."]],
+    f:"Line passes through (x̄, ȳ)", mistake:"Joining the dots, or forcing the line through the origin. A line of best fit is one straight line through the middle of the points." },
+};
+/* ================= INFOGRAPHICS ================= */
+const CASES = [
+  ["pie","Bar or pie chart","var(--blush)","Categorical data, or a few discrete values.","Bar: compare sizes. Pie: show shares of a whole."],
+  ["displays","Line plot","var(--apricot)","Small sets of discrete or numerical data.","A dot above the number line for each value."],
+  ["hist","Histogram","var(--sage)","Continuous data in equal class intervals.","Bars touch; shows the shape of a large data set."],
+  ["stem","Stem-and-leaf","var(--cream)","Numerical data, up to about 50 values.","Keeps every value; back-to-back compares two groups."],
+];
+$("cases").innerHTML = CASES.map(([i,n,tn,d,ex])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${n}</h3></div><p>${d}</p><p style="color:var(--muted)">${ex}</p></div>`).join("");
+const AROUND = [
+  ["census","Census results","The CSO publishes census results as bar charts, pie charts and population pyramids (back-to-back bar charts of age for males and females).",[["Displays","neutral"]],"var(--blush)"],
+  ["med","Growth charts","Children's height and weight are plotted on percentile charts, so a parent can see that a child is, for example, on the 75th percentile for height.",[["Percentiles","neutral"]],"var(--apricot)"],
+  ["weather","Climate data","Met Éireann reports averages and how far a month was above or below normal. Spread matters too: two places with the same mean temperature can have very different ranges.",[["Centre and spread","neutral"]],"var(--sage)"],
+  ["news","Spurious correlations","Two things that rise over the same years, like mobile phone ownership and the price of houses, can have a high r with no cause linking them. Always ask what else could explain the link.",[["Not causation","neutral"]],"var(--cream)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"displays",label:"Displays",col:"var(--blush)",leaves:[["Bar & pie","Categories."],["Line plot","Small discrete sets."],["Histogram","Continuous, equal intervals."],["Stem-and-leaf","Keeps every value; key."]]},
+  {id:"centre",label:"Centre & shape",col:"var(--apricot)",leaves:[["Mean","Σx ÷ n."],["Median","Middle of ordered data."],["Mode","Most common."],["Skew","Tail pulls the mean."]]},
+  {id:"spread",label:"Spread",col:"var(--sage)",leaves:[["Range","Max − min."],["IQR","Q3 − Q1."],["σ","Typical distance from mean."],["Outliers","Move σ, not IQR."]]},
+  {id:"compare",label:"Compare",col:"var(--cream)",leaves:[["Back-to-back","Shared stems."],["Centre","Median for both."],["Spread","IQR for both."],["Context","Say what it means."]]},
+  {id:"scatter",label:"Correlation",col:"var(--blush)",leaves:[["Scatterplot","Bivariate data."],["r","From −1 to +1."],["Direction","Positive or negative."],["Not cause","Look for a third variable."]]},
+  {id:"bestfit",label:"Best fit (HL)",col:"var(--sage)",leaves:[["By eye","Balance the points."],["(x̄, ȳ)","Line passes through it."],["Predict","Within the data."],["Calculator","r and the line."]]},
+];
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["displays","Which displays suit categorical data?","Bar charts and pie charts."],
+  ["displays","Which displays suit continuous data?","Histograms (equal class intervals, no gaps) and stem-and-leaf plots."],
+  ["displays","How do you find the angle for a sector of a pie chart?","Angle = frequency ÷ total × 360°."],
+  ["displays","What must every stem-and-leaf plot have?","Ordered leaves and a key, e.g. 4 | 7 = 47."],
+  ["displays","Univariate v bivariate data?","Univariate: one variable per member. Bivariate: two variables per member (e.g. height and arm span)."],
+  ["centre","How do you find the median?","Order the data; it is the value at position (n + 1) ÷ 2 (the mean of the two middle values if n is even)."],
+  ["centre","What is the modal class?","The class interval with the highest frequency."],
+  ["centre","In a positively skewed distribution, how do the mean and median compare?","The mean is usually greater than the median: the long tail to the right pulls it up."],
+  ["centre","When is the median better than the mean?","When the data are skewed or have outliers, because the median isn't pulled by extreme values."],
+  ["centre","Find the mean from a frequency table.","x̄ = Σfx ÷ Σf."],
+  ["spread","How do you find Q1 and Q3?","Order the data. Q1 = median of the lower half; Q3 = median of the upper half (leave out the median when n is odd)."],
+  ["spread","What is the interquartile range?","IQR = Q3 − Q1: the spread of the middle 50% of the data."],
+  ["spread","What does the standard deviation measure?","The typical distance of the values from the mean. Bigger σ means more spread out."],
+  ["spread","Which calculator key gives σ?","σx (divides by n), as in the Formulae and Tables booklet; not sx."],
+  ["spread","What is an outlier?","A value far from the rest of the data, e.g. more than 1.5 × IQR beyond a quartile."],
+  ["spread","Which measures does an outlier affect most?","The mean, range and standard deviation. The median and IQR are barely affected."],
+  ["spread","What does \"the 90th percentile\" mean?","The value below which 90% of the data lie."],
+  ["compare","How do you read the left side of a back-to-back stem-and-leaf plot?","Leaves read outwards from the stem: 3 | 6 on the left means 63."],
+  ["compare","What should a comparison of two data sets include?","A measure of centre and of spread for both groups, with numbers, and a conclusion in context."],
+  ["scatter","What range of values can r take?","From −1 to +1."],
+  ["scatter","What does r = −0.9 tell you?","A strong negative linear relationship: as x increases, y tends to decrease."],
+  ["scatter","What does r close to 0 mean?","No linear relationship (there could still be a curved pattern)."],
+  ["scatter","Does a strong correlation prove cause and effect?","No. Correlation does not imply causality; a confounding variable may explain the link."],
+  ["scatter","Give an example of correlation without causation.","Ice cream sales and drownings: both rise in hot weather."],
+  ["bestfit","Name a point the line of best fit always passes through.","The mean point (x̄, ȳ)."],
+  ["bestfit","How do you draw a line of best fit by eye?","A straight line along the trend with roughly equal numbers of points above and below, through (x̄, ȳ)."],
+  ["bestfit","Interpolation v extrapolation?","Interpolation: predicting within the data range (fairly reliable). Extrapolation: outside it (risky)."],
+  ["bestfit","How does an outlier affect r?","It can change the line a lot and usually makes r weaker (closer to 0)."],
+];
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Representing</text><text x="${cx}" y="${cy+22}" text-anchor="middle">data</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+let fcKnown = store.get("m16-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("m16-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("m16-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("m16-fc",fcKnown); fcBuild(); });
+fcBuild();
+const QUIZ = [
+  ["displays","Which display is best for the favourite colours of 30 students?",["Histogram","Bar chart","Scatterplot","Stem-and-leaf plot"],1,"Colours are categorical data: a bar chart (or pie chart)."],
+  ["displays","In a pie chart of 30 students, 9 chose football. What angle is football's sector?",["90°","108°","120°","30°"],1,"9 ÷ 30 × 360° = 108°."],
+  ["displays","Which is true of a histogram with equal class intervals?",["The bars have gaps","It is used for categorical data","The bars touch and show frequencies of continuous data","It needs a key"],2,"Histograms are for continuous data; the bars touch."],
+  ["displays","A stem-and-leaf plot has the key 5 | 3 = 53. The row 6 | 0 2 7 shows:",["6, 0, 2 and 7","60, 62 and 67","6.0, 6.2 and 6.7","602 and 607"],1,"Stem 6 with leaves 0, 2 and 7: 60, 62 and 67."],
+  ["centre","Find the median of 7, 3, 9, 4, 12, 8.",["7","7.5","8","7.17"],1,"Ordered: 3, 4, 7, 8, 9, 12. n = 6, so the median is (7 + 8) ÷ 2 = 7.5."],
+  ["centre","Find the mean of 4, 6, 6, 9, 10.",["6","7","7.5","35"],1,"Σx = 35; 35 ÷ 5 = 7."],
+  ["centre","A distribution has a long tail to the right. It is:",["Negatively skewed","Positively skewed","Symmetric","Uniform"],1,"A tail to the right (towards high values) is positive skew."],
+  ["centre","A few very expensive houses are sold in a town. Which average best describes a typical house price?",["The mean","The median","The range","The largest price"],1,"The median isn't pulled up by the few very high prices."],
+  ["spread","Find the IQR of 2, 4, 5, 7, 8, 10, 11, 13.",["6","9","11","4.5"],0,"Lower half 2, 4, 5, 7: Q1 = 4.5. Upper half 8, 10, 11, 13: Q3 = 10.5. IQR = 10.5 − 4.5 = 6."],
+  ["spread","Which measure of spread is least affected by an outlier?",["The range","The standard deviation","The interquartile range","The mean"],2,"The IQR uses only the middle 50% of the data."],
+  ["spread","Find the standard deviation σ of 2, 4, 6 (to two decimal places).",["1.63","2","2.67","1.41"],0,"x̄ = 4. Σ(x − x̄)² = 4 + 0 + 4 = 8. σ = √(8 ÷ 3) ≈ 1.63."],
+  ["spread","Aoife's score was higher than 36 of the 40 scores in her year. She is on the:",["36th percentile","40th percentile","90th percentile","10th percentile"],2,"36 ÷ 40 × 100 = 90, so the 90th percentile."],
+  ["compare","In a back-to-back stem-and-leaf plot, a leaf 4 on the left of the stem 7 stands for:",["74","47","7.4","704"],0,"Left leaves read outwards from the stem: 7 and 4 make 74."],
+  ["compare","Class A: median 64, IQR 10. Class B: median 64, IQR 25. Which is true?",["Class A did better","Same average, but Class B's marks are more spread out","Class B did better","They have the same spread"],1,"Equal medians; B's larger IQR means its marks are less consistent."],
+  ["scatter","Which value of r shows the strongest linear relationship?",["0.6","−0.9","0.1","−0.4"],1,"Strength depends on how close r is to ±1, not its sign."],
+  ["scatter","Which of these cannot be a correlation coefficient?",["−1","0","0.75","1.2"],3,"r always lies between −1 and +1."],
+  ["scatter","Towns with more doctors have more deaths each year. This shows:",["Doctors cause deaths","Correlation, not necessarily causation: bigger towns have more of both","No correlation","Negative correlation"],1,"Population size is a confounding variable."],
+  ["scatter","As the outside temperature rises, home heating costs fall. The correlation is:",["Positive","Negative","Zero","Perfect"],1,"As one variable increases the other decreases: negative correlation."],
+  ["bestfit","A line of best fit always passes through:",["The origin","The mean point (x̄, ȳ)","The first data point","The highest point"],1,"The least-squares line passes through (x̄, ȳ); a line drawn by eye should too."],
+  ["bestfit","The line of best fit is y = 20 + 0.9x. Predict y when x = 150.",["135","155","170","150"],1,"y = 20 + 0.9 × 150 = 20 + 135 = 155."],
+  ["bestfit","Predicting far outside the range of the data is called:",["Interpolation","Extrapolation","Correlation","Skewness"],1,"Extrapolation is risky: the trend may not continue."],
+];
+QUIZ.forEach((q,i)=>{ const r=i%4, o=q[2], n=o.length; if(!r) return; q[2]=o.map((_,j)=>o[(j+r)%n]); q[3]=(q[3]-r+n)%n; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Construct","Draw the display accurately, with labels and a key.","Construct a stem-and-leaf plot of the data."],
+  ["Find","Work out the value; show the steps.","Find the median and the interquartile range."],
+  ["Calculate","Work out a numerical value, with working.","Calculate the mean number of siblings."],
+  ["Describe","Say what the graph shows: shape, centre, spread.","Describe the distribution of the journey times."],
+  ["Compare","Say how two things are alike and different, using values for both.","Compare the results of the two classes."],
+  ["Explain","Give a reason in words.","Explain why the median is a better average here."],
+  ["Estimate","Give an approximate value, e.g. from a graph.","Use your line of best fit to estimate the arm span."],
+  ["Comment on","Give an informed judgement, with a reason.","Comment on the claim that studying more causes higher marks."],
+];
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+
+// Calculation trainer
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const NQ=[8,10,11,12,14,15];
+const list = a => `<span class="mono">${a.join(", ")}</span>`;
+const PTYPES = {
+  mean:{ name:"Mean", gen(){ const n=pick([5,6,7,8]), a=Array.from({length:n},()=>rnd(2,40)), S=sum(a), m=S/n, x=Math.round(m*10)/10;
+    return { q:`Find the mean of ${list(a)}. Give your answer to one decimal place.`, ans:x, unit:"", tol:0.051, steps:[`Σx = ${a.join(" + ")} = ${S}`,`x̄ = ${S} ÷ ${n} = ${d2v(m)}${Number.isInteger(m*10)?"":"…"}`,`= <b>${d1(m)}</b> to one decimal place`] }; } },
+  median:{ name:"Median", gen(){ const n=pick(NQ), a=Array.from({length:n},()=>rnd(10,60)), s=srt(a), md=median(s), pos=(n+1)/2;
+    return { q:`Find the median of ${list(a)}.`, ans:md, unit:"", tol:0.0051, steps:[`In order: ${s.join(", ")}`,`n = ${n}, so the median is at position (${n} + 1) ÷ 2 = ${pos}`,n%2?`The ${pos}th value: <b>${md}</b>`:`Mean of the ${n/2}th and ${n/2+1}th values: (${s[n/2-1]} + ${s[n/2]}) ÷ 2 = <b>${md}</b>`] }; } },
+  iqr:{ name:"Interquartile range", gen(){ const n=pick(NQ), a=Array.from({length:n},()=>rnd(10,60)), s=srt(a), [lo,up]=halves(s), q1=median(lo), q3=median(up);
+    return { q:`Find the interquartile range of ${list(a)}.`, ans:q3-q1, unit:"", tol:0.0051, steps:[`In order: ${s.join(", ")}`,`Lower half${n%2?" (leave out the median)":""}: ${lo.join(", ")} → Q1 = ${q1}`,`Upper half: ${up.join(", ")} → Q3 = ${q3}`,`IQR = ${q3} − ${q1} = <b>${q3-q1}</b>`] }; } },
+  sd:{ name:"Standard deviation", gen(){ const a=Array.from({length:4},()=>rnd(2,20)), s4=sum(a); a.push(2+((5-(s4+2)%5)%5)+5*rnd(0,3)); const S=sum(a), m=S/5, dv=a.map(x=>x-m), D=sum(dv.map(d=>d*d)), x=Math.sqrt(D/5);
+    return { q:`Find the standard deviation σ of ${list(a)}, correct to two decimal places.`, ans:Math.round(x*100)/100, unit:"", tol:0.0051, steps:[`x̄ = ${S} ÷ 5 = ${m}`,`x − x̄: ${dv.map(mzs).join(", ")}`,`(x − x̄)²: ${dv.map(d=>d*d).join(", ")}; sum = ${D}`,`σ = √(${D} ÷ 5) = √${d2v(D/5)} = <b>${x.toFixed(2)}</b> (check with σx on your calculator)`] }; } },
+  freq:{ name:"Mean from a table", gen(){ const xs=[0,1,2,3,4], f=xs.map(()=>rnd(1,9)), F=sum(f), FX=sum(xs.map((x,i)=>x*f[i])), m=FX/F;
+    return { q:`The number of pets owned by a group of students:<br><span class="mono">Pets x: ${xs.join("  ")}<br>Students f: ${f.join("  ")}</span><br>Find the mean number of pets, correct to two decimal places.`, ans:Math.round(m*100)/100, unit:"pets", tol:0.0051, steps:[`Σf = ${f.join(" + ")} = ${F}`,`Σfx = ${xs.map((x,i)=>`${x}×${f[i]}`).join(" + ")} = ${FX}`,`x̄ = Σfx ÷ Σf = ${FX} ÷ ${F} = <b>${m.toFixed(2)}</b>`] }; } },
+  pct:{ name:"Percentile (HL)", gen(){ const N=pick([20,25,40,50]), b=rnd(Math.ceil(N*0.3),N-1), x=b/N*100;
+    return { q:`In a group of <b>${N}</b> students, Cian's mark was higher than <b>${b}</b> of the marks. What percentile is Cian's mark on? Give the number only.`, ans:x, unit:"th percentile", tol:0.051, steps:["Percentile = number of values below ÷ total × 100",`= ${b} ÷ ${N} × 100 = <b>${d1(x)}</b>`,`${d1(x)}% of the marks are below Cian's.`] }; } },
+  pred:{ name:"Predict from a line (HL)", gen(){ const a=pick([2.5,5,12,20,35]), b=pick([0.6,0.75,0.8,1.2,1.5]), x=rnd(20,60), y=a+b*x;
+    return { q:`The line of best fit for some data is <b>y = ${a} + ${b}x</b>. Use it to predict y when x = <b>${x}</b>.`, ans:Math.round(y*100)/100, unit:"", tol:0.0051, steps:[`y = ${a} + ${b} × ${x}`,`= ${a} + ${d2v(b*x)} = <b>${d2v(y)}</b>`] }; } },
+};
+// Which display? [scenario, 0 bar/pie, 1 histogram, 2 back-to-back, 3 scatter, why]
+const PRED = [
+  ["The favourite subjects of 60 students.",0,"Categorical data: a bar chart or pie chart."],
+  ["How 120 students travel to school: walk, bus, car or cycle.",0,"Categories: a bar chart or pie chart."],
+  ["The share of a household budget spent on rent, food, energy and other things.",0,"Shares of a whole: a pie chart."],
+  ["The county each member of a club comes from.",0,"Nominal categories: a bar chart."],
+  ["The times of 200 runners in a 5 km race.",1,"A large set of continuous data: a histogram."],
+  ["The heights of 150 trees in a forest.",1,"Continuous data, many values: a histogram."],
+  ["The weights of 500 bags of flour from a factory.",1,"Continuous measurements, lots of them: a histogram."],
+  ["The ages of 1 000 people at a concert.",1,"A large numerical data set grouped into intervals: a histogram."],
+  ["Comparing the test marks of two classes of 20.",2,"Two groups of numerical data to compare: back-to-back stem-and-leaf."],
+  ["Reaction times with the left hand and with the right hand for 25 students.",2,"Comparing two sets of the same measurement: back-to-back stem-and-leaf."],
+  ["Comparing the points scored per match by two teams over a season of 18 games.",2,"Two small numerical data sets: back-to-back stem-and-leaf."],
+  ["Pulse rates of 20 students before and after exercise, compared as two groups.",2,"Two groups to compare side by side: back-to-back stem-and-leaf."],
+  ["Hours of study and exam mark for each of 30 students.",3,"Two numerical variables for each person: a scatterplot."],
+  ["The height and shoe size of each student in a class.",3,"Bivariate numerical data: a scatterplot."],
+  ["The outside temperature and the number of ice creams sold each day.",3,"Looking for a relationship between two variables: a scatterplot."],
+  ["Engine size and fuel used per 100 km for 25 cars.",3,"Two measurements per car: a scatterplot."],
+];
+// Long questions
+const LONGQ = [
+  { title:"Homework times (OL style)", intro:"Fifteen students recorded the number of minutes they spent on homework one evening: 35, 50, 20, 45, 60, 40, 55, 30, 45, 70, 25, 40, 50, 45, 65.",
+    parts:[["a","Construct a stem-and-leaf plot of the data. Include a key.",10,"Ordered leaves (6), key e.g. 4 | 5 = 45 minutes (4). 2 | 0 5 · 3 | 0 5 · 4 | 0 0 5 5 5 · 5 | 0 0 5 · 6 | 0 5 · 7 | 0."],
+      ["b","Find the mode, the median and the mean.",10,"Mode = 45 (3). Ordered: 20, 25, 30, 35, 40, 40, 45, 45, 45, 50, 50, 55, 60, 65, 70; median at (15 + 1) ÷ 2 = 8th value = 45 (3). Mean = 675 ÷ 15 = 45 (4)."],
+      ["c","Find the range and the interquartile range.",10,"Range = 70 − 20 = 50 (3). Lower half 20, 25, 30, 35, 40, 40, 45 → Q1 = 35 (2). Upper half 45, 50, 50, 55, 60, 65, 70 → Q3 = 55 (2). IQR = 55 − 35 = 20 (3)."],
+      ["d","Describe the shape of the distribution. Give a reason.",5,"Roughly symmetric (3): the mean and median are both 45 and the plot is balanced about the centre (2)."]] },
+  { title:"Two classes compared", intro:"Test results (%) for two classes of 15. 5A: 41, 48, 52, 55, 57, 58, 62, 63, 66, 67, 71, 74, 78, 85, 90. 5B: 35, 39, 44, 50, 53, 61, 64, 68, 72, 76, 79, 83, 88, 92, 95.",
+    parts:[["a","Construct a back-to-back stem-and-leaf plot of the results.",10,"Shared stems 3 to 9 (2), 5A leaves on the left reading outwards, 5B on the right (6), key for both sides, e.g. 1 | 4 | 4 = 41 for 5A and 44 for 5B (2). Rows (5A | stem | 5B): | 3 | 5 9 · 8 1 | 4 | 4 · 8 7 5 2 | 5 | 0 3 · 7 6 3 2 | 6 | 1 4 8 · 8 4 1 | 7 | 2 6 9 · 5 | 8 | 3 8 · 0 | 9 | 2 5."],
+      ["b","Find the median and the interquartile range of each class.",12,"5A: median = 8th = 63 (2); Q1 = 4th = 55, Q3 = 12th = 74, IQR = 19 (4). 5B: median = 68 (2); Q1 = 50, Q3 = 83, IQR = 33 (4)."],
+      ["c","Compare the two classes' results, referring to centre and spread.",8,"5B has the higher median (68 v 63), so it did slightly better on average (4). 5B's IQR (33) is much larger than 5A's (19), so 5B's marks are more spread out and 5A is more consistent (4). Values for both classes needed for full marks."],
+      ["d","(HL) Use your calculator to find the mean and standard deviation of 5A's results, correct to one decimal place.",5,"Mean = 967 ÷ 15 = 64.5 (2). σ = 13.1 (3), using σx."]] },
+  { title:"Study and results (HL style)", intro:"Eight students recorded the hours they studied for a test (x) and their mark (y). x: 2, 4, 5, 6, 7, 8, 9, 10. y: 45, 50, 58, 55, 66, 70, 72, 80.",
+    parts:[["a","Draw a scatterplot of the data and describe the correlation.",8,"Points plotted accurately with labelled axes (5). Strong positive correlation (3)."],
+      ["b","Use your calculator to find the correlation coefficient, correct to two decimal places.",5,"r = 0.98 (5)."],
+      ["c","Find the mean point (x̄, ȳ).",5,"x̄ = 51 ÷ 8 = 6.375 (2); ȳ = 496 ÷ 8 = 62 (2); (6.375, 62) (1)."],
+      ["d","Draw a line of best fit through the mean point and use it to estimate the mark of a student who studies for 7.5 hours.",7,"Line through (6.375, 62) following the trend, points balanced (4). Estimate read from the line (3): accept about 65 to 69 (the least-squares line y = 34.1 + 4.37x gives 66.9)."],
+      ["e","Explain why the line should not be used to predict the mark for 20 hours of study.",5,"20 hours is far outside the data (2 to 10 hours): extrapolation (3). The trend may not continue, and marks can't go above 100 (2)."],
+      ["f","A teacher says: \"This proves that studying more causes higher marks.\" Comment on this claim.",5,"Correlation does not imply causality (3). Other factors, e.g. interest in the subject or ability, may affect both study time and marks; only a designed experiment could show cause (2)."]] },
+];
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const RAG = ["Choose the right display for categorical, discrete and continuous data","Draw and read a stem-and-leaf plot with a key","Find the angle for a pie chart sector","Find the mean, median and mode (and the modal class)","Find the mean from a frequency table","Describe shape: symmetric, positively or negatively skewed","Find the range, quartiles and interquartile range","Calculate σ by calculator (σx) and by formula","Recognise outliers and their effect (HL)","Use percentiles for relative standing (HL)","Compare two data sets with a back-to-back stem-and-leaf plot","Describe correlation from a scatterplot","Match r values to scatterplots","Explain why correlation does not imply causality","Draw a line of best fit by eye and predict (HL)","Calculate r by calculator (HL)"];
+const SKILLS = [["Order first","Write the data in order before finding the median or quartiles.","Spread lab"],["Show the key","Every stem-and-leaf plot needs a key with units.","Displays lab"],["Use the right σ","Use σx on your calculator and write down the mean as well.","Spread lab"],["Shape, centre, spread","Describe a distribution with all three, plus any outliers.","Shape lab"],["Numbers for both","When comparing, quote a value for each group, then interpret it in context.","Back-to-back lab"],["Direction and strength","Describe correlation with both: \"strong positive\", \"weak negative\".","Correlation lab"],["Check the mean point","A line of best fit should pass through (x̄, ȳ).","Best fit lab"],["Stay in range","Predict only within the data; say why extrapolation is risky.","Best fit lab"]];
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("m16-best",null); if(best==null||pct>best) store.set("m16-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => { const c=g.t[0].normalize("NFD")[0]; return /[A-Za-z]/.test(c) ? c.toUpperCase() : "#"; };
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+let pType="mean", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+function parseAns(raw){ const s=raw.replace(/[€\s]/g,"").replace(/,/g,"."); let m;
+  if((m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))) return +m[2]? +m[1]/+m[2] : NaN;
+  if((m=s.match(/^(-?\d*\.?\d+)%$/))) return +m[1]/100;
+  return /^-?\d*\.?\d+$/.test(s)? +s : NaN; }
+$("paCheck").addEventListener("click",()=>{
+  const x=parseAns($("paIn").value);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a fraction like 5/12 or a decimal like 0.42.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= (pCur.tol||0.0051);
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Order the data first, use σx (divide by n), and round only at the end, to the accuracy asked. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+
+let pd = { k:-1, shown:false, sel:null, streak:0 };
+let predC=null;
+function pdNew(){ let k; do{ k=Math.floor(Math.random()*PRED.length); }while(k===pd.k); pd={...pd,k,shown:false,sel:null};
+  document.querySelectorAll("#predOpts button").forEach(b=>b.classList.remove("sel")); $("predFb").innerHTML="";
+  $("predQ").innerHTML=`<b>${PRED[k][0]}</b> Which display suits this best?`; if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const [,ans,why]=PRED[pd.k], ok=pd.sel===ans; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> ${why}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+const ragState=store.get("m16-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("m16-rag",ragState); ragRender(); });
+ragRender();
+const skState=store.get("m16-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("m16-skills",skState); });
+/* ================= LAB STATE + WIRING ================= */
+let dsC=null, shC=null, spC=null, bbC=null, scC=null, bfC=null;
+// 1. Displays
+const ds={d:"ht",k:"hist",wi:1};
+$("dsD").innerHTML=Object.entries(DS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===ds.d}">${v.name}</button>`).join("");
+$("dsK").innerHTML=DS_K.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===ds.k}">${n}</button>`).join("");
+$("dsD").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; ds.d=b.dataset.k; pressGroup([...$("dsD").children],b); dsUpd(); });
+$("dsK").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; ds.k=b.dataset.k; pressGroup([...$("dsK").children],b); dsUpd(); });
+$("dsW").addEventListener("input",e=>{ ds.wi=+e.target.value; dsUpd(); });
+function dsUpd(){ const D=DS[ds.d], [g,why]=DS_FIT[ds.d][ds.k]; $("dsWo").textContent=DS_W[ds.wi]+" cm";
+  const vals=D.vals||[], s=srt(vals);
+  setReadout($("dsOut"),[["Data",`${D.name}: ${D.type}`],["Display",DS_K.find(x=>x[0]===ds.k)[1]],["Verdict",g==="good"?"✓ A good choice":g==="ok"?"~ Possible, not the best":"✕ Not suitable"],["Summary",D.cats?`mode: ${D.cats[D.f.indexOf(Math.max(...D.f))]}`:`median ${median(s)}, range ${s[s.length-1]-s[0]}`]]);
+  $("dsWork").innerHTML=why+(ds.d==="ht"&&ds.k==="stem"?` Read the 15th and 16th leaves in order: ${s[14]} and ${s[15]}, so the median is ${median(s)} cm.`:"")+(ds.d==="ht"&&ds.k==="hist"?` Narrow intervals (2 cm) look jagged; wide ones (10 cm) hide the shape. 5 cm is a good compromise.`:"");
+  if(dsC) dsC.redraw(); }
+// 2. Shape
+const sh={s:0.8,out:false};
+$("shS").addEventListener("input",e=>{ sh.s=+e.target.value; shUpd(); });
+$("shO").addEventListener("click",e=>{ sh.out=!sh.out; e.currentTarget.setAttribute("aria-pressed",sh.out); shUpd(); });
+function shUpd(){ const r=shStats(sh.s,sh.out); $("shSo").textContent=sh.s<-0.15?"skewed left":sh.s>0.15?"skewed right":"symmetric";
+  setReadout($("shOut"),[["Students",String(r.v.length)],["Mean",d1(r.m)+" min"],["Median",d1(r.md)+" min"],["Modal class",`${r.mc*5}–${r.mc*5+5} min`],["Shape",r.shape]]);
+  $("shWork").innerHTML=`Mean − median = ${d1(r.m)} − ${d1(r.md)} = ${mzs(d1(r.m-r.md))} min. ${r.m>r.md+0.3?"The mean is above the median: the long tail of slow journeys pulls it up.":r.m<r.md-0.3?"The mean is below the median: the tail of very short journeys pulls it down.":"Mean and median are close: the distribution is roughly symmetric."} ${sh.out?"The single 150-minute journey moves the mean by about "+d1(r.m-shStats(sh.s,false).m)+" min but the median by "+d1(r.md-shStats(sh.s,false).md)+" min.":""}`;
+  if(shC) shC.redraw(); }
+// 3. Spread
+const sp={n:11,base:spGen(11,rng(7)),out:false,k:8};
+$("spN").addEventListener("click",e=>{ const b=e.target.closest("button[data-n]"); if(!b) return; sp.n=+b.dataset.n; pressGroup([...$("spN").children],b); sp.base=spGen(sp.n,Math.random); spK(); spUpd(); });
+$("spNew").addEventListener("click",()=>{ sp.base=spGen(sp.n,Math.random); spUpd(); });
+$("spO").addEventListener("click",e=>{ sp.out=!sp.out; e.currentTarget.setAttribute("aria-pressed",sp.out); spUpd(); });
+$("spK").addEventListener("input",e=>{ sp.k=+e.target.value; spUpd(); });
+function spK(){ $("spK").max=sp.n; if(sp.k>sp.n) sp.k=sp.n; $("spK").value=sp.k; }
+function spUpd(){ const r=spStats(sp.base,sp.out), s=r.s, n=s.length, [lo,up]=halves(s), v=s[sp.k-1], below=s.filter(x=>x<v).length;
+  $("spKo").textContent=`${sp.k} (value ${v})`;
+  setReadout($("spOut"),[["Q1 · median · Q3",`${d1(r.q1)} · ${d1(r.q2)} · ${d1(r.q3)}`],["IQR",d1(r.iqr)],["Range",String(r.rng)],["Mean · standard deviation",`${d2v(r.m)} · ${d2v(r.sd)}`],["Percentile rank of "+v,`${d1(below/n*100)}`]]);
+  $("spWork").innerHTML=`n = ${n}. Lower half${n%2?" (leave out the median)":""}: ${lo.join(", ")} → Q1 = ${d1(r.q1)}. Upper half: ${up.join(", ")} → Q3 = ${d1(r.q3)}. IQR = ${d1(r.q3)} − ${d1(r.q1)} = <b>${d1(r.iqr)}</b>. σ = √(Σ(x − x̄)² ÷ ${n}) = <b>${d2v(r.sd)}</b>. ${r.outs.length?`Outlier${r.outs.length>1?"s":""} (beyond 1.5 × IQR from a quartile): <b>${r.outs.join(", ")}</b>. `:""}${v} is higher than ${below} of the ${n} values: ${below} ÷ ${n} × 100 = ${d1(below/n*100)}th percentile.`;
+  if(spC) spC.redraw(); }
+// 4. Back-to-back
+let bb=bbGen("test",rng(3));
+$("bbD").innerHTML=BB_D.map(d=>`<button data-k="${d[0]}" aria-pressed="${d[0]===bb.k}">${d[1]}</button>`).join("");
+$("bbD").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; bb=bbGen(b.dataset.k,Math.random); pressGroup([...$("bbD").children],b); bbUpd(); });
+$("bbNew").addEventListener("click",()=>{ bb=bbGen(bb.k,Math.random); bbUpd(); });
+function bbUpd(){ const d=BB_D.find(x=>x[0]===bb.k), qa=quart(bb.a), qb=quart(bb.b), ia=qa.q3-qa.q1, ib=qb.q3-qb.q1, test=bb.k==="test";
+  setReadout($("bbOut"),[[`Median ${d[2]} · ${d[3]}`,`${qa.q2} · ${qb.q2}`],[`IQR ${d[2]} · ${d[3]}`,`${ia} · ${ib}`],[`Range ${d[2]} · ${d[3]}`,`${bb.a[14]-bb.a[0]} · ${bb.b[14]-bb.b[0]}`],[`Mean ${d[2]} · ${d[3]}`,`${d1(mean(bb.a))} · ${d1(mean(bb.b))}`]]);
+  const hiA=qa.q2>qb.q2, eq=qa.q2===qb.q2, consA=ia<ib;
+  $("bbWork").innerHTML=`Each group has 15 values: the median is the 8th, Q1 the 4th and Q3 the 12th value. ${eq?`The medians are equal (${qa.q2}).`:`${hiA?d[2]:d[3]} has the higher median (${Math.max(qa.q2,qb.q2)} v ${Math.min(qa.q2,qb.q2)})${test?", so it did better on average":", so it is slower on average"}.`} ${ia===ib?"The IQRs are equal.":`${consA?d[2]:d[3]} has the smaller IQR (${Math.min(ia,ib)} v ${Math.max(ia,ib)}), so its ${test?"marks are":"times are"} more consistent.`}`;
+  if(bbC) bbC.redraw(); }
+// 5. Scatter game
+const sc={...scGen(Math.random),shown:false,line:false,right:0,tried:0,streak:0,guess:null};
+$("scG").innerHTML=SC_G.map(g=>`<button data-g="${g}">${mzs(g)}</button>`).join("");
+$("scG").addEventListener("click",e=>{ const b=e.target.closest("button[data-g]"); if(!b||sc.shown) return; sc.guess=+b.dataset.g; sc.shown=true; sc.tried++; const ok=sc.guess===nearestG(sc.r); if(ok){ sc.right++; sc.streak++; } else sc.streak=0; pressGroup([...$("scG").children],b); scUpd(); });
+$("scNew").addEventListener("click",()=>{ Object.assign(sc,scGen(Math.random),{shown:false,guess:null}); [...$("scG").children].forEach(b=>b.setAttribute("aria-pressed","false")); scUpd(); });
+$("scL").addEventListener("click",e=>{ sc.line=!sc.line; e.currentTarget.setAttribute("aria-pressed",sc.line); scUpd(); });
+function scUpd(){ const best=nearestG(sc.r);
+  setReadout($("scOut"),[["Your guess",sc.guess==null?"–":mzs(sc.guess)],["Actual r",sc.shown?mzs(d2v(sc.r)):"guess first"],["Score",`${sc.right} / ${sc.tried}`],["Streak",String(sc.streak)]]);
+  $("scWork").innerHTML=sc.shown?`${sc.guess===best?"✓ Correct.":"✕ Not quite."} r = ${mzs(d2v(sc.r))}, closest option ${mzs(best)}: ${Math.abs(sc.r)>=0.95?"almost a perfect straight line":Math.abs(sc.r)>=0.7?"strong":Math.abs(sc.r)>=0.4?"moderate":Math.abs(sc.r)>=0.15?"weak":"no"} ${Math.abs(sc.r)<0.15?"linear relationship":sc.r>0?"positive correlation":"negative correlation"}.`:"Look at the direction (uphill or downhill) and how tightly the points hug a straight line.";
+  if(scC) scC.redraw(); }
+// 6. Best fit
+const bf={pts:BF_DEMO.slice(),b:0.8,m:162,x0:175,best:false,odd:false,oddI:-1};
+const bfAdd=k=>{ for(let i=0;i<k;i++) bf.pts.push(bfStudent(Math.random)); bfUpd(); };
+$("bfAdd").addEventListener("click",()=>bfAdd(1)); $("bfAdd5").addEventListener("click",()=>bfAdd(5));
+$("bfOdd").addEventListener("click",()=>{ if(bf.odd) return; bf.pts.push([152,180]); bf.odd=true; bf.oddI=bf.pts.length-1; bfUpd(); });
+$("bfClear").addEventListener("click",()=>{ bf.pts=[]; bf.odd=false; bf.oddI=-1; bfUpd(); });
+[["bfB","b"],["bfM","m"],["bfX","x0"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{ bf[k]=+e.target.value; bfUpd(); }));
+$("bfS").addEventListener("click",e=>{ bf.best=!bf.best; e.currentTarget.setAttribute("aria-pressed",bf.best); bfUpd(); });
+function bfUpd(){ const f=fitLine(bf.pts), yours=x=>bf.m+bf.b*(x-165), sse=g=>sum(bf.pts.map(([x,y])=>(y-g(x))**2));
+  $("bfBo").textContent=bf.b.toFixed(2); $("bfMo").textContent=bf.m+" cm"; $("bfXo").textContent=bf.x0+" cm";
+  const n=bf.pts.length, xs=bf.pts.map(p=>p[0]), inR=n&&bf.x0>=Math.min(...xs)&&bf.x0<=Math.max(...xs);
+  setReadout($("bfOut"),[["Students",String(n)],["r",f&&n>=3?d2v(f.r):"need 3+"],["Your line",`y = ${d2v(bf.m-165*bf.b)} + ${bf.b.toFixed(2)}x`],["Your prediction",`${d1(yours(bf.x0))} cm`],["Calculator's line",bf.best&&f?`y = ${d2v(f.a)} + ${d2v(f.b)}x`:"hidden"]]);
+  $("bfWork").innerHTML=f&&n>=3?`Mean point (x̄, ȳ) = (${d1(f.mx)}, ${d1(f.my)}). Your line at x̄ gives ${d1(yours(f.mx))}: ${Math.abs(yours(f.mx)-f.my)<1.5?"✓ it passes close to the mean point.":"move it so it passes through the mean point."} Above your line: ${bf.pts.filter(([x,y])=>y>yours(x)).length}, below: ${bf.pts.filter(([x,y])=>y<yours(x)).length}. ${bf.best?`Sum of squared residuals: yours ${d1(sse(yours))}, calculator's ${d1(sse(x=>f.a+f.b*x))} (the smallest possible). Calculator's prediction for ${bf.x0} cm: ${d1(f.a+f.b*bf.x0)} cm.`:""} ${inR?"Your prediction is within the data range (interpolation).":"Warning: "+bf.x0+" cm is outside the data range (extrapolation)."} ${bf.odd?"The odd one out (red) pulls the line and lowers r.":""}`:"Measure at least three students.";
+  if(bfC) bfC.redraw(); }
+
+/* ================= CREATE CANVASES ================= */
+const hero = makeCanvas($("heroCanvas"), 0.75, 240, s => drawShape(s.ctx,s.w,s.h,{s:reduce?0.8:Math.sin(heroT*0.5),out:false}), 440);
+dsC = makeCanvas($("dsC"), 0.55, 280, s => drawDisplay(s.ctx,s.w,s.h,ds), 440);
+shC = makeCanvas($("shC"), 0.5, 270, s => drawShape(s.ctx,s.w,s.h,sh), 420);
+spC = makeCanvas($("spC"), 0.45, 300, s => drawSpread(s.ctx,s.w,s.h,sp), 400);
+bbC = makeCanvas($("bbC"), 0.55, 280, s => drawBB(s.ctx,s.w,s.h,bb), 420);
+scC = makeCanvas($("scC"), 0.6, 280, s => drawScatter(s.ctx,s.w,s.h,sc), 440);
+bfC = makeCanvas($("bfC"), 0.6, 300, s => drawFit(s.ctx,s.w,s.h,bf), 460);
+predC = makeCanvas($("predC"), 0.42, 160, s => { bg(s.ctx,s.w,s.h,C["surface-2"]); const labs=[["▮","Bar / pie"],["▙","Histogram"],["⫶","Stem-leaf"],["∴","Scatter"]], cw=(s.w-32)/4;
+  labs.forEach(([sym,l],i)=>{ const x=16+i*cw, hit=pd.shown&&PRED[pd.k][1]===i; rr(s.ctx,x+3,16,cw-6,s.h-32,14); s.ctx.fillStyle=hit?C.terra:C.surface; s.ctx.fill(); s.ctx.strokeStyle=C.line; s.ctx.stroke();
+    text(s.ctx,sym,x+cw/2,s.h/2-2,hit?C["on-accent"]||"#fff":C.ink,F(s.w<380?16:24,800),"center"); text(s.ctx,l,x+cw/2,s.h/2+22,hit?C["on-accent"]||"#fff":C.muted,F(s.w<380?8:12),"center"); }); }, 240);
+pdNew();
+const MINI = {
+  disp:(s,o)=>drawDisplay(s.ctx,s.w,s.h,{...o,compact:true}),
+  shape:(s,o)=>drawShape(s.ctx,s.w,s.h,{out:false,...o,compact:true}),
+  spread:(s,o)=>drawSpread(s.ctx,s.w,s.h,{base:SP_DEMO,out:false,k:null,...o,compact:true}),
+  bb:(s,o)=>drawBB(s.ctx,s.w,s.h,{...bbGen("test",rng(3)),...o,compact:true}),
+  gallery:(s,o)=>drawGallery(s.ctx,s.w,s.h,{...o,compact:true}),
+  fit:(s,o)=>drawFit(s.ctx,s.w,s.h,{pts:BF_DEMO,best:true,...o,compact:true}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 200, s=>MINI[kind](s,o), 380); });
+const INFO = { shape:["shape",{s:0.9}], spread:["spread",{out:true}], gallery:["gallery",{}] };
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const [k,o]=INFO[el.dataset.mini]; makeCanvas(el,0.7,190,s=>MINI[k](s,{...o,bgc:C["surface-2"]})); });
+dsUpd(); shUpd(); spK(); spUpd(); bbUpd(); scUpd(); bfUpd();
+/* ================= LOOP / THEME / START ================= */
+if(!reduce){ (function loop(t){ heroT=t/1000; if(view==="overview" && hero.el.offsetParent) hero.redraw(); requestAnimationFrame(loop); })(0); }
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>

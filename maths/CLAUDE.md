@@ -5,7 +5,7 @@ syllabus topic. Same design and format as the other subjects (see `..\physics\CL
 
 Course progress and build order: `COURSE-PLAN.md`. Update it whenever a page is built.
 
-Built so far: `s1-1-counting.html` (1.1 Counting), `s1-2-probability.html` (1.2 Concepts of probability), `s1-3-random-processes.html` (1.3 Outcomes of random processes), `s1-4-statistical-reasoning.html` (1.4–1.5 Statistical reasoning; finding, collecting and organising data).
+Built so far: `s1-1-counting.html` (1.1 Counting), `s1-2-probability.html` (1.2 Concepts of probability), `s1-3-random-processes.html` (1.3 Outcomes of random processes), `s1-4-statistical-reasoning.html` (1.4–1.5 Statistical reasoning; finding, collecting and organising data), `s1-6-representing-data.html` (1.6 Representing data graphically and numerically).
 
 ## The syllabus (source of truth)
 
