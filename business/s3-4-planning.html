@@ -1,0 +1,1660 @@
+<title>The Rationale for Planning · LC Business 3.4</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.homelink{display:block;font-weight:800;text-decoration:none;color:var(--terra-ink);margin:0 0 10px}
+.srt{display:grid;gap:8px;padding:12px 16px}
+.srt .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}
+.srt .row span{flex:1 1 220px;min-width:0}
+.srt .row.ok{border-color:var(--good)} .srt .row.no{border-color:var(--bad)}
+.srt .row small{display:block;color:var(--muted);font-size:.8rem}
+.sh-card{display:grid;gap:8px;padding:16px}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card p b{color:var(--terra)}
+.fbbox{padding:0 16px 14px}
+.offers{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.predopts .btns button{min-width:110px}
+.qmvb{display:flex;flex-wrap:wrap;gap:5px}
+.qmvb button{font-size:.78rem;padding:5px 9px}
+.qmvb button[aria-pressed="false"]{opacity:.7;text-decoration:line-through}
+.srt .row .ctl{flex:0 1 170px}
+</style>
+
+
+
+
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div style="min-width:0"><b>The Rationale for Planning</b><span>Leaving Cert Business · Strand 3 · Topic 4</span></div>
+      </div>
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html" class="on" aria-current="page">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Cheat sheet</a>
+    </nav>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <a class="homelink" href="index.html">⌂ Course home</a>
+      <details><summary>U · Investigating Business</summary><ol><li><span class="mono">U</span>Research skills (all year)</li></ol></details>
+      <details><summary>1 · Business Environment</summary><ol><li class="link"><a href="s1-1-stakeholders.html"><span class="mono">1.1</span>Key stakeholders</a></li><li class="link"><a href="s1-2-forms-of-business.html"><span class="mono">1.2</span>Forms of business &amp; governance</a></li><li class="link"><a href="s1-3-economy.html"><span class="mono">1.3</span>Business &amp; the economy</a></li><li class="link"><a href="s1-4-policy.html"><span class="mono">1.4</span>National &amp; EU policy</a></li><li class="link"><a href="s1-5-global.html"><span class="mono">1.5</span>Irish business globally</a></li><li><span class="mono">1.6</span>Applying my learning</li></ol></details>
+      <details><summary>2 · Understanding Enterprise</summary><ol><li class="link"><a href="s2-1-enterprise.html"><span class="mono">2.1</span>Enterprise</a></li><li class="link"><a href="s2-2-ideas.html"><span class="mono">2.2</span>Idea development</a></li><li class="link"><a href="s2-3-planning.html"><span class="mono">2.3</span>Business planning</a></li><li class="link"><a href="s2-4-target-market.html"><span class="mono">2.4</span>The target market</a></li><li class="link"><a href="s2-5-operations-finance.html"><span class="mono">2.5</span>Operations &amp; finance</a></li><li class="link"><a href="s2-6-growth.html"><span class="mono">2.6</span>Growth &amp; expansion</a></li><li class="link"><a href="s2-7-risk.html"><span class="mono">2.7</span>Managing risk</a></li><li><span class="mono">2.8</span>Applying my learning</li></ol></details>
+      <details open><summary>3 · Leading in Business</summary><ol><li class="link"><a href="s3-1-leading.html"><span class="mono">3.1</span>Leading an organisation</a></li><li class="link"><a href="s3-2-people.html"><span class="mono">3.2</span>Leading people</a></li><li class="link"><a href="s3-3-communication.html"><span class="mono">3.3</span>Communication</a></li><li class="here"><span class="mono">3.4</span>Planning</li><li><span class="mono">3.5</span>Applying my learning</li></ol></details>
+      <details><summary>4 · Informed Decisions</summary><ol><li><span class="mono">4.1</span>Informed consumer</li><li><span class="mono">4.2</span>Informed financial decisions</li><li><span class="mono">4.3</span>Informed employee</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 3 · Leading in business</span>
+          <h1 style="margin-top:12px">Change is coming.<br>Plan for it, win people over.<br><em>And have a Plan B ready.</em></h1>
+          <p class="lede">Every organisation faces change from inside and outside. People often resist it, so leaders need to explain, involve and support them, and build a culture where new ideas grow. Strategic planning sets the long-term direction and is reviewed all the time. A force-field analysis weighs up the forces for and against a change. A contingency plan gets the business through a crisis.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="A force-field analysis: driving forces push for a change from the left, restraining forces push back from the right"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/9</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the NCCA specification</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <div class="result" style="margin-top:10px"><p><b>Students learn about:</b></p>
+          <ul style="margin:6px 0 0 18px;display:grid;gap:4px">
+            <li>the internal and external changes that impact on an organisation, how resistance to change can arise, and how to foster innovation and approach resistance to change.</li>
+            <li>the significance of strategic planning as an ongoing process in an organisation, how it supports leading and managing change in an organisation, and how a force field analysis can be used to support strategic decision-making.</li>
+            <li>the importance of contingency planning for effective crisis management which may arise locally or nationally, and the need to consider a range of factors including cost, time and risk when developing a contingency plan.</li>
+          </ul>
+          <p style="margin-top:8px">Links: innovation and culture start in <a href="s3-1-leading.html">3.1 Leading and managing an organisation</a>; communication during change is in <a href="s3-3-communication.html">3.3 Communication</a>; risk and insurance are in <a href="s2-7-risk.html">2.7 Managing risk</a>; the business plan is in <a href="s2-3-planning.html">2.3 Business planning</a>.</p></div>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Map a firm's changes over its lifetime, win staff over to a new machine, test whether innovation time pays, keep a strategic plan up to date, run a force-field analysis and plan for a crisis.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="change">
+        <div class="labhead"><span class="pill t">Twenty years of change</span><p class="goal">Sliabh Dairy (illustrative) makes cheese and yoghurt in Tipperary and now has 90 staff. Turn changes on and off to see when they hit the business over its life cycle. External changes sit above the sales curve; internal changes sit below it.</p></div>
+        <div class="panel sim">
+          <canvas id="lfC" aria-label="Sales curve of a business over 20 years with its life-cycle stages, external changes marked above the curve and internal changes below"></canvas>
+          <div class="controls"><div class="ctl" style="grid-column:1/-1"><span class="lbl">Changes</span><div class="btns" id="lfT"></div></div></div>
+          <div class="readout" id="lfOut"></div>
+          <div class="working wrap" id="lfWork"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><p class="goal"><b>Internal or external?</b> An internal change starts inside the organisation (its own decisions). An external change comes from outside, often under PESTLE headings. Sort each one.</p></div>
+          <div class="srt" id="ieList"></div>
+          <div class="controls"><div class="ctl"><span class="lbl">Sorter</span><div class="btns"><button id="ieReset">Shuffle &amp; reset</button></div></div></div>
+          <div class="readout" id="ieOut"></div>
+        </div>
+        <p class="result">Illustrative life cycle and dates. Real businesses don't follow a smooth curve, and a big change (a new product, a new market) can start a new growth phase instead of decline.</p>
+        <div class="tries"><div class="try"><b>1</b>Turn on only the external changes. Which stage of the life cycle has the most?</div><div class="try"><b>2</b>Which internal changes were probably a response to an external one? Pair them up.</div><div class="try"><b>3</b>Pick one external change and say which PESTLE heading it belongs to.</div></div>
+      </div>
+
+      <div class="lab" data-lab="resist" hidden>
+        <div class="labhead"><span class="pill t">Win them over</span><p class="goal">Sliabh is bringing in an automated packing line. Choose the reasons staff are resisting, then choose how management responds. Watch resistance, trust and the time it takes until the line is fully used.</p></div>
+        <div class="panel sim">
+          <canvas id="rsC" aria-label="Paired bars for each reason for resistance, before and after management's chosen approaches"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Reasons staff resist</span><div class="btns" id="rsR"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Management's approaches</span><div class="btns" id="rsA"></div></div>
+          </div>
+          <div class="readout" id="rsOut"></div>
+          <div class="working wrap" id="rsWork"></div>
+          <div class="chips" id="rsRisk" style="padding:0 16px 14px"></div>
+        </div>
+        <p class="result">Illustrative model: each reason adds resistance points; an approach that tackles a reason removes 70% of its points. Imposing the change cuts what is left by 40% but costs 35 trust points. Weeks to full use = 4 + resistance ÷ 4.</p>
+        <div class="tries"><div class="try"><b>1</b>Impose the change and nothing else. Resistance falls, but what happens to trust? Why does that matter later?</div><div class="try"><b>2</b>Find the cheapest set of approaches that gets resistance below 40.</div><div class="try"><b>3</b>Which approach tackles fear of job losses? Why can't training fix it?</div></div>
+      </div>
+
+      <div class="lab" data-lab="innov" hidden>
+        <div class="labhead"><span class="pill t">Does innovation time pay?</span><p class="goal">Sliabh lets each team spend some hours a month on their own improvement ideas (simulated). Survey teams to collect the hours they get and the ideas they put forward in a year. Collect at least eight teams, then read the fitted line.</p></div>
+        <div class="panel sim">
+          <canvas id="idC" aria-label="Scatter graph of innovation hours per month against ideas per year for each team, with a fitted straight line"></canvas>
+          <div class="controls"><div class="ctl" style="grid-column:1/-1"><span class="lbl">Data</span><div class="btns"><button class="primary" id="idAdd">Survey one team</button><button id="idAdd5">Survey 5 teams</button><button id="idClear">Clear</button></div></div></div>
+          <div class="readout" id="idOut"></div>
+          <div class="working wrap" id="idWork"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><p class="goal"><b>Promotes or blocks?</b> Sort each practice: does it promote innovation and intrapreneurial thinking, or block it?</p></div>
+          <div class="srt" id="pbList"></div>
+          <div class="controls"><div class="ctl"><span class="lbl">Sorter</span><div class="btns"><button id="pbReset">Shuffle &amp; reset</button></div></div></div>
+          <div class="readout" id="pbOut"></div>
+        </div>
+        <p class="result">Simulated survey. A link between innovation time and ideas doesn't prove one causes the other: managers may give more time to teams that already have lots of ideas.</p>
+        <div class="tries"><div class="try"><b>1</b>After 8 teams, what is the slope? Say what it means in words.</div><div class="try"><b>2</b>Use the line to predict ideas for a team given 10 hours a month.</div><div class="try"><b>3</b>Ideas only matter if some are used. What else would you measure?</div></div>
+      </div>
+
+      <div class="lab" data-lab="strategic" hidden>
+        <div class="labhead"><span class="pill t">File it, or keep it alive?</span><p class="goal">Sliabh's five-year strategic plan aims to grow sales by 8% a year from €6 million. In year 2 something changes. Compare a firm that files the plan away with one that reviews it every year and changes its strategy.</p></div>
+        <div class="panel sim">
+          <canvas id="spC" aria-label="Line graph of sales over five years: the plan, the firm that filed its plan, and the firm that reviewed it every year"></canvas>
+          <div class="controls"><div class="ctl" style="grid-column:1/-1"><span class="lbl">What happens in year 2</span><div class="btns" id="spS"></div></div></div>
+          <div class="readout" id="spOut"></div>
+          <div class="working wrap" id="spWork"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><p class="goal"><b>Start with a SWOT.</b> Strategic planning starts by asking where the business is now. Sort each point about Sliabh into strengths and weaknesses (inside) and opportunities and threats (outside).</p></div>
+          <div class="srt" id="swList"></div>
+          <div class="controls"><div class="ctl"><span class="lbl">Sorter</span><div class="btns"><button id="swReset">Shuffle &amp; reset</button></div></div></div>
+          <div class="readout" id="swOut"></div>
+        </div>
+        <p class="result">Illustrative model: both firms follow the plan until the change in year 2. After that, the firm that reviews its plan picks a new strategy and grows faster than the firm that keeps the old one.</p>
+        <div class="tries"><div class="try"><b>1</b>Choose "biggest customer leaves". How much higher are year-5 sales for the firm that reviewed its plan?</div><div class="try"><b>2</b>Choose "demand booms". Why does the firm that filed its plan miss out even though nothing went wrong?</div><div class="try"><b>3</b>Choose "nothing changes". Is there still a reason to review the plan?</div></div>
+      </div>
+
+      <div class="lab" data-lab="forcefield" hidden>
+        <div class="labhead"><span class="pill t">Force-field analysis</span><p class="goal">Should Sliabh go ahead with the automated packing line now? Turn forces on or off, then choose actions that strengthen the driving forces or weaken the restraining forces. Each force is scored from 1 (weak) to 5 (strong).</p></div>
+        <div class="panel sim">
+          <canvas id="ffC" aria-label="Force-field diagram: driving forces push from the left towards the proposed change, restraining forces push from the right, with arrow length showing strength"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Forces</span><div class="btns" id="ffF"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Management actions</span><div class="btns" id="ffA"></div></div>
+          </div>
+          <div class="readout" id="ffOut"></div>
+          <div class="working wrap" id="ffWork"></div>
+        </div>
+        <p class="result">Scores are judgements made by managers, not measurements: different people may score the same force differently. The tool's value is in listing the forces and planning what to do about each one.</p>
+        <div class="tries"><div class="try"><b>1</b>With no actions, which side wins? What would a manager decide?</div><div class="try"><b>2</b>Which single action changes the total most? Why is weakening a restraining force often better than pushing harder?</div><div class="try"><b>3</b>Turn off "Competitors already automated". Does the decision change?</div></div>
+      </div>
+
+      <div class="lab" data-lab="contingency" hidden>
+        <div class="labhead"><span class="pill t">Plan B</span><p class="goal">Sliabh sells about €25 000 of produce a day. Pick a crisis, then build a contingency plan. Watch the recovery curve, the cost of the plan, the time to recover and the risk (likelihood × loss).</p></div>
+        <div class="panel sim">
+          <canvas id="cpC" aria-label="Output after a crisis over 35 days, without a plan and with the chosen contingency plan, with the lost output shaded"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">The crisis</span><div class="btns" id="cpK"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Your contingency plan</span><div class="btns" id="cpM"></div></div>
+          </div>
+          <div class="readout" id="cpOut"></div>
+          <div class="working wrap" id="cpWork"></div>
+          <div class="chips" id="cpRisk" style="padding:0 16px 14px"></div>
+        </div>
+        <div class="panel sim">
+          <div class="labhead" style="padding:14px 16px 0"><p class="goal"><b>Cost, time or risk?</b> The specification says a contingency plan must consider a range of factors including cost, time and risk. Sort each question a planner asks.</p></div>
+          <div class="srt" id="ctList"></div>
+          <div class="controls"><div class="ctl"><span class="lbl">Sorter</span><div class="btns"><button id="ctReset">Shuffle &amp; reset</button></div></div></div>
+          <div class="readout" id="ctOut"></div>
+        </div>
+        <p class="result">Illustrative model: output drops at once and recovers in a straight line, so lost sales = daily sales × drop × days ÷ 2. Each measure cuts the drop or the recovery time for the crises it fits; a crisis team speeds up every recovery by 15%. Insurance pays 70% of the remaining loss (not for cyber attacks).</p>
+        <div class="tries"><div class="try"><b>1</b>Flood, no plan: what is the loss? Add the partner-plant agreement. How much does it save?</div><div class="try"><b>2</b>For a storm, compare the generator's yearly cost with the expected loss it saves. Is it worth it?</div><div class="try"><b>3</b>Why might a business still buy a measure whose cost is higher than the expected saving?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of change, innovation, strategic planning and contingency planning"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it · LO 3.4.1 to 3.4.9</p><h2>Change and planning in the real world</h2></div><p>Real examples, in general terms. Check a current source before using one in your own work.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three big pictures</p><h2>Forces, plans, recovery</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="force"></canvas><h3>Tip the balance</h3><p>Weaken the forces against a change (fears, costs, skills gaps) and it can go ahead with far less resistance.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="strat"></canvas><h3>A plan is never finished</h3><p>When the environment changes, a firm that reviews its plan recovers faster than one that filed it away.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="recover"></canvas><h3>Plan B shortens the pain</h3><p>A contingency plan makes the drop smaller and the recovery faster, so far less is lost.</p></div>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">Digital transformation</p><h2>Technology and planning</h2></div><p>How digital tools help organisations plan, change and survive a crisis.</p></div>
+      <div class="cases" id="impacts"></div>
+
+      <div class="head"><div><p class="eyebrow">In Ireland</p><h2>Who helps businesses plan and cope?</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+    <!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How the new exam works, what the question words mean, and unlimited practice with worked solutions.</p></div>
+
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Assessment split: 60% written exam, 40% Business Alive Investigative Study">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="218.7 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">60 / 40</text><text x="80" y="96" text-anchor="middle" class="dn2">of your grade</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Written exam · 60%</b><p>Higher or Ordinary level, set by the SEC. Covers all four strands.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Business Alive Investigative Study · 40%</b><p>An investigation based on a common brief from the SEC. The same brief for both levels.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this chapter</h3>
+          <ol class="tips">
+            <li>Changes: give <b>internal</b> examples (new leader, restructuring, new technology, new product, growth) and <b>external</b> ones (economic, legal, social, technological, competitors, environmental). Say how each affects the organisation.</li>
+            <li>Resistance: <b>analyse</b> the reasons (fear of job loss, fear of the unknown, skills worries, loss of status or pay, poor communication, bad past experience, habit). Explain <b>why</b> each one makes people resist.</li>
+            <li>Overcoming resistance: match the approach to the reason: <b>communicate and educate</b>, <b>involve staff</b>, <b>train and support</b>, <b>negotiate</b> (for example no compulsory redundancies), <b>phase it in</b>. Forcing change is a last resort and damages trust.</li>
+            <li>Innovation: name practices that <b>promote</b> it (time and budget for ideas, rewards, cross-team groups, no blame for failed trials, leaders who listen) and explain what an <b>intrapreneur</b> is.</li>
+            <li>Strategic planning: <b>long term</b>, set by senior managers, sets mission, objectives and strategies. It is <b>ongoing</b> because the environment keeps changing: review, update, repeat.</li>
+            <li>Force-field analysis: list <b>driving</b> and <b>restraining</b> forces, score them, compare the totals, then plan how to <b>weaken restraining forces</b> or strengthen driving ones. Draw the diagram if you can.</li>
+            <li>Contingency planning: a <b>back-up plan prepared in advance</b>. Crisis management is what you do <b>when</b> the crisis hits. Discuss the factors: <b>cost</b>, <b>time</b> and <b>risk</b> (likelihood and impact).</li>
+            <li>Show every <b>formula and working</b>: force-field totals, growth needed, payback period, expected loss, crisis loss.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Action verbs</h2></div><p>Meanings from the specification's glossary of action verbs, which will be aligned with the exam's command words.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Business and financial literacy</p><h2>Numbers trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="decimal" placeholder="Your answer" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Which kind of planning is it?</h2></div></div>
+          <canvas id="predC" aria-label="The kind of planning, shown after you check"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts">
+            <div class="btns" data-g="0"><button data-a="SP">Strategic plan</button><button data-a="FF">Force-field analysis</button><button data-a="CP">Contingency plan</button><button data-a="CM">Crisis management</button></div>
+          </div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">40% of your grade</p><h2>Investigation skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Skills the Business Alive Investigative Study rewards (from the Investigating Business strand). Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term in this chapter. Learn the definitions: "define" and "outline" questions reward precise wording.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: force-field, contingency, intrapreneur…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= CHEAT SHEET ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Cheat sheet</h2></div><p>The whole chapter on one page, plus the numbers you might meet in a planning question.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill">Change (LO 3.4.1)</span><span class="big">Internal · External</span><dl><dt>Internal</dt><dd>new leader, restructuring, new technology, new products, growth, mergers</dd><dt>External</dt><dd>PESTLE: political, economic, social, technological, legal, environmental; competitors</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Resistance (LO 3.4.2)</span><span class="big">Fear · Skills · Status · Habit · Not told why</span><dl><dt>Also</dt><dd>job security, the unknown, bad past experience, extra workload, loss of pay or overtime</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Overcoming it (LO 3.4.4)</span><span class="big">Explain · Involve · Train · Negotiate · Phase it in</span><dl><dt>Last resort</dt><dd>imposing change: quick but damages trust</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Innovation (LO 3.4.3)</span><span class="big">Time · Budget · Rewards · No blame · Mixed teams</span><dl><dt>Intrapreneur</dt><dd>an employee who thinks and acts like an entrepreneur inside the organisation</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Strategic planning (LO 3.4.5, 3.4.6)</span><span class="big">Where are we? Where do we want to be? How? Review.</span><dl><dt>Steps</dt><dd>SWOT → mission → objectives → strategies → implement → review</dd><dt>Benefits</dt><dd>direction, coordination, resources, motivation, spotting change early, measuring progress</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Force-field (LO 3.4.7)</span><span class="big">Driving forces v restraining forces</span><dl><dt>Steps</dt><dd>describe the change → list forces → score 1 to 5 → total → plan actions</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Contingency (LO 3.4.8)</span><span class="big">Plan B, made in advance</span><dl><dt>Crisis management</dt><dd>before: plan and test · during: crisis team acts and communicates · after: review</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Factors (LO 3.4.9)</span><span class="big">Cost · Time · Risk</span><dl><dt>Also</dt><dd>who is responsible, communication, legal duties, staff training, testing and updating</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Numbers</span><span class="big">Net force = total driving − total restraining</span><div class="ex">15 − 17 = −2: not yet</div></div>
+        <div class="panel fcell"><span class="pill a">Numbers</span><span class="big">Growth needed = (target − now) ÷ now × 100</span><div class="ex">(575 000 − 500 000) ÷ 500 000 × 100 = 15%</div></div>
+        <div class="panel fcell"><span class="pill a">Numbers</span><span class="big">Payback = cost ÷ yearly saving</span><div class="ex">€1 200 000 ÷ €300 000 = 4 years</div></div>
+        <div class="panel fcell"><span class="pill a">Numbers</span><span class="big">Expected loss = likelihood × loss</span><div class="ex">5% × €200 000 = €10 000 a year</div></div>
+        <div class="panel fcell"><span class="pill a">Numbers</span><span class="big">Crisis loss = days × daily sales × share lost</span><div class="ex">5 × €20 000 × 75% = €75 000</div></div>
+      </div>
+      <footer>
+        <p>Built on Strand 3, topic 4 of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/business/" target="_blank" rel="noopener">Leaving Certificate Business Specification</a> (NCCA, for introduction September 2025). Learning outcomes, the "students learn about" points and the definition of force-field analysis are quoted from the specification. Sliabh Dairy, scenarios, survey data, scores and euro figures are illustrative unless stated. Real cases are described in general terms: check a current source for details.</p>
+      </footer>
+    </section>
+  </main>
+
+</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--cream","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("bs-theme","auto"), font = store.get("bs-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("bs-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("bs-font",font); applyFont(); });
+/* ---------- icons + topics ---------- */
+const ICON = {
+  change:'<path d="M4 12a8 8 0 0114-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
+  resist:'<path d="M5 12h9"/><path d="M11 8l4 4-4 4"/><rect x="16" y="4" width="4" height="16" rx="1.5"/>',
+  innov:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
+  strategic:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  forcefield:'<path d="M12 3v18"/><path d="M2 8h7M6 5l3 3-3 3"/><path d="M22 16h-7M18 13l-3 3 3 3"/>',
+  contingency:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  cloud:'<path d="M7 18a5 5 0 01-.5-10A6 6 0 0118 9a4.5 4.5 0 01-1 9z"/>',
+  gov:'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M12 3l9 5H3z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0112 0M14 20a4 4 0 017 0"/>',
+  alarm:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  ship:'<path d="M3 17l2 4h14l2-4z"/><path d="M5 17V9h14v8"/><path d="M9 9V5h6v4"/>',
+  camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>',
+  storm:'<path d="M7 15a5 5 0 01-.5-10A6 6 0 0118 6a4.5 4.5 0 01-1 9"/><path d="M13 12l-3 5h4l-3 5"/>',
+  weather:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  food:'<path d="M5 11h14l-1.5 9h-11z"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"change", name:"Changes an organisation meets", short:"The internal and external changes an organisation meets through its lifetime, from start-up to maturity and renewal.", tint:"var(--blush)"},
+  {id:"resist", name:"Resistance to change", short:"Why people resist change, and the approaches that help overcome it: explain, involve, train, negotiate and phase it in.", tint:"var(--apricot)"},
+  {id:"innov", name:"Innovation and intrapreneurship", short:"The practices that promote innovation and entrepreneurial or intrapreneurial thinking, and the ones that block it.", tint:"var(--sage)"},
+  {id:"strategic", name:"Strategic planning", short:"What strategic planning is, why it must be an ongoing process, and the benefits it brings to an organisation.", tint:"var(--cream)"},
+  {id:"forcefield", name:"Force-field analysis", short:"Planning for change: weigh the driving forces against the restraining forces, then plan how to tip the balance.", tint:"var(--blush)"},
+  {id:"contingency", name:"Contingency planning", short:"Back-up plans for a crisis, local or national, and the factors to consider: cost, time and risk.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LOS = [
+  ["3.4.1","outline the internal and external changes that organisations encounter through their lifetime."],
+  ["3.4.2","analyse the reasons for resistance to change in an organisation."],
+  ["3.4.3","identify the practices that promote innovation and entrepreneurial/intrapreneurial thinking."],
+  ["3.4.4","outline a range of approaches which may help to overcome resistance to change."],
+  ["3.4.5","outline what is meant by strategic planning and appreciate the importance of strategic planning as an ongoing process."],
+  ["3.4.6","describe the benefit of strategic planning for an organisation."],
+  ["3.4.7","explain the importance of planning for change and discuss how a force-field analysis could support strategically planning for change in an organisation."],
+  ["3.4.8","explain what is meant by contingency planning in terms of crisis management in an organisation."],
+  ["3.4.9","discuss the factors that should be considered when developing a contingency plan."],
+];
+
+/* ---------- glossary: [term, also known as, definition, topic, key line] ---------- */
+const GLOSS = [
+  ["Change","","Any move from the way an organisation does things now to a new way: new people, products, technology, structures or markets.","change"],
+  ["Internal change","","A change that starts inside the organisation, usually its own decision: a new leader, restructuring, new technology, a new product or growth.","change"],
+  ["External change","","A change that comes from outside the organisation and that it can't control: economic, legal, social, technological, environmental or competitive.","change"],
+  ["PESTLE","","A checklist for external change: Political, Economic, Social, Technological, Legal and Environmental factors.","change","Political · Economic · Social · Technological · Legal · Environmental"],
+  ["Organisational life cycle","","The stages an organisation goes through: start-up, growth, maturity, then decline or renewal. Each stage brings different changes.","change"],
+  ["Restructuring","","Changing how an organisation is organised, for example cutting layers of management or merging departments.","change"],
+  ["Automation","","Using machines or computer systems to do work that people used to do.","change"],
+  ["Environmental scanning","","Watching the outside world (markets, competitors, laws, technology) to spot changes early.","change"],
+  ["Resistance to change","","When people oppose or are slow to accept a change, openly or quietly.","resist"],
+  ["Fear of the unknown","","Worry about a change because people don't know how it will affect them. A common reason for resistance.","resist"],
+  ["Job security","","Confidence that you will keep your job. Changes such as automation can threaten it and cause resistance.","resist"],
+  ["Consultation","","Asking staff for their views before a decision is made and taking those views into account.","resist"],
+  ["Participation","","Involving staff in planning and carrying out a change, so they help shape it.","resist"],
+  ["Communication and education","","Explaining why a change is needed, what will happen and how it affects people, before and during the change.","resist"],
+  ["Training and support","","Giving staff the skills and help they need to cope with a change.","resist"],
+  ["Negotiation","","Bargaining with staff or their union to agree the terms of a change, for example no compulsory redundancies.","resist"],
+  ["Redeployment","","Moving an employee to a different job in the same organisation instead of making them redundant.","resist"],
+  ["Coercion","","Forcing a change on people, for example \"accept it or leave\". It can be quick but damages trust and morale.","resist"],
+  ["Change agent","","A person who leads and champions a change, helping others to understand and accept it.","resist"],
+  ["Pilot","","Trying a change with one team or site first before rolling it out to everyone.","resist"],
+  ["Innovation","","Turning a new idea into a new or better product, service or process that adds value.","innov"],
+  ["Product innovation","","A new or improved good or service.","innov"],
+  ["Process innovation","","A new or improved way of making or delivering something.","innov"],
+  ["Intrapreneur","","An employee who thinks and acts like an entrepreneur inside an organisation: spotting opportunities, taking initiative and developing new ideas.","innov"],
+  ["Intrapreneurship","","Entrepreneurial thinking and action by employees within an existing organisation.","innov"],
+  ["Entrepreneurial thinking","","Spotting opportunities, being creative, taking calculated risks and acting on ideas.","innov"],
+  ["Ideas scheme","","A system that collects, reviews and rewards suggestions from staff.","innov"],
+  ["Innovation time","","Working time that staff can spend on their own improvement ideas.","innov"],
+  ["Organisational culture","","The shared values, beliefs and ways of doing things in an organisation: \"the way we do things around here\".","innov"],
+  ["Design thinking","","An innovative, non-linear approach to the development of products and services which focuses on solutions for the end user. (Specification glossary.)","innov"],
+  ["Strategic planning","","Long-term planning by senior managers that sets where the organisation wants to be (its mission and objectives) and how it will get there. It is reviewed and updated all the time.","strategic","Where are we? → Where do we want to be? → How? → Review"],
+  ["Mission statement","","A short statement of the organisation's purpose: what it does, for whom, and its values.","strategic"],
+  ["Vision","","A picture of what the organisation wants to become in the long term.","strategic"],
+  ["Objective","","A specific target the organisation aims to reach, ideally SMART.","strategic"],
+  ["SMART","","Objectives that are Specific, Measurable, Achievable, Realistic and Time-bound.","strategic"],
+  ["SWOT analysis","","A review of the organisation's internal Strengths and Weaknesses and its external Opportunities and Threats.","strategic"],
+  ["Strategy","","The long-term approach chosen to reach the objectives, for example growing exports or launching new products.","strategic"],
+  ["Tactical plan","","A medium-term plan for part of the business (usually 1 to 2 years) that helps carry out the strategy.","strategic"],
+  ["Operational plan","","A short-term, detailed plan for day-to-day work.","strategic"],
+  ["Review","","Checking progress against the plan and updating it when things change.","strategic"],
+  ["Force-field analysis","","A force-field analysis is an approach used to identify and analyse forces which drive and inhibit change. Forces can be both internal and external. (Specification glossary.) The idea comes from the psychologist Kurt Lewin.","forcefield","Net force = total driving − total restraining"],
+  ["Driving force","","A force that pushes for a change, for example rising costs, competitors or customer demand.","forcefield"],
+  ["Restraining force","","A force that holds a change back, for example staff fears, cost or a lack of skills.","forcefield"],
+  ["Net force","","Total driving forces minus total restraining forces. Positive: the change is more likely to succeed.","forcefield"],
+  ["Payback period","","The time it takes for an investment to pay back its cost from the savings or profit it brings.","forcefield","Payback = cost ÷ yearly saving"],
+  ["Contingency plan","","A back-up plan, prepared in advance, for what the organisation will do if something goes wrong.","contingency"],
+  ["Crisis","","A sudden, serious event that threatens the organisation, its people or its reputation, such as a fire, flood, cyber attack or product recall.","contingency"],
+  ["Crisis management","","The actions an organisation takes to deal with a crisis when it happens: a crisis team decides, acts and communicates, then reviews afterwards.","contingency"],
+  ["Crisis team","","A small group of managers named in advance to take charge, make decisions and communicate during a crisis.","contingency"],
+  ["Business continuity","","Keeping the most important parts of the business running during and after a crisis.","contingency"],
+  ["Risk","","The chance that something will go wrong, combined with how much harm it would do.","contingency"],
+  ["Likelihood","","How probable it is that an event will happen, often as a percentage a year.","contingency"],
+  ["Impact","","How much damage an event would do if it happened.","contingency"],
+  ["Expected loss","","Likelihood × loss: the average yearly cost of a risk, used to compare it with the cost of a contingency measure.","contingency","Expected loss = likelihood × loss"],
+  ["Business interruption insurance","","Insurance that pays some of the profit lost when a business can't trade because of an insured event such as a fire or flood.","contingency"],
+  ["Product recall","","Asking customers and shops to return or destroy a product because it may be unsafe.","contingency"],
+  ["Traceability","","Being able to track each batch of a product from its raw materials to the customer, so a recall can be targeted.","contingency"],
+  ["Backup","","A spare copy of data, stored separately (ideally offline), so systems can be restored after a failure or attack.","contingency"],
+];
+const GL_LINKS = [["internal change","Internal change"],["external change","External change"],["PESTLE","PESTLE",true],["life cycle","Organisational life cycle"],["restructur","Restructuring"],["automat","Automation"],["scanning","Environmental scanning"],["resist","Resistance to change"],["unknown","Fear of the unknown"],["job security","Job security"],["consult","Consultation"],["involv","Participation"],["redeploy","Redeployment"],["negotiat","Negotiation"],["coerc","Coercion"],["change agent","Change agent"],["pilot","Pilot"],["intrapreneur","Intrapreneur"],["innovation time","Innovation time"],["ideas scheme","Ideas scheme"],["culture","Organisational culture"],["design thinking","Design thinking"],["mission","Mission statement"],["vision","Vision"],["SMART","SMART",true],["SWOT","SWOT analysis",true],["objective","Objective"],["tactical","Tactical plan"],["operational","Operational plan"],["driving force","Driving force"],["restraining force","Restraining force"],["net force","Net force"],["payback","Payback period"],["contingency plan","Contingency plan"],["crisis team","Crisis team"],["crisis management","Crisis management"],["continuity","Business continuity"],["likelihood","Likelihood"],["expected loss","Expected loss"],["interruption","Business interruption insurance"],["recall","Product recall"],["traceab","Traceability"],["backup","Backup"]];
+GLOSS.forEach((g,i)=>{ GLOSS[i]={t:g[0],aka:g[1],d:g[2],topic:g[3],f:g[4],id:"g-"+g[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")}; });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\w*)(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rrect(ctx,x,y,w,h,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.roundRect? ctx.roundRect(x,y,w,h,r) : ctx.rect(x,y,w,h); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function arrow(ctx,x1,y1,x2,y2,col,w=3,dash){ line(ctx,x1,y1,x2,y2,col,w,dash); const a=Math.atan2(y2-y1,x2-x1), s=8+w; ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-s*Math.cos(a-0.45),y2-s*Math.sin(a-0.45)); ctx.lineTo(x2-s*Math.cos(a+0.45),y2-s*Math.sin(a+0.45)); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const n0 = x => Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const eur = x => "€"+n0(x);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function wrapText(ctx,str,maxW){ const words=str.split(" "), out=[]; let cur=""; words.forEach(wd=>{ const t=cur?cur+" "+wd:wd; if(ctx.measureText(t).width>maxW && cur){ out.push(cur); cur=wd; } else cur=t; }); if(cur) out.push(cur); return out; }
+const f2 = x => x.toFixed(2);
+// box with centred (wrapped) label
+function box(ctx,cx,cy,bw,bh,label,fill,stroke,col,fs){ rrect(ctx,cx-bw/2,cy-bh/2,bw,bh,12,fill,stroke,2); ctx.save(); ctx.font=F(fs); const ls=wrapText(ctx,label,bw-10); ctx.restore(); ls.forEach((s,i)=>text(ctx,s,cx,cy+(i-(ls.length-1)/2)*(fs+3)+fs*0.35,col,F(fs),"center")); }
+const fm = x => f2(x).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const sgn = v => (v>0?"+€":v<0?"−€":"€")+Math.abs(Math.round(v*100)/100);
+
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+/* ================= VIEWS / NAVIGATION ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "change", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML=LOS.map((s,i)=>`<li><label><input type="checkbox" id="lo${i+1}"><span class="mono">${s[0]}</span><span>${s[1]}</span></label></li>`).join(""); const loIds=LOS.map((s,i)=>"lo"+(i+1)); const loState=store.get("b34-lo",{});
+loIds.forEach(id=>{ $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("b34-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=loIds.filter(id=>$(id).checked).length; $("stLO").textContent=`${lo}/${loIds.length}`; $("stLOb").style.width=(lo/loIds.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("b34-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+/* ================= LEARN ================= */
+const LEARN = {
+  change:{ vis:[["life",{}]], cap:"Sliabh Dairy over 20 years (illustrative): external changes such as price squeezes, Brexit checks and energy costs sit above the sales curve; its own internal changes sit below.",
+    keys:[["🔄","Every organisation meets change through its lifetime. At start-up it changes fast as it finds its market; in growth it adds staff, products and premises; at maturity it must keep costs down and renew itself, or decline."],["🏠","Internal changes start inside: a new leader or owner, restructuring (fewer layers of management, merged departments), new technology or automation, new products, moving premises, growth by merger or takeover, new ways of working such as blended work."],["🌍","External changes come from outside and can't be controlled, only managed. Use PESTLE: political (new government policy, Brexit), economic (interest rates, energy prices, recession), social (tastes, an ageing population), technological (AI, online shopping), legal (minimum wage, new regulations), environmental (climate rules, storms). Competitors are external too."]],
+    f:"Internal = inside, its own decision · External = outside (PESTLE)", mistake:"Calling a firm's response an external change. Energy prices rising is external; the firm deciding to install solar panels in response is internal." },
+  resist:{ vis:[["resist",{}]], cap:"Staff resisting a new automated packing line (illustrative). Explaining, involving, training and negotiating cut resistance by 70% and raise trust; imposing the change would cut resistance but damage trust.",
+    keys:[["😟","Reasons for resistance: fear of losing their job (job security), fear of the unknown, worry that they won't have the skills, loss of status, pay or overtime, not being told why the change is needed, a bad experience with the last change, and habit: people are comfortable with the old way."],["🤝","Overcoming it: communicate and educate (explain why, what and when, with questions); involve staff (participation and consultation, so they shape the change); train and support; negotiate (for example no compulsory redundancies, retraining and redeployment); phase it in with a pilot; use a trusted change agent."],["⚠","Forcing a change (coercion) may work quickly when time is short, but it damages trust and morale and can lead to conflict, absence or staff leaving. Match the approach to the reason: training fixes a skills worry, not fear of job losses."]],
+    f:"Reason → matching approach", mistake:"Listing reasons without analysing them. \"Analyse\" means explain why each reason makes people resist, and how it affects the organisation." },
+  innov:{ vis:[["ideas",{}]], cap:"A simulated survey of Sliabh's teams: teams given more innovation time each month tend to put forward more ideas a year.",
+    keys:[["💡","Innovation turns new ideas into new or better products, services or processes. Organisations need it to keep up with change. Entrepreneurial thinking means spotting opportunities, being creative and taking calculated risks."],["🧑‍🔧","An intrapreneur is an employee who thinks and acts like an entrepreneur inside the organisation. Practices that promote this: innovation time, a small budget to test ideas, an ideas scheme with rewards, cross-department teams, design thinking, customer feedback shared with everyone, and leaders who listen and reply."],["🚫","What blocks innovation: too many sign-offs, blame when a trial fails, \"we've always done it this way\", no time or money set aside, only senior staff allowed to suggest changes, ideas collected and never answered. A culture that accepts sensible failure is the key."]],
+    f:"Saving = ideas × % used × saving per idea", mistake:"Confusing an intrapreneur with an entrepreneur. An entrepreneur starts their own business; an intrapreneur innovates inside someone else's organisation." },
+  strategic:{ vis:[["strat",{}]], cap:"Sliabh's five-year plan (illustrative): after its biggest customer leaves in year 2, the firm that reviews its plan every year recovers far faster than the one that filed it away.",
+    keys:[["🎯","Strategic planning is long-term planning (usually 3 to 5 years or more) by senior managers. It asks: where are we now (SWOT)? Where do we want to be (vision, mission, objectives)? How will we get there (strategies and resources)? How are we doing (review)?"],["🔁","It must be an ongoing process, not a document that is written once and filed. The environment keeps changing, so the plan is reviewed regularly and updated. That is how it supports leading and managing change: change is spotted early and planned for."],["✅","Benefits: a clear direction everyone understands; coordination between departments; resources (money, people, time) go where they matter; staff are motivated by clear goals; threats and opportunities are spotted early; progress can be measured; lenders and investors gain confidence."]],
+    f:"SWOT → mission → objectives → strategies → implement → review", mistake:"Describing strategic planning as a one-off. Always say it is ongoing: reviewed and updated as the environment changes." },
+  forcefield:{ vis:[["force",{}]], cap:"Should Sliabh install an automated packing line? Driving forces total 15 and restraining forces 17, so it should not go ahead yet. Promising redeployment and installing in the summer shutdown weaken the restraining forces and tip the balance to +5.",
+    keys:[["⚖","A force-field analysis is an approach used to identify and analyse forces which drive and inhibit change. Forces can be both internal and external. (Specification.) Driving forces push for the change; restraining forces hold it back."],["🧮","Steps: describe the change; list the driving forces and the restraining forces; score each from 1 (weak) to 5 (strong); total each side. If driving is greater, the change is more likely to succeed. Then plan actions to strengthen driving forces or, often better, weaken restraining forces."],["🧭","Why plan for change? Unplanned change brings resistance, wasted money and disruption. A force-field analysis supports strategic planning because it makes managers think about people as well as costs, shows where resistance will come from, and turns the decision into a plan of action."]],
+    f:"Net force = total driving − total restraining", mistake:"Only adding up the scores. The marks are in explaining the forces and how management can weaken the restraining ones." },
+  contingency:{ vis:[["recover",{}]], cap:"A flood at Sliabh (illustrative): without a plan output falls to zero and takes 30 days to recover. A partner-plant agreement and a crisis team make the drop smaller and the recovery much faster.",
+    keys:[["🛟","A contingency plan is a back-up plan prepared in advance for something that might go wrong: a fire, flood, storm, cyber attack, supplier failure, product recall, strike or pandemic. Crises can be local (one plant) or national (a storm, a pandemic)."],["🚨","Crisis management is what happens when the crisis hits. Before: identify risks, write and test the plan, train staff. During: the crisis team takes charge, protects people, puts Plan B into action and communicates quickly with staff, customers, the media and regulators. After: review and improve the plan."],["🧾","Factors to consider: cost (generators, insurance, backups, spare stock), time (how quickly the business must recover, how long the plan takes to set up and test) and risk (likelihood × impact for each threat). Also who is responsible, communication, legal duties, and keeping the plan up to date."]],
+    f:"Expected loss = likelihood × loss", mistake:"Confusing a contingency plan with crisis management. The plan is made in advance; crisis management is the action taken during the crisis, using the plan." },
+};
+/* ================= INFOGRAPHICS ================= */
+const TINTS = ["var(--blush)","var(--apricot)","var(--sage)","var(--cream)"];
+const BIZ = [
+  {n:"Invented it, then resisted it", ic:"camera", chip:["Resistance to change","real"], who:"Kodak, the American photography company.", job:"A Kodak engineer built one of the first digital cameras in 1975, but the company kept relying on its profitable film business while digital photography took off. Kodak filed for bankruptcy protection in 2012.", ie:"Even a strong firm fails if it resists an external technological change. Strategic plans must be reviewed as the market moves."},
+  {n:"Time to tinker", ic:"innov", chip:["Intrapreneurship","real"], who:"3M, the American manufacturer.", job:"3M has long encouraged staff to spend part of their working time on their own ideas. Post-it Notes grew out of this culture when two employees found a use for a weak adhesive.", ie:"Innovation time and a culture that tolerates failure turn employees into intrapreneurs."},
+  {n:"A recall that rebuilt trust", ic:"food", chip:["Crisis management","real"], who:"Johnson & Johnson, USA, 1982.", job:"After capsules of its Tylenol painkiller were poisoned in shops in Chicago, the company recalled the product nationwide, warned the public, and brought it back in new tamper-evident packaging.", ie:"Acting quickly, putting safety first and communicating openly can protect a brand in a crisis."},
+  {n:"One ship blocks world trade", ic:"ship", chip:["Contingency planning","real"], who:"The Suez Canal, March 2021.", job:"A huge container ship, the Ever Given, ran aground and blocked the canal for about six days. Hundreds of ships queued and deliveries to European businesses were delayed for weeks.", ie:"Firms with backup suppliers, spare stock or other routes coped better. A national or global crisis can hit a small local firm."},
+  {n:"Ireland's biggest power cut", ic:"storm", chip:["Local and national crisis","real"], who:"Storm Éowyn, Ireland, January 2025.", job:"A red-warning storm left hundreds of thousands of homes, farms and businesses without power, some for more than a week, and cut water and phone services in places.", ie:"Generators, offline systems and a plan for staff and customers decide which businesses can keep trading."},
+  {n:"Switching lines in a pandemic", ic:"chart", chip:["Adapting to change","real"], who:"Irish distilleries and breweries, 2020.", job:"When COVID-19 closed pubs and restaurants, several Irish drinks producers switched part of their production to hand sanitiser for hospitals and the public.", ie:"A flexible plan and an innovative culture let a business respond to sudden external change."},
+];
+$("cases").innerHTML = BIZ.map((c,k)=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${TINTS[k%4]}">${svg(c.ic)}</div><h3>${c.n}</h3></div><div class="chips">${chipsHTML([c.chip])}</div><p><b>Who:</b> ${c.who}</p><p><b>What happened:</b> ${c.job}</p><p><b>Lesson:</b> ${c.ie}</p></div>`).join("");
+const IMPACTS = [
+  ["chart","Data for planning","Sales dashboards and customer data show trends early, so the strategic plan can be reviewed with evidence, not guesses.","var(--blush)"],
+  ["innov","AI forecasting","AI tools can forecast demand and test \"what if\" scenarios. Managers still need to check the results and decide.","var(--apricot)"],
+  ["cloud","Cloud backups","Data stored in the cloud and offline can be restored after a fire, flood or cyber attack, and staff can work from anywhere.","var(--sage)"],
+  ["people","Digital change needs people","New systems fail if staff aren't trained, involved and supported. Digital transformation is a change to manage like any other.","var(--cream)"],
+];
+$("impacts").innerHTML = IMPACTS.map(([i,t,p,tn])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${t}</h3></div><p>${p}</p></div>`).join("");
+const AROUND = [
+  ["gov","Enterprise Ireland","Supports Irish exporters with advice and grants, including help with strategic planning, innovation, digitalisation and lean improvement.",[["Strategy and innovation","real"]],"var(--blush)"],
+  ["people","Local Enterprise Offices (LEOs)","Offer small businesses mentoring, training and business planning support in every county.",[["Planning support","real"]],"var(--apricot)"],
+  ["food","Food Safety Authority of Ireland (FSAI)","Publishes food alerts and works with businesses on product recalls when food may be unsafe.",[["Recalls","real"]],"var(--sage)"],
+  ["weather","Met Éireann","The national weather service issues weather warnings so businesses can act on their contingency plans in time.",[["Early warning","real"]],"var(--cream)"],
+  ["lock","National Cyber Security Centre (NCSC)","Gives guidance and alerts to help organisations prepare for and respond to cyber attacks.",[["Cyber resilience","real"]],"var(--blush)"],
+  ["chart","Central Statistics Office (CSO)","Publishes data on prices, employment, trade and population that firms use to scan the external environment.",[["Evidence for planning","real"]],"var(--sage)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"change",label:"Change",col:"var(--blush)",leaves:[["Internal","Its own decisions: leader, structure, tech."],["External","PESTLE and competitors."],["Life cycle","Start-up, growth, maturity, renewal."],["Response","Change often answers change."]]},
+  {id:"resist",label:"Resistance",col:"var(--apricot)",leaves:[["Fear","Job security, the unknown."],["Skills","Can I do the new job?"],["Explain & involve","Communicate, consult, participate."],["Train & negotiate","Support, redeploy, phase it in."]]},
+  {id:"innov",label:"Innovation",col:"var(--sage)",leaves:[["Intrapreneur","Entrepreneur inside the firm."],["Time & budget","Room to test ideas."],["No blame","Failure is learning."],["Blockers","Sign-offs, \"always done it this way\"."]]},
+  {id:"strategic",label:"Strategic plan",col:"var(--cream)",leaves:[["Long term","3 to 5 years, senior managers."],["SWOT","Where are we now?"],["Ongoing","Review and update."],["Benefits","Direction, resources, early warning."]]},
+  {id:"forcefield",label:"Force-field",col:"var(--blush)",leaves:[["Driving","Forces for the change."],["Restraining","Forces against it."],["Score","1 to 5, then total."],["Tip it","Weaken restraining forces."]]},
+  {id:"contingency",label:"Contingency",col:"var(--sage)",leaves:[["Plan B","Made in advance."],["Crisis team","Decide, act, communicate."],["Cost & time","What it costs, how fast."],["Risk","Likelihood × impact."]]},
+];
+
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["change","What is the difference between internal and external change?","Internal change starts inside the organisation (its own decisions, e.g. a new leader or new technology). External change comes from outside and can't be controlled (e.g. interest rates, new laws, competitors)."],
+  ["change","Give three internal changes an organisation may meet.","Any three: new leader or owner, restructuring, new technology or automation, new products, moving premises, merger or takeover, new ways of working."],
+  ["change","What does PESTLE stand for?","Political, Economic, Social, Technological, Legal, Environmental: headings for external change."],
+  ["change","Name the stages of the organisational life cycle.","Start-up, growth, maturity, then decline or renewal."],
+  ["change","Give an example of an external social change for a food firm.","Customers switching to plant-based or healthier foods, or wanting less plastic packaging."],
+  ["resist","Give four reasons why employees resist change.","Any four: fear of losing their job, fear of the unknown, worry about skills, loss of status, pay or overtime, not told why, bad past experience, habit."],
+  ["resist","Why does poor communication cause resistance?","If people aren't told why a change is needed and how it affects them, rumours and fear fill the gap, so they oppose it."],
+  ["resist","Name five approaches to overcoming resistance to change.","Communicate and educate, involve staff (participation and consultation), train and support, negotiate (e.g. no compulsory redundancies), phase it in with a pilot."],
+  ["resist","Which approach best tackles fear of job losses?","Negotiation: for example a promise of retraining and redeployment with no compulsory redundancies."],
+  ["resist","What is a risk of forcing change on staff?","It may work quickly but damages trust and morale, and can lead to conflict, absence, work-to-rule or staff leaving."],
+  ["resist","What is a pilot?","Trying a change with one team or site first, so problems are fixed and others see it working before it is rolled out."],
+  ["innov","What is an intrapreneur?","An employee who thinks and acts like an entrepreneur inside an organisation, spotting opportunities and developing new ideas."],
+  ["innov","Give four practices that promote innovation.","Any four: innovation time, a budget to test ideas, ideas scheme with rewards, cross-department teams, no blame for failed trials, sharing customer feedback, design thinking, leaders who listen."],
+  ["innov","Give two things that block innovation.","Any two: too many sign-offs, blame for failure, \"we've always done it this way\", no time or money for ideas, only senior staff can suggest changes, ideas never answered."],
+  ["innov","Product innovation v process innovation?","Product: a new or better good or service. Process: a new or better way of making or delivering it."],
+  ["strategic","What is strategic planning?","Long-term planning by senior managers that sets where the organisation wants to be (mission, objectives) and how it will get there. It is reviewed and updated all the time."],
+  ["strategic","Why must strategic planning be an ongoing process?","The environment keeps changing (competitors, customers, laws, technology), so the plan must be reviewed and updated to stay useful."],
+  ["strategic","Give four benefits of strategic planning.","Any four: clear direction, coordination, better use of resources, motivation through clear goals, spotting threats and opportunities early, measuring progress, confidence for lenders and investors."],
+  ["strategic","What are the four questions behind a strategic plan?","Where are we now? Where do we want to be? How will we get there? How are we doing?"],
+  ["strategic","What is a SWOT analysis?","A review of internal Strengths and Weaknesses and external Opportunities and Threats."],
+  ["strategic","Strategic, tactical and operational plans: what's the difference?","Strategic: long term, whole organisation, senior managers. Tactical: medium term, part of the business. Operational: short term, day-to-day detail."],
+  ["forcefield","What is a force-field analysis? (spec)","An approach used to identify and analyse forces which drive and inhibit change. Forces can be both internal and external."],
+  ["forcefield","Driving force v restraining force?","Driving forces push for the change; restraining forces hold it back."],
+  ["forcefield","List the steps in a force-field analysis.","Describe the change, list driving and restraining forces, score each 1 to 5, total each side, plan actions to strengthen driving or weaken restraining forces."],
+  ["forcefield","How does a force-field analysis support strategic planning for change?","It shows where support and resistance will come from, makes managers consider people as well as costs, and turns the decision into an action plan."],
+  ["forcefield","Driving forces total 15 and restraining forces total 17. What should management do?","Not go ahead yet: weaken restraining forces (e.g. retraining promise, training, phasing) or strengthen driving forces, then re-score."],
+  ["contingency","What is a contingency plan?","A back-up plan prepared in advance for what the organisation will do if something goes wrong."],
+  ["contingency","What is crisis management?","The actions taken when a crisis happens: the crisis team takes charge, protects people, puts the plan into action, communicates, then reviews afterwards."],
+  ["contingency","What three factors does the spec name for a contingency plan?","Cost, time and risk."],
+  ["contingency","How do you calculate expected loss?","Likelihood × loss, e.g. 5% × €200 000 = €10 000 a year."],
+  ["contingency","Give a local and a national crisis.","Local: a fire or flood at the plant, a product recall. National: a storm, a pandemic, a nationwide cyber attack or fuel shortage."],
+];
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Planning</text><text x="${cx}" y="${cy+22}" text-anchor="middle">for change</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+
+let fcKnown = store.get("b34-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter((c,j)=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("b34-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("b34-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ shuffle(fcOrder); fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("b34-fc",fcKnown); fcBuild(); });
+fcBuild();
+const QUIZ = [
+  ["change","Which of these is an external change for a business?",["A new managing director is appointed","Interest rates rise","The firm launches a new product","The firm installs a new computer system"],1,"Interest rates are set outside the business: an economic, external change. The others are the firm's own decisions."],
+  ["change","Which of these is an internal change?",["The minimum wage rises","A competitor opens nearby","The business cuts a layer of management","New EU food-labelling rules"],2,"Restructuring is the organisation's own decision, so it is internal."],
+  ["change","Customers start to prefer plant-based foods. Under PESTLE, this external change is:",["Political","Social","Legal","Technological"],1,"Changes in tastes and lifestyles are social factors."],
+  ["change","At which stage of the life cycle must a business renew itself or face decline?",["Start-up","Growth","Maturity","Before it starts"],2,"At maturity sales level off; without renewal (new products, markets or ways of working) decline follows."],
+  ["resist","Which is a common reason employees resist change?",["Fear of losing their job","A pay rise","Clear communication","Being consulted"],0,"Job security is one of the biggest reasons for resistance."],
+  ["resist","Staff worry they won't be able to use a new computer system. The best approach is:",["Impose it quickly","Training and support","Cut their pay","Say nothing"],1,"A skills worry is tackled by training and support."],
+  ["resist","Involving staff in planning a change mainly helps because:",["It costs nothing","People are less likely to resist a change they helped shape","It removes the need for training","It means managers don't need to decide"],1,"Participation gives staff ownership and uses their knowledge, so resistance falls."],
+  ["resist","Forcing a change on staff (\"accept it or leave\") may:",["Build long-term trust","Get quick compliance but damage trust and morale","Always be the best approach","Remove resistance for good"],1,"Coercion can be quick but often causes distrust, conflict and staff leaving."],
+  ["innov","An intrapreneur is:",["Someone who starts their own business","An employee who acts like an entrepreneur inside an organisation","A government grant officer","A shareholder"],1,"Intrapreneurs innovate inside an existing organisation."],
+  ["innov","Which practice promotes innovation?",["Blaming staff when a trial fails","Giving staff time and a small budget to test ideas","Needing five sign-offs for every idea","Letting only the MD suggest changes"],1,"Time and money to test ideas encourage intrapreneurial thinking; the others block it."],
+  ["innov","120 ideas are submitted. 15% are used, and each saves €3 000 on average. What is the total saving?",["€18 000","€54 000","€360 000","€45 000"],1,"120 × 15% = 18 ideas used; 18 × €3 000 = €54 000."],
+  ["strategic","Strategic planning is best described as:",["Planning what to do tomorrow","Long-term planning that sets where the organisation wants to be and how to get there","Planning only for a crisis","A plan written once and filed"],1,"Strategic plans are long term, set by senior managers, and reviewed all the time."],
+  ["strategic","Why should strategic planning be an ongoing process?",["So managers can avoid decisions","The environment keeps changing, so plans must be reviewed and updated","The law requires a new plan every month","It shouldn't be: one plan is enough"],1,"Customers, competitors, laws and technology change, so the plan must change with them."],
+  ["strategic","Which is a benefit of strategic planning?",["It guarantees profit","It gives everyone a clear direction and helps allocate resources","It removes all risk","The firm never needs to change"],1,"A plan gives direction and focus; it can't guarantee results or remove risk."],
+  ["strategic","Sales are €500 000. The target for next year is €575 000. What growth is needed?",["7.5%","15%","75%","13%"],1,"(575 000 − 500 000) ÷ 500 000 × 100 = 15%."],
+  ["forcefield","In a force-field analysis, forces that push for a change are called:",["Restraining forces","Driving forces","Contingency forces","Crisis forces"],1,"Driving forces push for change; restraining forces hold it back."],
+  ["forcefield","Driving forces total 14 and restraining forces total 18. This suggests:",["Go ahead now","The change will struggle unless restraining forces are weakened or driving forces strengthened","The analysis is wrong","Restraining forces don't matter"],1,"Net force = 14 − 18 = −4, so management should act on the forces before going ahead."],
+  ["forcefield","Promising retraining and no compulsory redundancies mainly:",["Strengthens a driving force","Weakens a restraining force (fear of job losses)","Has no effect","Is a contingency plan"],1,"It reduces the fear that holds the change back."],
+  ["forcefield","A machine costs €900 000 and saves €200 000 a year. What is the payback period?",["2.2 years","4.5 years","9 years","45 years"],1,"€900 000 ÷ €200 000 = 4.5 years."],
+  ["contingency","A contingency plan is:",["A plan for normal daily work","A back-up plan prepared in advance for something that might go wrong","A five-year strategy","A marketing plan"],1,"It is Plan B, made before anything goes wrong."],
+  ["contingency","Which factors does the specification say must be considered when developing a contingency plan?",["Cost, time and risk","Price, product and place","Only profit","Only the shareholders' views"],0,"The spec names cost, time and risk among a range of factors."],
+  ["contingency","A crisis has a 5% chance of happening each year and would cost €200 000. The expected loss a year is:",["€1 000","€10 000","€40 000","€100 000"],1,"5% × €200 000 = €10 000."],
+  ["contingency","Crisis management is:",["Avoiding every risk forever","The actions a business takes to deal with an emergency when it happens","Writing the annual accounts","Strategic planning"],1,"Crisis management is acting during the crisis, ideally using the contingency plan."],
+];
+// vary the position of the right answer
+QUIZ.forEach((q,i)=>{ const r=i%4, o=q[2], n=o.length; if(!r) return; q[2]=o.map((_,j)=>o[(j+r)%n]); q[3]=(q[3]-r+n)%n; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Outline","Give the main points; restrict to essential points of information.","Outline the internal and external changes that organisations encounter through their lifetime."],
+  ["Analyse","Study or examine something in detail, break down in order to bring out the essential elements or structure; identify parts and relationships, and to interpret information to reach conclusions.","Analyse the reasons for resistance to change at Sliabh Dairy."],
+  ["Identify","Recognise patterns, facts, or details; provide an answer from a number of possibilities; recognize and state briefly a distinguishing fact or feature.","Identify two practices that promote intrapreneurial thinking."],
+  ["Appreciate","Recognise the meaning, value, or importance of or have a practical understanding of.","Appreciate the importance of strategic planning as an ongoing process."],
+  ["Describe","Give a detailed account of the main points of a topic using words, diagrams, examples and/or images where appropriate.","Describe the benefits of strategic planning for an organisation."],
+  ["Explain","Give a detailed account including reasons or causes.","Explain what is meant by contingency planning in terms of crisis management."],
+  ["Discuss","Offer a considered, balanced review that includes a range of arguments, factors or hypotheses and is supported by appropriate evidence.","Discuss how a force-field analysis could support planning for change."],
+  ["Calculate","Obtain a numerical answer showing the relevant stages in the working.","Calculate the expected yearly loss from a flood at the plant."],
+];
+// Numbers trainer
+const r1 = x => Math.round(x*10)/10, r2 = x => Math.round(x*100)/100;
+const mf = x => Number.isInteger(r2(x))? n0(x) : fm(x);
+const pct = x => (Number.isInteger(r2(x))? String(r2(x)) : f2(x)).replace("-","−")+"%";
+const eurM = x => (x<0?"−€":"€")+mf(Math.abs(x));
+const dec = x => String(r2(x)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const FF_DN=["Rising labour costs","Customer demand","Competitors","Grant available","Less waste"], FF_RN=["Fear of job losses","Cost","Skills gap","Disruption","Union opposition"];
+const PTYPES = {
+  ff:{ name:"Force-field total", gen(){ const d=FF_DN.slice(0,4).map(()=>rnd(1,5)), r=FF_RN.slice(0,4).map(()=>rnd(1,5)), D=d.reduce((a,b)=>a+b,0), R=r.reduce((a,b)=>a+b,0), x=D-R;
+    return { q:`Managers score the forces for a new IT system from 1 to 5. Driving: ${FF_DN.slice(0,4).map((n,i)=>`${n.toLowerCase()} <b>${d[i]}</b>`).join(", ")}. Restraining: ${FF_RN.slice(0,4).map((n,i)=>`${n.toLowerCase()} <b>${r[i]}</b>`).join(", ")}. Calculate the net force (driving − restraining).`, ans:x, unit:"", steps:[`Total driving = ${d.join(" + ")} = ${D}`,`Total restraining = ${r.join(" + ")} = ${R}`,`Net force = ${D} − ${R} = <b>${String(x).replace("-","−")}</b> (${x>0?"driving forces are stronger: likely to succeed":x<0?"restraining forces are stronger: weaken them before going ahead":"balanced: no change will happen without action"})`] }; } },
+  grow:{ name:"Growth needed", gen(){ const s=pick([400000,500000,800000,1200000]), g=pick([5,10,15,20,25]), t=s*(1+g/100);
+    return { q:`A firm's sales are <b>€${n0(s)}</b>. Its strategic plan sets a target of <b>€${n0(t)}</b> for next year. Calculate the percentage growth needed.`, ans:g, unit:"%", steps:["Growth needed = (target − now) ÷ now × 100",`= (${n0(t)} − ${n0(s)}) ÷ ${n0(s)} × 100`,`= ${n0(t-s)} ÷ ${n0(s)} × 100 = <b>${g}%</b>`] }; } },
+  pay:{ name:"Payback period", gen(){ const c=pick([600000,900000,1200000,1500000]), s=pick([150000,200000,300000]), x=c/s;
+    return { q:`An automated packing line costs <b>€${n0(c)}</b>. It will save <b>€${n0(s)}</b> a year in labour and waste. Calculate the payback period.`, ans:x, unit:"years", steps:["Payback = cost ÷ yearly saving",`= €${n0(c)} ÷ €${n0(s)} = <b>${dec(x)} years</b>`] }; } },
+  exp:{ name:"Expected loss", gen(){ const p=pick([2,5,10,20]), l=pick([100000,250000,400000]), x=p/100*l;
+    return { q:`A cyber attack has a <b>${p}%</b> chance of happening in a year and would cost the business <b>€${n0(l)}</b>. Calculate the expected loss a year.`, ans:x, unit:"€", steps:["Expected loss = likelihood × loss",`= ${p}% × €${n0(l)} = <b>${eurM(x)}</b> a year`] }; } },
+  crisis:{ name:"Crisis loss", gen(){ const d=pick([3,5,7,10,14]), v=pick([12000,20000,25000,40000]), s=pick([50,75,100]), x=d*v*s/100;
+    return { q:`A storm cuts output for <b>${d}</b> days. The business normally sells <b>€${n0(v)}</b> a day, and it loses <b>${s}%</b> of its sales on those days. Calculate the sales lost.`, ans:x, unit:"€", steps:["Crisis loss = days × daily sales × share lost",`= ${d} × €${n0(v)} × ${s}% = <b>${eurM(x)}</b>`] }; } },
+  train:{ name:"Cost of retraining", gen(){ const n=pick([12,20,30,45]), c=pick([800,1200,1500]), g=pick([0,25,50]), tot=n*c, x=tot*(100-g)/100;
+    return { q:`To overcome resistance, <b>${n}</b> staff are retrained at <b>€${n0(c)}</b> each. A grant covers <b>${g}%</b> of the cost. Calculate the cost to the business.`, ans:x, unit:"€", steps:[`Total cost = ${n} × €${n0(c)} = €${n0(tot)}`,g?`Business pays ${100-g}%: €${n0(tot)} × ${100-g}% = <b>${eurM(x)}</b>`:`No grant, so the business pays it all: <b>${eurM(x)}</b>`] }; } },
+  ideas:{ name:"Ideas scheme saving", gen(){ const n=pick([40,60,120,200]), u=pick([10,15,20,25]), s=pick([2000,3000,5000]), k=n*u/100, x=k*s;
+    return { q:`Staff submit <b>${n}</b> ideas to an ideas scheme. <b>${u}%</b> are used, and each saves <b>€${n0(s)}</b> a year on average. Calculate the total yearly saving.`, ans:x, unit:"€", steps:[`Ideas used = ${n} × ${u}% = ${k}`,`Saving = ${k} × €${n0(s)} = <b>${eurM(x)}</b>`] }; } },
+};
+// Which kind of planning is it? [statement, key, why]
+const PNAME = {SP:["Strategic plan","Long-term direction for the whole organisation, reviewed all the time.","cream"],FF:["Force-field analysis","Weighing the forces for and against a change.","blush"],CP:["Contingency plan","A back-up plan made in advance.","sage"],CM:["Crisis management","Acting when the crisis hits.","apricot"]};
+const PRED = [
+  ["The board sets a five-year goal to double exports and agrees how to get there.","SP","Long-term goal and how to reach it: strategic planning."],
+  ["Managers review the long-term plan every year and update it after a new competitor arrives.","SP","Reviewing and updating the long-term plan: strategic planning as an ongoing process."],
+  ["The firm writes its mission, studies its strengths and weaknesses, and sets long-term objectives.","SP","Mission, SWOT and objectives: strategic planning."],
+  ["Senior managers decide where the business should be in five years and move money and staff to get there.","SP","Long-term direction and resources: strategic planning."],
+  ["Managers list the forces pushing for a new IT system and those holding it back, and score each one.","FF","Driving and restraining forces scored: force-field analysis."],
+  ["Before deciding on the move to a new site, the team weighs the forces for it against the forces against it.","FF","Weighing forces for and against a change: force-field analysis."],
+  ["Arrows on a chart show staff fears pulling against rising costs that push for automation.","FF","The force-field diagram."],
+  ["Managers look for ways to weaken the forces resisting a change and strengthen those supporting it.","FF","Acting on the forces: the planning step of a force-field analysis."],
+  ["Before anything goes wrong, the firm agrees a backup supplier in case its main supplier fails.","CP","Plan B made in advance: contingency planning."],
+  ["The business writes down what it will do if the plant floods, and tests the plan every year.","CP","A tested back-up plan: contingency planning."],
+  ["The firm buys a standby generator and keeps offline backups of its data, just in case.","CP","Preparing for what might go wrong: contingency planning."],
+  ["A Plan B is prepared in case of a strike at the port the firm exports through.","CP","A back-up plan for a possible crisis: contingency planning."],
+  ["Listeria is found in a batch: the crisis team meets within an hour and recalls the product.","CM","Acting during the crisis: crisis management."],
+  ["During a cyber attack, the firm switches to paper systems and tells customers what is happening.","CM","Responding as it happens: crisis management."],
+  ["After a fire, the managing director gives a press statement and updates staff every few hours.","CM","Communicating during a crisis: crisis management."],
+  ["A storm has cut the power, so managers put the emergency plan into action today.","CM","Using the plan when the crisis hits: crisis management."],
+];
+// Long questions
+const LONGQ = [
+  { title:"Sliabh Dairy: change and resistance", intro:"Sliabh Dairy (illustrative) makes cheese and yoghurt in Tipperary and employs 90 staff. Energy prices have risen sharply, supermarkets are pushing prices down and a large foreign competitor has entered the Irish market. The managing director plans to install an automated packing line costing €1 200 000. Packing staff heard about it on the grapevine and are worried. Some say \"we've always done it this way\".",
+    parts:[["a","Outline the internal and external changes Sliabh Dairy is encountering.",8,"4 × 2 (named 1, explained/applied 1). Internal: the automated packing line (new technology); possible restructuring of packing jobs. External: rising energy prices (economic); supermarket price pressure (economic/competitive); a new foreign competitor (competitive). Credit other PESTLE examples applied to Sliabh."],
+      ["b","Analyse the reasons for resistance to this change.",12,"4 × 3 (reason 1, why it causes resistance 1, applied 1). From: fear of losing their jobs (automation replaces packing roles); fear of the unknown (heard on the grapevine, not told how it affects them); skills worries (new machines to run); loss of overtime or status; poor communication; habit (\"always done it this way\"); bad past experience."],
+      ["c","Outline a range of approaches that could help Sliabh overcome resistance to this change.",10,"4 approaches: 3 + 3 + 2 + 2. From: communicate and educate (briefings on why, Q&A); involve staff (packing team helps plan the layout and rota); training and support before go-live; negotiate (no compulsory redundancies, retraining and redeployment); phase in with a pilot; use a respected change agent. Forcing the change: credit only with its drawbacks."],
+      ["d","The line will save €300 000 a year. Calculate the payback period.",4,"Payback = cost ÷ yearly saving (1) = €1 200 000 ÷ €300 000 (1) = 4 years (2)."]] },
+  { title:"Strategic planning and force-field analysis", intro:"Sliabh's board has written a five-year strategic plan to grow sales from €6 million by 8% a year, mainly through exports of high-protein yoghurt. The plan was printed and filed. In year 2, Sliabh's biggest supermarket customer stopped buying from it. The board is also deciding whether to go ahead with the automated packing line. Managers scored the forces (1 = weak, 5 = strong). Driving: rising labour costs 4, customer demand for faster delivery 3, competitors already automated 4, less waste 2, grant available 2. Restraining: fear of job losses 5, cost 4, skills gap 3, disruption 2, union opposition 3.",
+    parts:[["a","Outline what is meant by strategic planning, and appreciate the importance of strategic planning as an ongoing process for Sliabh.",10,"What it is (4): long-term (3 to 5+ years); senior managers; where are we now, where do we want to be, how will we get there; mission, objectives, strategies. Ongoing (6): the environment changes (lost customer, competitor, energy prices); a filed plan becomes out of date; regular review lets Sliabh spot change early, adjust strategies (new customers, export markets) and reallocate resources; supports managing change."],
+      ["b","Describe two benefits of strategic planning for Sliabh.",6,"2 × 3 from: clear direction for all staff; coordination between production, sales and finance; better use of resources; motivation through clear goals; early warning of threats and opportunities; progress measured against objectives; confidence for banks and investors."],
+      ["c","Calculate the totals of the driving and restraining forces and state what they suggest.",4,"Driving = 4 + 3 + 4 + 2 + 2 = 15 (1). Restraining = 5 + 4 + 3 + 2 + 3 = 17 (1). Net = 15 − 17 = −2 (1): restraining forces are stronger, so Sliabh shouldn't go ahead yet without action (1)."],
+      ["d","Discuss how a force-field analysis could support Sliabh in strategically planning for this change.",10,"Discussion (10): it identifies driving and restraining forces, internal and external; scoring shows where resistance will come from; it makes managers consider people as well as costs; it leads to actions, e.g. promising redeployment (fear −3, union −2) and installing in the summer shutdown (disruption −2) gives restraining = 2 + 4 + 3 + 0 + 1 = 10 and net +5; a limitation: scores are subjective, so involve staff. Conclusion."]] },
+  { title:"Contingency planning and crisis management", intro:"Sliabh's plant is beside a river that flooded twice in the last 30 years. It sells about €25 000 of produce a day. A flood would close the plant for about 30 days. An agreement to use a partner's plant would cost €15 000 a year and cut the closure to about 6 days. Sliabh also relies on one milk supplier and keeps all its data on one server in the office.",
+    parts:[["a","Explain what is meant by contingency planning in terms of crisis management at Sliabh.",8,"Contingency plan (4): a back-up plan prepared in advance for what Sliabh will do if something goes wrong (flood, supplier failure, cyber attack, recall). Crisis management (4): when a crisis hits, the crisis team takes charge, protects people, puts the plan into action, communicates with staff, customers, media and regulators, then reviews. The plan makes crisis management faster and calmer."],
+      ["b","Discuss the factors that should be considered when Sliabh develops a contingency plan.",12,"4 × 3 from: cost (partner plant, generator, insurance, backups, spare stock against the loss avoided); time (how quickly customers need supply, how long setting up and testing takes); risk (likelihood and impact of flood, supplier failure, cyber attack; local and national crises); responsibility (named crisis team); communication (who tells customers and media); legal duties (food safety, data protection); training and testing; keeping the plan updated."],
+      ["c","Calculate the sales lost in a flood without the partner-plant agreement and with it, and the saving.",6,"Without: 30 × €25 000 = €750 000 (2). With: 6 × €25 000 = €150 000 (2). Saving: €750 000 − €150 000 = €600 000 (2)."],
+      ["d","The chance of a flood in any year is about 2%. Calculate the expected yearly saving from the agreement and comment on whether it is worth €15 000 a year.",6,"Expected saving = 2% × €600 000 = €12 000 a year (2). Comment (4): on expected value alone, €12 000 is less than the €15 000 cost; but a flood could close Sliabh for good (lost customers, reputation, staff), the likelihood may rise with climate change, and insurance or other measures could be compared. A reasoned view either way."]] },
+];
+const RAG = ["Outline internal changes an organisation meets","Outline external changes using PESTLE","Place changes on the organisational life cycle","Analyse the reasons for resistance to change","Outline approaches to overcoming resistance","Match the approach to the reason","Identify practices that promote innovation and intrapreneurship","Explain what an intrapreneur is","Outline what strategic planning is and why it is ongoing","Describe the benefits of strategic planning","Carry out and draw a force-field analysis","Discuss how a force-field analysis supports planning for change","Explain contingency planning and crisis management","Discuss cost, time and risk in a contingency plan","Calculate net force, growth needed, payback and expected loss"];
+const SKILLS = [["Use secondary sources","Find a news story about a business making a major change. Note the source, date and the internal or external causes.","Infographics"],["Interview","Ask a local manager about a change their business made and how staff reacted. Record their answers carefully, with permission.","Resistance lab"],["Design a survey","Write questions to find out how much time staff get for new ideas and how many ideas they suggest, avoiding leading questions.","Innovation lab"],["Collect and graph data","Graph innovation time against ideas with a line of best fit and describe the link.","Innovation lab"],["Correlation v cause","Explain why a link in your data doesn't prove that one thing causes the other.","Innovation lab"],["Analyse with a tool","Carry out a SWOT and a force-field analysis on a real or illustrative business.","Strategic and force-field labs"],["Cost and benefit","Compare the cost of a contingency measure with the expected loss it saves.","Contingency lab"],["Recommend with reasons","End with clear recommendations, supported by your evidence and calculations.","Long questions"]];
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = shuffle(QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic));
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("b34-best",null); if(best==null||pct>best) store.set("b34-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[0-9]/.test(g.t[0]) ? "#" : g.t[0].toUpperCase();
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+
+
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("") + `<p class="result" style="grid-column:1/-1">General meanings to help you answer; always read the full question and the marks available.</p>`;
+let pType="ff", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{
+  const raw=$("paIn").value.replace(/[€%£$\sm]/g,"").replace(/years?/i,"").replace(/[−–]/g,"-").replace(/,(?=\d{3}(\D|$))/g,"").replace(",",".");
+  const x=parseFloat(raw);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a number first, for example 1500 or 59.3.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= Math.max(0.05, Math.abs(pCur.ans)*0.005);
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Check: write the formula first. Net force = driving − restraining; growth = (target − now) ÷ now × 100; payback = cost ÷ yearly saving; expected loss = likelihood × loss. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p>${L.table?`<div style="overflow-x:auto;margin-top:8px">${L.table}</div>`:""}</header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+
+let pd = { k:-1, shown:false, sel:null, streak:0 };
+let predC=null;
+function pdNew(){ let k; do{ k=Math.floor(Math.random()*PRED.length); }while(k===pd.k && PRED.length>1); pd={...pd,k,shown:false,sel:null};
+  document.querySelectorAll("#predOpts button").forEach(b=>b.classList.remove("sel")); $("predFb").innerHTML="";
+  $("predQ").innerHTML=`<b>${PRED[k][0]}</b> Which kind of planning is it?`;
+  if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(!pd.sel){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const [,ans,why]=PRED[pd.k], ok=pd.sel===ans; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> Answer: ${PNAME[ans][0]}. ${why}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+const ragState=store.get("b34-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("b34-rag",ragState); ragRender(); });
+ragRender();
+const skState=store.get("b34-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("b34-skills",skState); });
+/* ================= LAB DATA ================= */
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const gauss = R => { const u=1-R(), v=R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+// 1. Life cycle of change [key, label, I/E, year, short label, PESTLE or kind]
+const CHG=[["yog","Launched a yoghurt range","I",5,"Yoghurt range","new product"],["price","Supermarkets demand lower prices","E",6,"Price squeeze","economic / competitive"],["md","New managing director appointed","I",8,"New MD","new leader"],["rival","New competitor from abroad","E",9,"New rival","competitive"],["plant","Moved to a bigger plant","I",10,"Bigger plant","growth"],["wage","Minimum wage rises","E",11,"Wage rise","legal / political"],["erp","New computer system (ERP)","I",12,"New IT system","technology"],["brexit","Customs checks on exports to Britain","E",13,"Brexit checks","political / legal"],["auto","Automated packing line","I",14,"Automation","technology"],["energy","Energy prices jump","E",15,"Energy costs","economic"],["flat","Restructure: fewer layers of management","I",16,"Restructure","structure"],["veg","Customers switch to plant-based foods","E",17,"Plant-based","social"],["storm","Storm cuts power for three days","E",18,"Storm","environmental"]];
+const LF_STG=[[0,4,"Start-up"],[4,10,"Growth"],[10,16,"Maturity"],[16,20,"Decline or renewal"]];
+const lfSales = t => 10/(1+Math.exp(-(t-7)/2)) - (t>15? 0.25*(t-15):0);
+const lfStage = y => LF_STG.find(s=>y>=s[0]&&y<s[1])[2];
+const LF_DEF=CHG.map(c=>c[0]);
+const IE=[["A new managing director takes over","IN","A change in who leads the business: internal."],["The firm installs robots on the packing line","IN","The business chose new technology itself: internal."],["Staff move to a four-day week trial","IN","A decision about how the firm works: internal."],["The business takes over a smaller rival","IN","Its own growth decision: internal."],["A new product range is launched","IN","The firm's own product decision: internal."],["Two departments merge into one","IN","A change in structure: internal."],["The government raises the minimum wage","EX","A legal and political change from outside: external."],["Interest rates rise","EX","An economic change outside the firm's control: external."],["Customers want less plastic packaging","EX","A social change in tastes: external."],["A new competitor opens nearby","EX","Competition comes from outside: external."],["A storm floods the main road to the plant","EX","An environmental event: external."],["New EU rules on food labelling","EX","A legal change from outside: external."]];
+const IEN={IN:"Internal",EX:"External"};
+// 2. Resistance [key,label,points]
+const RS_R=[["job","Fear of losing their job",25],["unk","Fear of the unknown",15],["skill","Worry they won't have the skills",15],["stat","Loss of overtime or status",10],["comm","Not told why the change is needed",15],["past","A bad experience with the last change",10],["habit","Comfortable with the old way",10]];
+const RS_A=[["educ","Explain why: briefings and Q&A",["comm","unk"],2000,10],["part","Involve staff in planning it",["habit","past"],3000,15],["train","Training and support",["skill"],15000,5],["neg","Negotiate: no compulsory redundancies, retrain and redeploy",["job","stat"],20000,10],["force","Impose it: \"accept it or leave\"",[],0,-35]];
+const RS_DEF={r:RS_R.map(x=>x[0]),a:[]}, RS_DEMO={r:RS_R.map(x=>x[0]),a:["educ","part","train","neg"]};
+function rsCalc(r,a){ const force=a.includes("force"); let before=0, after=0; const rows=[];
+  RS_R.forEach(([k,lab,v])=>{ if(!r.includes(k)) return; const fixed=RS_A.some(x=>a.includes(x[0])&&x[2].includes(k)); let now=fixed?v*0.3:v; if(force) now*=0.6; before+=v; after+=now; rows.push({k,lab,v,now,fixed}); });
+  const trust=Math.max(0,Math.min(100,40+RS_A.filter(x=>a.includes(x[0])).reduce((s,x)=>s+x[4],0))), cost=RS_A.filter(x=>a.includes(x[0])).reduce((s,x)=>s+x[3],0);
+  return {rows,before,after,trust,cost,force,weeksB:4+before/4,weeksA:4+after/4}; }
+// 3. Innovation survey
+function idTeam(R){ const x=Math.floor(R()*9)*2, y=Math.max(0,Math.round(3+0.9*x+gauss(R)*2.5)); return [x,y]; }
+const ID_DEMO=(()=>{ const R=rng(17); return Array.from({length:14},()=>idTeam(R)); })();
+const PB=[["Staff get time each month to work on their own ideas","PR","Time to explore ideas: promotes innovation."],["An ideas scheme rewards suggestions that are used","PR","Recognition encourages more ideas: promotes."],["Mistakes in a trial are treated as learning, not punished","PR","People take sensible risks when failure isn't punished: promotes."],["Teams from different departments meet to solve problems","PR","Mixing knowledge sparks new ideas: promotes."],["Managers give staff a small budget to test an idea","PR","Money to test ideas builds intrapreneurs: promotes."],["Customer feedback is shared with everyone","PR","Everyone can spot what customers need: promotes."],["Every idea needs sign-off from five managers","BL","Slow approval kills ideas: blocks."],["Staff whose idea failed are blamed in front of others","BL","Fear of blame stops people trying: blocks."],["\"We've always done it this way\"","BL","Habit and resistance to change: blocks."],["No time or money is ever set aside for new ideas","BL","No resources: blocks."],["Only senior managers may suggest changes","BL","Ignores most people's ideas: blocks."],["Ideas are collected but nobody ever replies","BL","Staff stop bothering: blocks."]];
+const PBN={PR:"Promotes",BL:"Blocks"};
+// 4. Strategic plan [key,label,jump,growth after (filed),growth after (reviewed),note]
+const SP_S=[["none","Nothing changes",0,8,8,"Nothing unexpected happens, so both firms stay on plan. Reviewing still costs time, but it confirms the plan is right and checks progress."],["comp","A new competitor enters",-12,3,9,"The competitor takes 12% of sales. The firm that reviewed its plan moves into new export markets; the other keeps doing the same thing and grows slowly."],["cust","Biggest customer leaves",-20,4,10,"Losing the biggest customer cuts sales by 20%. Reviewing the plan leads to new customers and a new online channel."],["boom","Demand for protein yoghurt booms",0,8,14,"Nothing goes wrong, but an opportunity appears. Only the firm that reviews its plan invests in a new product line to catch it."]];
+const SP0=6, SPG=8;
+function spCalc(k){ const s=SP_S.find(x=>x[0]===k), plan=[], filed=[], rev=[];
+  for(let t=0;t<=5;t++) plan.push(SP0*Math.pow(1+SPG/100,t));
+  const s2=plan[2]*(1+s[2]/100);
+  for(let t=0;t<=5;t++){ if(t<2){ filed.push(plan[t]); rev.push(plan[t]); } else { filed.push(s2*Math.pow(1+s[3]/100,t-2)); rev.push(s2*Math.pow(1+s[4]/100,t-2)); } }
+  const extra=[3,4,5].reduce((a,t)=>a+rev[t]-filed[t],0);
+  return {s,plan,filed,rev,s2,extra}; }
+const SW=[["Award-winning cheese with a loyal following","S","An internal advantage: strength."],["Skilled, experienced cheesemakers","S","Inside the firm and positive: strength."],["Strong links with local dairy farmers","S","An internal advantage: strength."],["Old packing machines that break down","W","An internal problem: weakness."],["Relies on one supermarket for 40% of sales","W","An internal problem (too dependent): weakness."],["Very little online marketing","W","Something the firm does poorly: weakness."],["Growing demand for high-protein yoghurt","O","An outside trend it could use: opportunity."],["New export markets in the EU","O","An outside chance to grow: opportunity."],["A grant for energy-saving equipment","O","Outside help it could use: opportunity."],["A big foreign competitor enters Ireland","T","An outside danger: threat."],["Energy prices are rising","T","An outside cost pressure: threat."],["Supermarkets pushing prices down","T","An outside pressure on profit: threat."]];
+const SWN={S:"Strength",W:"Weakness",O:"Opportunity",T:"Threat"};
+// 5. Force-field [key,label,strength]
+const FF_D=[["lab","Labour costs rising",4],["deliv","Customers want faster deliveries",3],["comp","Competitors already automated",4],["waste","Less waste and packaging",2],["grant","Enterprise Ireland grant available",2]];
+const FF_R=[["job","Staff fear job losses",5],["cost","Cost: €1.2 million",4],["skill","Staff lack the skills",3],["disr","Disruption while installing",2],["union","Union opposition",3]];
+const FF_A=[["redeploy","Promise retraining and redeployment, no compulsory redundancies",{job:-3,union:-2}],["train","Training before go-live",{skill:-2}],["phase","Install in the August shutdown",{disr:-2}],["lease","Win the grant and lease part of the line",{cost:-2,grant:1}],["brief","Share the business case with all staff",{job:-1,deliv:1}]];
+const FF_ALL=FF_D.concat(FF_R).map(f=>f[0]);
+const FF_DEF={f:FF_ALL.slice(),a:[]}, FF_DEMO={f:FF_ALL.slice(),a:["redeploy","phase"]};
+function ffCalc(f,a){ const mod=k=>FF_A.filter(x=>a.includes(x[0])).reduce((s,x)=>s+(x[2][k]||0),0);
+  const side=L=>L.filter(x=>f.includes(x[0])).map(([k,lab,v])=>({k,lab,v,now:Math.max(0,Math.min(5,v+mod(k)))}));
+  const D=side(FF_D), R=side(FF_R), sum=(L,key)=>L.reduce((s,x)=>s+x[key],0);
+  return {D,R,dB:sum(D,"v"),rB:sum(R,"v"),dA:sum(D,"now"),rA:sum(R,"now"),net:sum(D,"now")-sum(R,"now")}; }
+// 6. Contingency [key,label,days to recover,drop,likelihood %]
+const CP_DS=25000;
+const CR=[["flood","Flood at the plant",30,1.0,2],["cyber","Ransomware attack",20,0.8,10],["supp","Main milk supplier fails",14,0.6,5],["recall","Product recall (listeria)",21,0.7,3],["storm","Storm: power cut",6,1.0,15]];
+const CM=[["gen","Standby generator",8000,{storm:[0.1,0.5]}],["backup","Offline backups + IT recovery plan",12000,{cyber:[0.5,0.3]}],["supp2","Second milk supplier agreed",6000,{supp:[0.3,0.5]}],["trace","Batch tracing + recall procedure",10000,{recall:[0.4,0.5]}],["site","Partner-plant agreement",15000,{flood:[0.4,0.5]}],["team","Crisis team + communication plan",3000,{}],["ins","Business interruption insurance",20000,{}]];
+const CP_DEF={k:"flood",on:[]}, CP_DEMO={k:"flood",on:["site","team"]};
+function cpCalc(k,on){ const c=CR.find(x=>x[0]===k); let drop=c[3], days=c[2];
+  CM.forEach(m=>{ if(on.includes(m[0])&&m[3][k]){ drop*=m[3][k][0]; days*=m[3][k][1]; } });
+  if(on.includes("team")) days*=0.85;
+  const loss0=CP_DS*c[3]*c[2]/2, loss1=CP_DS*drop*days/2, insOn=on.includes("ins")&&k!=="cyber", paid=insOn?loss1*0.7:0, net1=loss1-paid;
+  const cost=CM.filter(m=>on.includes(m[0])).reduce((s,m)=>s+m[2],0), p=c[4]/100, exp0=p*loss0, exp1=p*net1;
+  return {c,drop,days,loss0,loss1,paid,net1,cost,p,exp0,exp1,saveExp:exp0-exp1,insOn}; }
+const CT=[["The price of a standby generator","C","Money spent on the plan: cost."],["The insurance premium each year","C","A yearly cost of the plan: cost."],["Paying staff to train for the plan","C","Staff time is a cost."],["Keeping extra stock in reserve","C","Money tied up in stock: cost."],["How long it takes to restart production","T","Speed of recovery: time."],["How quickly customers must be told","T","Deadlines for action: time."],["How long staff need to learn the plan","T","Time to prepare: time."],["How often the plan is tested and updated","T","Scheduling the plan: time."],["How likely a flood is at this site","R","Likelihood: risk."],["How much damage a cyber attack could do","R","Impact: risk."],["Which suppliers the firm depends on most","R","Where the business is exposed: risk."],["Damage to reputation if a recall is handled badly","R","Impact on the brand: risk."]];
+const CTN={C:"Cost",T:"Time",R:"Risk"};
+const eqn = f => `${f.a<0?"−":""}${Math.abs(r1(f.a))} ${f.b<0?"−":"+"} ${Math.abs(r1(f.b))}`;
+function fitLine(P){ const n=P.length; if(n<2) return null; const mx=P.reduce((a,p)=>a+p[0],0)/n, my=P.reduce((a,p)=>a+p[1],0)/n; let sxx=0,sxy=0,syy=0; P.forEach(([x,y])=>{ sxx+=(x-mx)**2; sxy+=(x-mx)*(y-my); syy+=(y-my)**2; }); if(sxx===0) return null; const b=sxy/sxx; return {b,a:my-b*mx,r:syy>0?sxy/Math.sqrt(sxx*syy):0,mx,my}; }
+
+/* ================= DRAWINGS ================= */
+function niceStep(x){ if(!(x>0)) return 1; const p=10**Math.floor(Math.log10(x)), m=x/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function axes(ctx,w,h,o){ const cp=o.compact, L=cp?40:56, R=cp?10:16, T=cp?14:20, B=cp?24:36; const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const ys=niceStep((o.y1-o.y0)/(cp?3:5)); for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,o.yf?o.yf(v):String(+v.toFixed(2)),L-5,Y(v)+4,C.muted,M(cp?9:11),"right"); }
+  if(o.xt) o.xt.forEach(([v,lab])=>text(ctx,lab,X(v),h-B+(cp?13:16),C.muted,M(cp?9:11),"center")); else { const xs=niceStep((o.x1-o.x0)/(cp?3:5)); for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,String(+v.toFixed(2)),X(v),h-B+(cp?13:16),C.muted,M(cp?9:11),"center"); } }
+  line(ctx,L,h-B,w-R,h-B,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl&&!cp) text(ctx,o.xl,w-R,h-6,C.muted,F(11,700),"right"); if(o.yl&&!cp) text(ctx,o.yl,L+6,T+2,C.muted,F(11,700),"left");
+  return {X,Y,L,R,T,B}; }
+// 1. life cycle of change
+function drawLife(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440;
+  const {X,Y,L,R,T}=axes(ctx,w,h,{x0:0,x1:20,y0:0,y1:16,xl:"years since start-up",yl:"sales (€m)",compact:cp});
+  LF_STG.forEach(([a,b,lab],i)=>{ if(i%2){ ctx.save(); ctx.globalAlpha=0.10; ctx.fillStyle=C.olive; ctx.fillRect(X(a),Y(16),X(b)-X(a),Y(0)-Y(16)); ctx.restore(); } if(!cp||b-a>=6) text(ctx,cp&&lab.length>9?lab.split(" ")[0]:lab,(X(a)+X(b))/2,Y(16)+(cp?10:14),C.muted,F(cp?8:11,800),"center"); });
+  ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=cp?2:3; ctx.lineJoin="round"; ctx.beginPath(); for(let t=0;t<=20.001;t+=0.25){ const p=[X(t),Y(lfSales(t))]; t?ctx.lineTo(...p):ctx.moveTo(...p); } ctx.stroke(); ctx.restore();
+  let ki=0, ke=0;
+  CHG.forEach(([k,lab,type,yr,short])=>{ if(!o.on.includes(k)) return; const ext=type==="E", j=ext?ke++:ki++, x=X(yr), yc=Y(lfSales(yr)), col=ext?C.terra:C.olive;
+    const off=(cp?12:26)+(j%2)*(cp?8:20), ye=ext? yc-off : Math.min(Y(0)-(cp?6:8), yc+off);
+    line(ctx,x,yc,x,ye,col,cp?1.2:1.6,[3,3]); circle(ctx,x,yc,cp?3:4.5,col,C.surface,1.5);
+    if(!cp){ ctx.save(); ctx.font=F(10,800); const tw=ctx.measureText(short).width; ctx.restore(); const lx=Math.max(L+tw/2+2,Math.min(w-R-tw/2-2,x)); text(ctx,short,lx,ext?ye-4:ye+11,col,F(10,800),"center"); } });
+  if(!cp){ text(ctx,"● external (above)",L+8,T+30,C.terra,F(11,800),"left"); text(ctx,"● internal (below)",L+8,T+45,C.olive,F(11,800),"left"); } }
+// 2. resistance bars
+const RS_S={job:"Job fears",unk:"Unknown",skill:"Skills",stat:"Status/pay",comm:"Not told why",past:"Past change",habit:"Habit"};
+function drawResist(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=rsCalc(o.r,o.a), L=cp?78:232, Rm=cp?26:40, T=cp?8:30, B=cp?6:10, n=Math.max(1,r.rows.length), rowH=(h-T-B)/n, W=w-L-Rm, X=v=>L+W*v/25;
+  if(!cp){ rrect(ctx,L,10,12,10,3,C.olive); text(ctx,"before",L+16,19,C.muted,F(11,800),"left"); rrect(ctx,L+70,10,12,10,3,C.apricot); text(ctx,"after (resistance points)",L+86,19,C.ink,F(11,800),"left"); }
+  for(let v=0;v<=25;v+=5) line(ctx,X(v),T,X(v),h-B,C.grid,1);
+  if(!r.rows.length) text(ctx,"Choose at least one reason",w/2,h/2,C.muted,F(13),"center");
+  r.rows.forEach((rw,j)=>{ const yc=T+j*rowH+rowH/2, bh=Math.min(cp?7:11,rowH*0.34);
+    text(ctx,cp?RS_S[rw.k]:rw.lab,L-8,yc+4,C.ink,F(cp?9:12,700),"right");
+    rrect(ctx,L,yc-bh-1,Math.max(3,X(rw.v)-L),bh,4,C.olive);
+    rrect(ctx,L,yc+1,Math.max(3,X(rw.now)-L),bh,4,rw.now<rw.v?C.apricot:C.terra);
+    text(ctx,String(r1(rw.now)),X(rw.now)+4,yc+bh,C.ink,F(cp?9:11,800),"left"); });
+  return r; }
+// 3. ideas scatter
+function drawIdeas(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, P=o.pts;
+  const {X,Y}=axes(ctx,w,h,{x0:0,x1:16,y0:0,y1:25,xl:"innovation hours per month",yl:"ideas per year",compact:cp});
+  const f=fitLine(P); if(f&&P.length>=3){ ctx.save(); ctx.beginPath(); ctx.rect(X(0),Y(25),X(16)-X(0),Y(0)-Y(25)); ctx.clip(); line(ctx,X(0),Y(f.a),X(16),Y(f.a+16*f.b),C.terra,2.5,[7,5]); ctx.restore(); }
+  P.forEach(([x,y],i)=>circle(ctx,X(x),Y(y),cp?3.5:5.5,i===P.length-1&&!cp&&o.hl?C.terra:C.olive,C.surface,1.5));
+  if(!P.length) text(ctx,"Survey a team to add a point",w/2,h/2,C.muted,F(13),"center");
+  if(f&&P.length>=3&&!cp) text(ctx,`y = ${eqn(f)}x   r = ${f2(f.r)}`,X(0)+8,Y(25)+14,C.terra,M(12),"left"); }
+// 4. strategic plan lines
+function drawStrat(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=spCalc(o.k), top=Math.ceil(Math.max(...r.plan,...r.rev)+1);
+  const {X,Y,L,T}=axes(ctx,w,h,{x0:0,x1:5,y0:4,y1:top,xt:[0,1,2,3,4,5].map(t=>[t,String(t)]),xl:"year",yl:"sales (€ million)",yf:v=>"€"+v+"m",compact:cp});
+  for(let t=0;t<=5;t++) line(ctx,X(t),Y(top),X(t),Y(4),C.grid,1);
+  if(r.s[0]!=="none"){ line(ctx,X(2),Y(top),X(2),Y(4),C.bad,1.5,[5,4]); if(!cp) text(ctx,"year 2: "+r.s[1].toLowerCase(),X(2)+6,Y(4)-8,C.bad,F(11,800),"left"); }
+  const path=(A,col,lw,dash)=>{ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); A.forEach((v,t)=>t?ctx.lineTo(X(t),Y(v)):ctx.moveTo(X(t),Y(v))); ctx.stroke(); ctx.restore(); A.forEach((v,t)=>circle(ctx,X(t),Y(v),cp?2.5:4,col,C.surface,1.2)); };
+  path(r.plan,C.muted,2,[6,5]); path(r.filed,C.olive,cp?2:3); path(r.rev,C.terra,cp?2:3);
+  if(!cp){ const y0=T+16; text(ctx,"- - plan",L+10,y0,C.muted,F(11,800),"left"); text(ctx,"● filed away",L+70,y0,C.olive,F(11,800),"left"); text(ctx,"● reviewed yearly",L+160,y0,C.terra,F(11,800),"left"); }
+  return r; }
+// 5. force-field diagram
+function drawForce(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=ffCalc(o.f,o.a), cx=w/2, T=cp?8:46, B=cp?20:30, n=Math.max(1,r.D.length,r.R.length), rowH=(h-T-B)/n, unit=(w/2-(cp?14:24))/5.4;
+  if(!cp){ text(ctx,"Proposed change: automated packing line",cx,16,C.ink,F(13,800),"center"); text(ctx,"driving forces →",cx-10,36,C.terra,F(11,800),"right"); text(ctx,"← restraining forces",cx+10,36,C.olive,F(11,800),"left"); }
+  line(ctx,cx,T-(cp?2:4),cx,h-B+2,C.ink,cp?2:3);
+  const side=(L,dir,col)=>L.forEach((f,i)=>{ const yc=T+rowH*(i+0.5)+(cp?0:6), pulse=o.t!=null?1+0.05*Math.sin(o.t*2.2+i):1, len=f.now*unit*pulse, base=f.v*unit, x0=cx-dir*6;
+    if(f.v!==f.now) line(ctx,x0-dir*base,yc,x0,yc,C.muted,cp?1:1.5,[4,4]);
+    if(f.now>0) arrow(ctx,x0-dir*len,yc,x0,yc,col,cp?Math.max(2,f.now*1.2):Math.max(3,f.now*2));
+    text(ctx,String(f.now),x0-dir*(Math.max(len,base)+(cp?8:12)),yc+4,col,F(cp?10:13,800),"center");
+    if(!cp&&rowH>=26) text(ctx,f.lab,cx-dir*10,yc-Math.max(6,f.now+5),C.ink,F(11,700),dir>0?"right":"left"); });
+  side(r.D,1,C.terra); side(r.R,-1,C.olive);
+  text(ctx,`${cp?"":"Driving "}${r.dA}`,cp?10:16,h-8,C.terra,F(cp?10:12,800),"left"); text(ctx,`${cp?"":"Restraining "}${r.rA}`,w-(cp?10:16),h-8,C.olive,F(cp?10:12,800),"right");
+  text(ctx,`net ${r.net>0?"+":r.net<0?"−":""}${Math.abs(r.net)}`,cx,h-6,r.net>0?C.good:C.bad,F(cp?10:12,800),"center");
+  return r; }
+// 6. recovery curve
+function drawRecover(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=cpCalc(o.k,o.on);
+  const {X,Y,L,T}=axes(ctx,w,h,{x0:0,x1:35,y0:0,y1:110,xl:"days after the crisis",yl:"output (% of normal)",compact:cp});
+  const curve=(drop,days)=>[[0,100],[0,100-drop*100],[days,100],[35,100]];
+  const shade=(P,col,a)=>{ ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(X(P[0][0]),Y(100)); P.forEach(p=>ctx.lineTo(X(p[0]),Y(p[1]))); ctx.closePath(); ctx.fill(); ctx.restore(); };
+  const stroke=(P,col,lw,dash)=>{ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); P.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke(); ctx.restore(); };
+  const P0=curve(r.c[3],r.c[2]), P1=curve(r.drop,r.days);
+  shade(P0,C.bad,0.10); shade(P1,C.terra,0.28); stroke(P0,C.muted,cp?1.5:2.5,[6,5]); stroke(P1,C.terra,cp?2:3);
+  if(!cp){ text(ctx,"- - no plan: "+r1(r.c[2])+" days",L+10,T+14,C.muted,F(11,800),"left"); text(ctx,"— with your plan: "+r1(r.days)+" days",L+160,T+14,C.terra,F(11,800),"left"); }
+  return r; }
+
+/* ================= LAB STATE + WIRING ================= */
+function sorter(listId,outId,DATA,NAMES,S){
+  $(listId).innerHTML = S.order.map(k=>{ const [d,c,note]=DATA[k], a=S.ans[k];
+    return `<div class="row ${a==null?"":a===c?"ok":"no"}"><span>${d}${a!=null?`<small>${a===c?"✓":"✗"} ${note}</small>`:""}</span><div class="btns">${Object.keys(NAMES).map(x=>`<button data-k="${k}" data-v="${x}" ${a!=null?"disabled":""}>${NAMES[x]}</button>`).join("")}</div></div>`; }).join("");
+  const done=Object.keys(S.ans).length, right=Object.entries(S.ans).filter(([k,a])=>a===DATA[k][1]).length;
+  setReadout($(outId),[["Sorted",`${done} / ${DATA.length}`],["Correct",`${right}`],["Score",done?Math.round(right/done*100)+"%":"–"]]);
+}
+const wireSorter = (listId, S, render) => $(listId).addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b||b.disabled) return; S.ans[b.dataset.k]=b.dataset.v; render(); });
+function toggles(id, items, on, render){ $(id).innerHTML=items.map(t=>`<button data-k="${t[0]}" aria-pressed="${on.includes(t[0])}">${t[1]}</button>`).join("");
+  $(id).addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; const k=b.dataset.k, i=on.indexOf(k); if(i<0) on.push(k); else on.splice(i,1); b.setAttribute("aria-pressed",i<0); render(); }); }
+function makeSorter(listId,outId,resetId,DATA,NAMES){ const S={order:[],ans:{}}; const render=()=>sorter(listId,outId,DATA,NAMES,S); const fresh=()=>{ S.order=shuffle(DATA.map((s,k)=>k)); S.ans={}; render(); }; wireSorter(listId,S,render); $(resetId).addEventListener("click",fresh); return fresh; }
+let lfC=null, rsC=null, idC=null, spC=null, ffC=null, cpC=null;
+// 1. Life cycle
+const lf={on:LF_DEF.slice()};
+function lfRender(){ const sel=CHG.filter(c=>lf.on.includes(c[0])), ni=sel.filter(c=>c[2]==="I").length, ne=sel.length-ni, by={};
+  sel.forEach(c=>{ const s=lfStage(c[3]); by[s]=(by[s]||0)+1; }); const busiest=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  setReadout($("lfOut"),[["Internal changes",`${ni}`],["External changes",`${ne}`],["Busiest stage",busiest?`${busiest[0]} (${busiest[1]})`:"–"],["Stage now (year 20)","Decline or renewal"]]);
+  $("lfWork").innerHTML = sel.length? LF_STG.map(([a,b,s])=>{ const L=sel.filter(c=>c[3]>=a&&c[3]<b); return L.length?`<b>${s}:</b> ${L.map(c=>`${c[1]} (${c[2]==="I"?"internal":"external"}, ${c[5]})`).join("; ")}.`:""; }).filter(Boolean).join("<br>")+"<br>Sales are levelling off: Sliabh needs renewal (new products, new markets, new ways of working) to avoid decline." : "Turn on at least one change.";
+  if(lfC) lfC.redraw(); }
+toggles("lfT",CHG.map(c=>[c[0],`${c[2]==="I"?"In":"Ex"} · ${c[1]}`]),lf.on,lfRender);
+const ieNew=makeSorter("ieList","ieOut","ieReset",IE,IEN);
+// 2. Resistance
+const rs={r:RS_DEF.r.slice(),a:RS_DEF.a.slice()};
+function rsRender(){ const r=rsCalc(rs.r,rs.a);
+  setReadout($("rsOut"),[["Resistance",`${r1(r.before)} → ${r1(r.after)}`],["Trust in managers",`${r.trust} / 100`],["Weeks to full use",`${Math.round(r.weeksB)} → ${Math.round(r.weeksA)}`],["Cost of approaches",eur(r.cost)]]);
+  const untreated=r.rows.filter(x=>!x.fixed).map(x=>x.lab.toLowerCase());
+  $("rsWork").innerHTML = r.rows.length? `Before = ${r.rows.map(x=>x.v).join(" + ")} = <b>${r1(r.before)}</b>. Each reason an approach tackles keeps 30% of its points${r.force?", then imposing the change keeps 60% of what is left":""}: after = <b>${r1(r.after)}</b>. Weeks = 4 + ${r1(r.after)} ÷ 4 = ${r1(r.weeksA)}. ${untreated.length?`Still untreated: ${untreated.join("; ")}.`:"Every reason has an approach that tackles it."}` : "Choose at least one reason for resistance.";
+  const risks=[]; if(r.force) risks.push(["Imposing change: quick compliance, but low trust can mean conflict, absence and staff leaving","alert"]);
+  if(rs.r.includes("job")&&!rs.a.includes("neg")) risks.push(["Fear of job losses untreated: expect union opposition","alert"]);
+  if(r.cost>=30000) risks.push(["Costly, but cheaper than months of low output and conflict","neutral"]);
+  $("rsRisk").innerHTML=chipsHTML(risks.length?risks:[["No major risks flagged","real"]]);
+  if(rsC) rsC.redraw(); }
+toggles("rsR",RS_R.map(x=>[x[0],`${x[1]} · ${x[2]}`]),rs.r,rsRender); toggles("rsA",RS_A.map(x=>[x[0],`${x[1]}${x[3]?" · "+eur(x[3]):""}`]),rs.a,rsRender);
+// 3. Innovation survey
+const id={pts:[]};
+function idRender(){ const P=id.pts, f=fitLine(P);
+  setReadout($("idOut"),[["Teams surveyed",`${P.length}`],["Slope",f&&P.length>=3?`${r2(f.b)} ideas per extra hour`:"need 3+"],["Correlation r",f&&P.length>=3?f2(f.r):"–"],["Last team",P.length?`${P[P.length-1][0]} h, ${P[P.length-1][1]} ideas`:"–"]]);
+  $("idWork").innerHTML = f&&P.length>=3? `Least-squares line: ideas = <b>${eqn(f)} × hours</b>. At 10 hours a month: ${r1(f.a)} + ${r2(f.b)} × 10 ≈ <b>${r1(f.a+10*f.b)} ideas a year</b>. r = ${f2(f.r)}: ${Math.abs(f.r)>=0.8?"a strong":Math.abs(f.r)>=0.5?"a moderate":"a weak"} ${f.r>=0?"positive":"negative"} link. ${P.length<8?"Survey at least 8 teams before drawing conclusions.":"Teams given more time tend to suggest more ideas."}` : "Survey at least three teams to fit a line.";
+  if(idC) idC.redraw(); }
+$("idAdd").addEventListener("click",()=>{ id.pts.push(idTeam(Math.random)); idRender(); }); $("idAdd5").addEventListener("click",()=>{ for(let i=0;i<5;i++) id.pts.push(idTeam(Math.random)); idRender(); }); $("idClear").addEventListener("click",()=>{ id.pts=[]; idRender(); });
+const pbNew=makeSorter("pbList","pbOut","pbReset",PB,PBN);
+// 4. Strategic plan
+const sp={k:"cust"};
+$("spS").innerHTML=SP_S.map(s=>`<button data-k="${s[0]}" aria-pressed="${s[0]===sp.k}">${s[1]}</button>`).join("");
+$("spS").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; sp.k=b.dataset.k; pressGroup([...$("spS").children],b); spRender(); });
+const m2 = x => "€"+r2(x).toFixed(2)+"m";
+function spRender(){ const r=spCalc(sp.k), s=r.s;
+  setReadout($("spOut"),[["Plan, year 5",m2(r.plan[5])],["Filed away, year 5",m2(r.filed[5])],["Reviewed yearly, year 5",m2(r.rev[5])],["Extra sales, years 3 to 5",m2(r.extra)]]);
+  $("spWork").innerHTML=`Plan: €6m × 1.08<sup>5</sup> = ${m2(r.plan[5])}. Year 2 sales: €6m × 1.08² = ${m2(r.plan[2])}${s[2]?`, then ${s[2]}% = ${m2(r.s2)}`:""}. After that, filed away grows ${s[3]}% a year: ${m2(r.s2)} × ${(1+s[3]/100).toFixed(2)}³ = <b>${m2(r.filed[5])}</b>. Reviewed yearly grows ${s[4]}% a year: ${m2(r.s2)} × ${(1+s[4]/100).toFixed(2)}³ = <b>${m2(r.rev[5])}</b>. ${s[5]}`;
+  if(spC) spC.redraw(); }
+const swNew=makeSorter("swList","swOut","swReset",SW,SWN);
+// 5. Force-field
+const ff={f:FF_DEF.f.slice(),a:FF_DEF.a.slice()};
+function ffRender(){ const r=ffCalc(ff.f,ff.a);
+  setReadout($("ffOut"),[["Driving forces",`${r.dB} → ${r.dA}`],["Restraining forces",`${r.rB} → ${r.rA}`],["Net force",(r.net>0?"+":r.net<0?"−":"")+Math.abs(r.net)],["Decision",r.net>0?"Go ahead, with the plan":"Not yet: act on the forces"]]);
+  $("ffWork").innerHTML=`Driving = ${r.D.map(x=>x.now).join(" + ")||0} = <b>${r.dA}</b>. Restraining = ${r.R.map(x=>x.now).join(" + ")||0} = <b>${r.rA}</b>. Net = ${r.dA} − ${r.rA} = <b>${r.net>0?"+":r.net<0?"−":""}${Math.abs(r.net)}</b>. ${r.net>0?"The driving forces are stronger, so the change is likely to succeed. Keep the actions in the change plan.":r.net===0?"Balanced: nothing will move without action.":"The restraining forces are stronger. Weakening them (fears, cost, skills) usually works better than pushing harder."}`;
+  if(ffC) ffC.redraw(); }
+toggles("ffF",FF_D.map(x=>[x[0],`+ ${x[1]} · ${x[2]}`]).concat(FF_R.map(x=>[x[0],`− ${x[1]} · ${x[2]}`])),ff.f,ffRender);
+toggles("ffA",FF_A.map(x=>[x[0],`${x[1]} (${Object.entries(x[2]).map(([k,v])=>`${(FF_D.concat(FF_R).find(f=>f[0]===k)[1]).split(":")[0].toLowerCase()} ${v>0?"+":"−"}${Math.abs(v)}`).join(", ")})`]),ff.a,ffRender);
+// 6. Contingency
+const cp={k:CP_DEF.k,on:CP_DEF.on.slice()};
+$("cpK").innerHTML=CR.map(c=>`<button data-k="${c[0]}" aria-pressed="${c[0]===cp.k}">${c[1]} · ${c[4]}% a year</button>`).join("");
+$("cpK").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; cp.k=b.dataset.k; pressGroup([...$("cpK").children],b); cpRender(); });
+function cpRender(){ const r=cpCalc(cp.k,cp.on), c=r.c;
+  setReadout($("cpOut"),[["Time to full output",`${r1(c[2])} → ${r1(r.days)} days`],["Lost sales",`${eur(r.loss0)} → ${eur(r.loss1)}`],["Insurance pays",eur(r.paid)],["Plan cost a year",eur(r.cost)],["Expected loss a year",`${eur(r.exp0)} → ${eur(r.exp1)}`]]);
+  $("cpWork").innerHTML=`No plan: €25 000 × ${c[3]*100}% drop × ${c[2]} days ÷ 2 = <b>${eur(r.loss0)}</b>. With your plan: €25 000 × ${r1(r.drop*100)}% × ${r1(r.days)} days ÷ 2 = <b>${eur(r.loss1)}</b>${r.insOn?`; insurance pays 70%, leaving ${eur(r.net1)}`:""}. Risk: ${c[4]}% × ${eur(r.loss0)} = ${eur(r.exp0)} a year without a plan; ${c[4]}% × ${eur(r.net1)} = ${eur(r.exp1)} with it. Expected saving ${eur(r.saveExp)} a year against a cost of ${eur(r.cost)}.`;
+  const risks=[]; if(!cp.on.includes("team")) risks.push(["No crisis team: who decides, and who tells staff, customers and the media?","alert"]);
+  if(cp.on.length&&r.cost>r.saveExp) risks.push(["On expected loss alone the plan costs more than it saves, but a rare crisis could still close the business","neutral"]);
+  if(cp.k==="cyber"&&cp.on.includes("ins")) risks.push(["Standard business interruption cover usually excludes cyber attacks: check the policy","alert"]);
+  if(cp.on.length&&r.cost<=r.saveExp) risks.push(["The plan saves more in expected losses than it costs","real"]);
+  $("cpRisk").innerHTML=chipsHTML(risks);
+  if(cpC) cpC.redraw(); }
+toggles("cpM",CM.map(m=>[m[0],`${m[1]} · ${eur(m[2])}`]),cp.on,cpRender);
+const ctNew=makeSorter("ctList","ctOut","ctReset",CT,CTN);
+
+/* ================= CREATE CANVASES ================= */
+const hero = makeCanvas($("heroCanvas"), 0.8, 260, s => drawForce(s.ctx,s.w,s.h,{...FF_DEMO,t:reduce?null:heroT}), 420);
+lfC = makeCanvas($("lfC"), 0.5, 270, s => drawLife(s.ctx,s.w,s.h,lf), 420);
+rsC = makeCanvas($("rsC"), 0.5, 250, s => drawResist(s.ctx,s.w,s.h,rs), 400);
+idC = makeCanvas($("idC"), 0.55, 260, s => drawIdeas(s.ctx,s.w,s.h,{pts:id.pts,hl:true}), 420);
+spC = makeCanvas($("spC"), 0.5, 260, s => drawStrat(s.ctx,s.w,s.h,sp), 400);
+ffC = makeCanvas($("ffC"), 0.55, 280, s => drawForce(s.ctx,s.w,s.h,ff), 430);
+cpC = makeCanvas($("cpC"), 0.5, 260, s => drawRecover(s.ctx,s.w,s.h,cp), 400);
+predC = makeCanvas($("predC"), 0.5, 180, s => { const ans=PRED[pd.k<0?0:pd.k][1];
+  if(pd.shown){ bg(s.ctx,s.w,s.h,C[PNAME[ans][2]]); text(s.ctx,PNAME[ans][0],s.w/2,s.h/2,"#3b2b21",F(s.w<380?22:28,800),"center"); s.ctx.font=F(12,600); wrapText(s.ctx,PNAME[ans][1],s.w-30).forEach((l,i)=>text(s.ctx,l,s.w/2,s.h/2+26+i*16,"#3b2b21",F(12,600),"center")); }
+  else { bg(s.ctx,s.w,s.h,C["surface-2"]); text(s.ctx,"?",s.w/2,s.h/2+18,C.muted,F(56),"center"); text(s.ctx,"The answer appears here",s.w/2,s.h-14,C.muted,F(11,600),"center"); } }, 300);
+pdNew();
+// Learn and infographic minis
+const MINI = {
+  life:o=>s=>drawLife(s.ctx,s.w,s.h,{compact:true,on:LF_DEF,...o}),
+  resist:o=>s=>drawResist(s.ctx,s.w,s.h,{compact:true,...RS_DEMO,...o}),
+  ideas:o=>s=>drawIdeas(s.ctx,s.w,s.h,{compact:true,pts:ID_DEMO,...o}),
+  strat:o=>s=>drawStrat(s.ctx,s.w,s.h,{compact:true,k:"cust",...o}),
+  force:o=>s=>drawForce(s.ctx,s.w,s.h,{compact:true,...FF_DEMO,...o}),
+  recover:o=>s=>drawRecover(s.ctx,s.w,s.h,{compact:true,...CP_DEMO,...o}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 230, MINI[kind](o), 380); });
+document.querySelectorAll("canvas[data-mini]").forEach(el=>makeCanvas(el,0.75,200,s=>MINI[el.dataset.mini]({bgc:C["surface-2"]})(s)));
+lfRender(); ieNew(); rsRender(); idRender(); pbNew(); spRender(); swNew(); ffRender(); cpRender(); ctNew();
+
+/* ================= LOOP / THEME / START ================= */
+
+if(!reduce){ (function loop(t){ heroT=t/1000; if(view==="overview" && hero.el.offsetParent) hero.redraw(); requestAnimationFrame(loop); })(0); }
+
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
