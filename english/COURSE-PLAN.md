@@ -11,7 +11,7 @@ Higher Level focus, for students sitting the exam in June 2028 (current syllabus
 | A | Paper 1 comprehension (Question A) | `paper1-comprehension.html` | Done (2026-11-24) |
 | B | Paper 1 functional writing (Question B) | `paper1-functional-writing.html` | Done (2026-11-29) |
 | Co | Paper 1 composition | `paper1-composition.html` | Done (2026-12-04) |
-| G | The five language genres (information, argument, persuasion, narration, aesthetic) | | To do |
+| G | The five language genres (information, argument, persuasion, narration, aesthetic) | `language-genres.html` | Done (2026-12-12) |
 
 Later: a hub `index.html` linking all built pages; then update every page's sidebar.
 
@@ -58,6 +58,10 @@ from 4.1.2, 4.2.2, 4.3.1, 4.3.2, 5.3, 5.4 (checked against the syllabus PDF on 2
 terms, model trainer (which model / finish the sentence / formal or informal?), "Which technique?" drill (16), 8 task words, 3 practice
 Question B tasks (speech to a board, local newspaper article, report) with marking guides, Model bank tab (hash #formulae). localStorage prefix enb-.
 
+## The five language genres contents
+
+Five original model texts (about 150-190 words each), all about the same invented greenway in the invented town of Carrigmore, so only the genre changes: a visitor information leaflet, an opinion article on lighting the greenway (argument), a speech to a school assembly appealing for a river clean-up (persuasion), a first-person short narrative "The heron" (narration) and a descriptive piece "River at dusk" (aesthetic). Labs: Genre sorter (15 features, 5 boxes) · Genre planner (information leaflet 50, opinion article 50, descriptive essay 100; PCLM estimate) · Genre compass (radar, overlay two texts) · Intensity tracker (paragraphs scored neutral -5 to emotive +5, our reading) · Collect & fit sentence lengths (real counts, fitted trend) · Annotator (3 lenses: structure, purpose & audience, language; 49 notes). 6 syllabus outcomes quoted from 4.1.1, 4.2.1, 4.3.1, 4.4.1, 4.5.1 (read from the syllabus PDF with pdf.js on 2026-12-12), plus 2.5 quoted on the overview; 28 flashcards, 16 quiz questions, 61 glossary terms, text trainer (which text / finish the sentence / which genre?), "Which feature?" drill (15), 8 task words, 3 practice questions (Question A parts 10/15/25, Question B 50, composition 100) with marking guides, Text bank tab (hash #formulae). localStorage prefix eng-.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -71,3 +75,4 @@ Question B tasks (speech to a board, local newspaper article, report) with marki
 | 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |
 | 2026-12-04 | Composition, Paper 1 Section II (5-hour scheduled run, 14:55-15:10, list-free page; the 2028 comparative and poetry lists are still unconfirmed). Three original model compositions (short story "The last ferry", personal essay "In praise of rain", debate speech "Boredom is good for you"). Syllabus quotes for 4.2.2, 4.4.2, 4.5.2, 5.3, 5.4 and 7.3 read from the syllabus PDF with pdf.js in the built-in browser. preview_start "studysite" declined (unattended), so checks ran in headless Edge via CDP on the local file (every view and lab at 1280 and 375 px: no console errors, no zero-size canvases, scrollWidth 375/375; all 44 annotations and 16 drill phrases found in the models by script; sentence splits checked; quiz answers checked by hand; three labs screenshotted). | 11% → 13% (5-hour window 2% → 15%) |
 | 2026-12-10 | Nothing (weekly run 22:44 skipped: weekly reset is 6 days 10 hours away (2026-12-17 09:00), not under 24 hours) | 0% (5-hour window 2%) |
+| 2026-12-12 | The five language genres (5-hour scheduled run, 06:09-06:22, list-free page; the 2028 comparative and poetry lists are still unconfirmed). Syllabus 2.4, 2.5 and 4.1-4.5 read with pdf.js in the built-in browser. preview_start "studysite" declined (unattended), so checks ran in headless Edge via CDP on the local file (every view and lab at 375 and 1280 px, every lab button pressed: no console errors, no zero-size canvases, scrollWidth 375/375 and 1265/1280; all 49 annotations and 15 drill phrases found in the texts by script; sentence splits checked; quiz answers checked by hand; labs and infographics screenshotted). Fixed during checks: empty space under the annotator text, two "model" labels. G sidebar link added to the other five English pages. | 11% → 13% (5-hour window 28% → 46%) |
