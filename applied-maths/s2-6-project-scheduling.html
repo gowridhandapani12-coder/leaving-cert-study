@@ -1,0 +1,1661 @@
+<title>Project Scheduling</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.adj{border-collapse:collapse;font-family:var(--f-mono);font-size:.9rem;margin:0 auto}
+.adj th,.adj td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+.adj th{background:var(--surface-2)}
+.adj td.one{background:color-mix(in srgb,var(--apricot) 35%,var(--surface));font-weight:700}
+.replist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.replist h4{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.replist .mono{font-size:.9rem;word-break:break-word}
+@media (max-width:640px){.replist{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.matwrap{overflow-x:auto;padding:12px 16px;border-top:1px solid var(--line)}
+.adj td.tap{cursor:pointer}
+.adj td.tap:hover{outline:2px solid var(--terra);outline-offset:-2px}
+.adj td.hl{box-shadow:inset 0 0 0 2px var(--terra)}
+.adj td.hc{background:var(--terra);color:var(--on-accent)}
+.adj .sum{color:var(--muted);font-weight:700}
+.optmat{display:block;font-family:var(--f-mono);white-space:pre;line-height:1.3;text-align:left;font-size:.85rem}
+.pq .adj{font-size:.85rem}
+</style>
+<style>
+.adj.wt td{min-width:2.3em}
+.adj.wt tr.del td,.adj.wt tr.del th{opacity:.42;text-decoration:line-through}
+.adj.wt td.ncol{background:color-mix(in srgb,var(--sage) 38%,var(--surface))}
+.adj.wt td.circ span{display:inline-block;min-width:1.9em;padding:1px 4px;border:2px solid var(--terra);border-radius:999px;font-weight:700}
+.adj.wt td.oops{background:color-mix(in srgb,var(--bad) 28%,var(--surface))}
+.cnum{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-right:3px;border-radius:50%;background:var(--terra);color:var(--on-accent);font-size:.72em;vertical-align:middle}
+.sortlist{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-top:1px solid var(--line)}
+.sortlist span{font-family:var(--f-mono);font-size:.85rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.sortlist .ok{background:color-mix(in srgb,var(--good) 26%,var(--surface))}
+.sortlist .no{background:color-mix(in srgb,var(--bad) 20%,var(--surface));text-decoration:line-through}
+.sortlist .force{background:color-mix(in srgb,var(--sage) 50%,var(--surface))}
+.sortlist .skip{opacity:.45}
+.sortlist .cur{outline:2px solid var(--terra);outline-offset:1px}
+.ctl select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+</style>
+<style>
+.adj tr.cur td,.adj tr.cur th{background:color-mix(in srgb,var(--apricot) 22%,var(--surface))}
+.adj s{opacity:.55}
+.matwrap .adj td{vertical-align:middle}
+</style>
+<style>
+.adj tr.fade td,.adj tr.fade th{opacity:.35}
+.adj tr.crit th,.adj tr.crit td{background:color-mix(in srgb,var(--terra) 18%,var(--surface))}
+.keybox{display:flex;flex-wrap:wrap;gap:12px;padding:8px 16px 12px;font-size:.82rem;color:var(--muted)}
+.practice,.predict{min-width:0}
+.pq{min-width:0;overflow-x:auto}
+.keybox i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <div style="min-width:0"><b>Project Scheduling</b><span>Leaving Cert Applied Maths · Strand 2 · 2.6</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html">Maths</a><a href="../applied-maths/index.html" class="on" aria-current="page">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details><summary>1 · Mathematical modelling</summary><ol><li class="link"><a href="s1-1-mathematical-modelling.html"><span class="mono">1.1</span>The modelling cycle</a></li></ol></details>
+      <details open><summary>2 · Networks &amp; graphs</summary><ol><li class="link"><a href="s2-1-networks.html"><span class="mono">2.1</span>Networks &amp; terminology</a></li><li class="link"><a href="s2-2-adjacency-matrices.html"><span class="mono">2.2</span>Matrices &amp; adjacency</a></li><li class="link"><a href="s2-3-minimum-spanning-trees.html"><span class="mono">2.3</span>Minimum spanning trees</a></li><li class="link"><a href="s2-4-shortest-paths.html"><span class="mono">2.4</span>Shortest paths &amp; dynamic programming</a></li><li class="link"><a href="s2-5-comparing-algorithms.html"><span class="mono">2.5</span>Comparing algorithms</a></li><li class="here"><span class="mono">2.6</span>Project scheduling</li></ol></details>
+      <details><summary>3 · The physical world</summary><ol><li><span class="mono">3.1</span>Motion in a straight line</li><li class="link"><a href="s3-2-vectors-projectiles.html"><span class="mono">3.2</span>Vectors &amp; projectiles</a></li><li><span class="mono">3.3</span>Forces &amp; Newton's laws</li><li><span class="mono">3.4</span>Momentum &amp; collisions</li><li><span class="mono">3.5</span>Friction, connected masses &amp; drag</li><li><span class="mono">3.6</span>Work &amp; energy</li><li><span class="mono">3.7</span>Circular motion</li><li><span class="mono">3.8</span>Dimensional analysis</li></ol></details>
+      <details><summary>4 · A changing world</summary><ol><li><span class="mono">4.1</span>Recurrence relations</li><li><span class="mono">4.2</span>Difference equations</li><li><span class="mono">4.3</span>Differential equations</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Section numbers are this course's, grouped from the spec's headings.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 2 · Networks and graphs</span>
+          <h1 style="margin-top:12px">Which jobs can wait?<br>Which can't?<br><em>Find the critical path.</em></h1>
+          <p class="lede">Every project is a set of activities, and some must wait for others. Draw them as a network, work out the earliest and latest time for every event, and find the critical path: the activities that decide how long the whole project takes. The rest have float, spare time you can use.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="The garden shed network. Early times fill in event by event, then the late times, then the critical path is drawn in red."></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/2</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the NCCA specification</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Students should be able to… Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">Students learn about: Project scheduling and its associated terminology (spec p17, "Analysis of project scheduling networks"). This page draws activities as arrows and events as circles (activity on arc). Some books put activities in boxes instead (activity on node); the times, critical path and floats come out the same. Topic 6 (Gantt charts and workers) goes a little beyond the terms listed in the spec: it is a common way to apply scheduling. The shed and concert projects are illustrations. The spec has no sub-topic numbers; "2.6" is this course's numbering.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Draw a network from a precedence table, run the forward and backward passes, change durations to move the critical path, measure float with a delay experiment and level the workers on a Gantt chart. Projects and figures are illustrative.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="network">
+        <div class="labhead"><span class="pill t">Build the network</span><p class="goal">Draw the network from the precedence table, one activity at a time. Each activity is an arrow labelled with its letter and duration. Watch where a dummy (dashed, 0 days) is needed.</p></div>
+        <div class="panel sim">
+          <canvas id="bdC" aria-label="The activity network drawn so far, with event circles numbered and activity arrows labelled"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Project</span><div class="btns" id="bdP"><button data-p="shed" aria-pressed="true">Garden shed</button><button data-p="concert" aria-pressed="false">School concert</button></div></div>
+            <div class="ctl"><span class="lbl">Steps</span><div class="btns"><button class="primary" id="bdStep">Next activity</button><button id="bdAll">Draw all</button><button id="bdReset">Start again</button></div></div>
+          </div>
+          <div class="matwrap" id="bdTab"></div>
+          <div class="readout" id="bdOut"></div>
+          <div class="working" id="bdWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Garden shed: before you press, decide where D must start. Why can't B and C end at the same event?</div><div class="try"><b>2</b>Why does G need a dummy, but F doesn't?</div><div class="try"><b>3</b>Switch to the concert. Does it need any dummies? Why not?</div></div>
+      </div>
+
+      <div class="lab" data-lab="early" hidden>
+        <div class="labhead"><span class="pill t">Forward pass</span><p class="goal">Find the early time of every event, from the start forwards. The early time is the earliest moment every activity arriving at the event can be finished. The left box at each event is its early time.</p></div>
+        <div class="panel sim">
+          <canvas id="fwC" aria-label="The network with early times filled in so far; the arcs used at the latest event are highlighted"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Project</span><div class="btns" id="fwP"><button data-p="shed" aria-pressed="true">Garden shed</button><button data-p="concert" aria-pressed="false">School concert</button></div></div>
+            <div class="ctl"><span class="lbl">Steps</span><div class="btns"><button class="primary" id="fwStep">Next event</button><button id="fwAll">Finish</button><button id="fwReset">Start again</button></div></div>
+          </div>
+          <div class="readout" id="fwOut"></div>
+          <div class="working" id="fwWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Work out each early time on paper before you press "Next event".</div><div class="try"><b>2</b>At event 4 of the shed, two arcs arrive. Why do you take the larger value?</div><div class="try"><b>3</b>What does the early time of the last event tell you?</div></div>
+      </div>
+
+      <div class="lab" data-lab="late" hidden>
+        <div class="labhead"><span class="pill t">Backward pass</span><p class="goal">Now work backwards from the finish. The late time of an event is the latest moment it can happen without delaying the project. The right box at each event is its late time.</p></div>
+        <div class="panel sim">
+          <canvas id="bwC" aria-label="The network with all early times and the late times found so far, working backwards"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Project</span><div class="btns" id="bwP"><button data-p="shed" aria-pressed="true">Garden shed</button><button data-p="concert" aria-pressed="false">School concert</button></div></div>
+            <div class="ctl"><span class="lbl">Steps</span><div class="btns"><button class="primary" id="bwStep">Next event</button><button id="bwAll">Finish</button><button id="bwReset">Start again</button></div></div>
+          </div>
+          <div class="readout" id="bwOut"></div>
+          <div class="working" id="bwWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Shed, event 3: two arcs leave it. Why do you take the smaller value?</div><div class="try"><b>2</b>Which events have early time = late time?</div><div class="try"><b>3</b>The late time of event 1 should come out as 0. Why is that a good check?</div></div>
+      </div>
+
+      <div class="lab" data-lab="critical" hidden>
+        <div class="labhead"><span class="pill t">Critical path</span><p class="goal">Critical activities (red) have no spare time. Pick an activity and change its duration. Watch the project duration and the critical path change, or not.</p></div>
+        <div class="panel sim">
+          <canvas id="crC" aria-label="The network with early and late times; critical activities are thick and red"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Project</span><div class="btns" id="crP"><button data-p="shed" aria-pressed="true">Garden shed</button><button data-p="concert" aria-pressed="false">School concert</button></div></div>
+            <div class="ctl"><span class="lbl">Activity</span><div class="btns" id="crAct"></div></div>
+            <div class="ctl"><label for="crD">Duration <output id="crDO">5 days</output></label><input type="range" id="crD" min="1" max="12" step="1" value="5"></div>
+            <div class="ctl"><span class="lbl">Reset</span><div class="btns"><button id="crReset">Original durations</button></div></div>
+          </div>
+          <div class="matwrap" id="crTab"></div>
+          <div class="readout" id="crOut"></div>
+          <div class="working" id="crWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Shed: make B one day longer, then two days longer. When does the project get longer?</div><div class="try"><b>2</b>Shed: shorten G to 2 days. Does the project shorten by 2 days? What becomes critical?</div><div class="try"><b>3</b>Concert: find a change that gives two critical paths.</div></div>
+      </div>
+
+      <div class="lab" data-lab="float" hidden>
+        <div class="labhead"><span class="pill t">Measure the float: collect &amp; fit</span><p class="goal">Delay one activity of the garden shed (it starts late or takes longer) and record how long the whole project takes. Plot the results. The line through the late points meets the 16-day line at the activity's total float.</p></div>
+        <div class="panel sim">
+          <canvas id="dlC" aria-label="The garden shed network with the delayed activity highlighted and its new duration"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Activity</span><div class="btns" id="dlAct"></div></div>
+            <div class="ctl"><label for="dlD">Delay <output id="dlDO">3 days</output></label><input type="range" id="dlD" min="0" max="10" step="1" value="3"></div>
+            <div class="ctl"><span class="lbl">Experiment</span><div class="btns"><button class="primary" id="dlRec">Record</button><button id="dlSweep">Record delays 0 to 10</button><button id="dlClear">Clear data</button></div></div>
+          </div>
+          <div class="readout" id="dlOut"></div>
+          <div class="datapanel">
+            <div class="tablewrap"><table><thead><tr><th>#</th><th>activity</th><th>delay (days)</th><th>project (days)</th></tr></thead><tbody id="dlTable"></tbody></table></div>
+            <div class="graphbox"><canvas id="dlG" aria-label="Graph of project duration against delay, with the 16-day line and a line fitted to the late points"></canvas><p class="result" id="dlResult"></p></div>
+          </div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Record delays 0 to 10 for E. Where does the graph bend? What is E's total float?</div><div class="try"><b>2</b>Clear, then do the same for D. What does the graph look like for a critical activity?</div><div class="try"><b>3</b>What is the gradient of the fitted line? Explain why in words.</div></div>
+      </div>
+
+      <div class="lab" data-lab="gantt" hidden>
+        <div class="labhead"><span class="pill t">Gantt chart and workers</span><p class="goal">Each bar is an activity (number = workers it needs). Dashed boxes show the time an activity can use without delaying the project. Below, the number of workers each day. Only 4 workers are free: move activities within their float to keep every day at 4 or fewer.</p></div>
+        <div class="panel sim">
+          <canvas id="gtC" aria-label="Gantt chart of the garden shed with a bar for each activity and a histogram of workers per day"></canvas>
+          <div class="keybox"><span><i style="background:var(--terra)"></i>critical</span><span><i style="background:var(--apricot)"></i>has float</span><span><i style="border:1.5px dashed var(--muted)"></i>window: earliest start to latest finish</span><span><i style="background:var(--bad)"></i>more than 4 workers</span></div>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Activity</span><div class="btns" id="gtAct"></div></div>
+            <div class="ctl"><label for="gtS">Start on day <output id="gtSO">4</output></label><input type="range" id="gtS" min="0" max="10" step="1" value="4"></div>
+            <div class="ctl"><span class="lbl">Plan</span><div class="btns"><button id="gtReset">Everything as early as possible</button><button id="gtLevel">Show a 4-worker plan</button></div></div>
+          </div>
+          <div class="readout" id="gtOut"></div>
+          <div class="working" id="gtWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Which day needs 5 workers when everything starts as early as possible?</div><div class="try"><b>2</b>Move one activity so that no day needs more than 4, without making the project longer.</div><div class="try"><b>3</b>Start B on day 1. What happens to E's earliest start?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of project scheduling"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>Where project scheduling is used</h2></div><p>Anything with many jobs, some of which must wait for others: from building a house to putting on a concert.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three pictures</p><h2>Dummy, critical path, Gantt chart</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="dum"></canvas><h3>A dummy</h3><p>D needs B and C; E needs only B. The dashed dummy from event 3 to event 4 makes D wait for B, without making E wait for C.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="crit"></canvas><h3>The critical path</h3><p>School concert: B–D–F (4 + 6 + 1 = 11 days) is the longest path, so it sets the project time. A, C and E share 1 day of float.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="gan"></canvas><h3>A Gantt chart</h3><p>Bars at their earliest starts, with the float dashed. The histogram shows a peak of 5 workers on day 5.</p></div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Every number for one project</p><h2>Garden shed: times and floats</h2></div><p>ES/EF: earliest start and finish. LS/LF: latest start and finish. Critical rows are shaded.</p></div>
+        <div style="overflow-x:auto"><table class="adj" id="cmpT"></table></div>
+        <p class="result" style="margin-top:10px">Total float = LF − ES − duration. Free float = (early time of the end event) − ES − duration. Critical path A–C–D–G–H, 16 days.</p>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">History and technology</p><h2>From factory charts to planning apps</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+<!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How Applied Maths is assessed, what the question words mean, and unlimited practice with worked solutions.</p></div>
+
+<div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Assessment split: 80% written exam, 20% modelling project">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="291.5 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">80 / 20</text><text x="80" y="96" text-anchor="middle" class="dn2">of your grade</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Written exam · 80%</b><p>Higher or Ordinary level, 2½ hours, set by the SEC. Covers the three contextual strands (networks, the physical world, a changing world), with modelling throughout.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Modelling project · 20%</b><p>A written report solving a real problem from a brief the SEC issues each year. Done in 6th year; the same brief for both levels, with a differentiated marking scheme. Sent to the SEC for marking.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this topic</h3>
+          <ol class="tips">
+            <li>Draw the network neatly with a ruler: one arrow per activity, labelled with its letter and duration. Number the events so every arrow goes from a lower to a higher number.</li>
+            <li>Check every activity against the precedence table. Use a <b>dummy</b> (dashed, 0 duration) when an activity depends on only some of the activities ending at an event.</li>
+            <li>Show the event boxes: <b>early time</b> on the left, <b>late time</b> on the right. Forward pass: take the <b>largest</b>. Backward pass: take the <b>smallest</b>.</li>
+            <li>Check: the late time of the start event must be 0. If not, look for a slip.</li>
+            <li>Critical activities have <b>total float 0</b>. State the critical path as a list of activities (e.g. A, C, D, G, H) and give the project duration with units.</li>
+            <li>Total float = late time at the end − early time at the start − duration. A delay up to the total float does not delay the project.</li>
+            <li>For workers: worker-days ÷ project duration, rounded <b>up</b>, gives a lower bound. Level the plan by moving non-critical activities within their float.</li>
+            <li>Past papers for this specification are on examinations.ie. The questions here are practice questions only.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Action verbs</h2></div><p>Verbs used in this strand's learning outcomes and in scheduling questions. The meanings are plain-English summaries, not official definitions.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Scheduling calculations</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="decimal" placeholder="Your answer" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Late or on time? True or false?</h2></div></div>
+          <canvas id="predC" aria-label="A picture for the drill question: an activity bar with its float and the delayed bar, or a statement card"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns"></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+<div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">20% of your grade</p><h2>Modelling project skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">What the spec's assessment criteria reward at a high level. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Precise words earn marks in "define", "explain" and "justify" questions.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: float, critical, dummy…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= FORMULAE ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formula sheet</h2></div><p>The rules for drawing networks, the two passes, floats and workers, on one page.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill a">Network</span><span class="big">activity = arrow · event = circle</span><dl><dt>Dummy</dt><dd>dashed arrow, duration 0</dd><dt>Numbering</dt><dd>every arrow goes low → high</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Forward pass</span><span class="big">e(j) = max { e(i) + d }</span><dl><dt>Start</dt><dd>e(start) = 0</dd><dt>Over</dt><dd>every arrow i → j into event j</dd></dl><div class="ex">shed event 4: max{2 + 3, 4 + 0} = 5</div></div>
+        <div class="panel fcell"><span class="pill a">Backward pass</span><span class="big">l(i) = min { l(j) − d }</span><dl><dt>Start</dt><dd>l(finish) = e(finish)</dd><dt>Check</dt><dd>l(start) = 0</dd></dl><div class="ex">shed event 3: min{5 − 0, 10 − 2} = 5</div></div>
+        <div class="panel fcell"><span class="pill">Project duration</span><span class="big">T = e(finish)</span><dl><dt>Also</dt><dd>length of the critical path (the longest path)</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Activity times</span><span class="big">ES = e(i) · LF = l(j)</span><dl><dt>EF</dt><dd>ES + d</dd><dt>LS</dt><dd>LF − d</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Total float</span><span class="big">TF = l(j) − e(i) − d</span><dl><dt>Means</dt><dd>delay possible without delaying the project</dd></dl><div class="ex">shed E: 10 − 4 − 2 = 4 days</div></div>
+        <div class="panel fcell"><span class="pill">Free float</span><span class="big">FF = e(j) − e(i) − d</span><dl><dt>Means</dt><dd>delay possible without delaying any later activity</dd><dt>Always</dt><dd>FF ≤ TF</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">Critical</span><span class="big">TF = 0</span><dl><dt>Critical event</dt><dd>e = l</dd><dt>Careful</dt><dd>both ends critical does not make an activity critical</dd></dl></div>
+        <div class="panel fcell"><span class="pill">A delay of x</span><span class="big">project late by max(0, x − TF)</span><dl><dt>Critical activity</dt><dd>late by x</dd></dl></div>
+        <div class="panel fcell"><span class="pill">Workers</span><span class="big">lower bound = ⌈Σ(workers × d) ÷ T⌉</span><dl><dt>Level</dt><dd>move non-critical activities within their float</dd></dl><div class="ex">shed: ⌈49 ÷ 16⌉ = ⌈3.06⌉ = 4</div></div>
+      </div>
+      <footer>
+        <p>Built on Strand 2 (Mathematical modelling with networks and graphs) of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/applied-mathematics/" target="_blank" rel="noopener">Leaving Certificate Applied Mathematics Specification</a> (NCCA, 2019; first examined 2023). Learning outcomes are quoted from the specification. Projects, durations and worker numbers are illustrative.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("am-theme","auto"), font = store.get("am-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("am-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("am-font",font); applyFont(); });
+/* ---------- icons + topics ---------- */
+const ICON = {
+  network:'<circle cx="4.5" cy="12" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><circle cx="19.5" cy="12" r="2.5"/><path d="M6.5 10.5l3.5-3.5M6.5 13.5l3.5 3.5M14 7l3.5 3.5M14 17l3.5-3.5"/>',
+  early:'<path d="M3 12h14"/><path d="M13 7l5 5-5 5"/><path d="M21 5v14"/>',
+  late:'<path d="M21 12H7"/><path d="M11 7l-5 5 5 5"/><path d="M3 5v14"/>',
+  critical:'<circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12h4M14 12h4" stroke-width="3"/><path d="M5 9l6-5 7 5" stroke-dasharray="2 2"/>',
+  float:'<rect x="3" y="9" width="9" height="6" rx="1.5"/><rect x="12" y="9" width="9" height="6" rx="1.5" stroke-dasharray="2 2"/><path d="M12 4v16"/>',
+  gantt:'<path d="M3 4v16h18"/><rect x="5" y="6" width="7" height="3" rx="1"/><rect x="9" y="11" width="8" height="3" rx="1"/><rect x="13" y="16" width="7" height="2.5" rx="1"/>',
+  house:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  code:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+  film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h6"/>',
+  book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  rocket:'<path d="M12 2c4 3 5 8 3 13H9C7 10 8 5 12 2z"/><path d="M9 15l-3 4h4M15 15l3 4h-4"/><circle cx="12" cy="9" r="1.6"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"network", name:"Activity networks", short:"Turn a precedence table into a network: each activity is an arrow, each event a circle. Dummies show extra dependences.", tint:"var(--blush)"},
+  {id:"early", name:"Early times", short:"The forward pass: the earliest time each event can happen. Where arrows meet, take the largest value.", tint:"var(--apricot)"},
+  {id:"late", name:"Late times", short:"The backward pass: the latest time each event can happen without delaying the project. Take the smallest value.", tint:"var(--sage)"},
+  {id:"critical", name:"The critical path", short:"Critical activities have no spare time. They form the longest path, which sets how long the project takes.", tint:"var(--cream)"},
+  {id:"float", name:"Floats", short:"Float is spare time. Total float = late time at the end − early time at the start − duration. Measure it with a delay experiment.", tint:"var(--blush)"},
+  {id:"gantt", name:"Gantt charts and workers", short:"Draw the plan against time, add up the workers each day and move activities within their float to level the work.", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["network","apply network concepts to project scheduling"],
+  ["critical","apply the concepts of critical path, early times, late times and floats to project scheduling"],
+];
+const LO_HEAD = ["Analysis of project scheduling networks","Analysis of project scheduling networks"];
+
+/* ---------- glossary: [term, also known as, definition, topic, key line] ---------- */
+const GLOSS = [
+  ["Project scheduling","","Planning when each activity of a project should happen, so the project finishes as soon as possible and you know which activities can wait.","network"],
+  ["Activity","task","A job that takes time, e.g. 'lay the base, 3 days'. In an activity network it is drawn as an arrow.","network"],
+  ["Duration","d","How long an activity takes, written on its arrow after the letter.","network","d"],
+  ["Precedence table","dependence table","A table listing each activity, the activities it depends on (its immediate predecessors) and its duration.","network"],
+  ["Immediate predecessor","","An activity that must be finished just before another can start. 'D depends on B and C.'","network"],
+  ["Successor","","An activity that cannot start until this one has finished.","network"],
+  ["Activity network","activity on arc","A directed network for a project: activities are arrows, events are circles (nodes).","network","activity = arrow · event = circle"],
+  ["Activity on node","precedence network","Another way to draw a project: each activity is a box and arrows show which must come first. The times and floats are the same.","network"],
+  ["Event","node","A moment in a project when all the activities arriving at it have finished and the activities leaving it can start. Drawn as a numbered circle.","network"],
+  ["Start event","source","The first event of the project, numbered 1, with early time 0.","network"],
+  ["Finish event","sink","The last event of the project. Its early time is the project duration.","network"],
+  ["Dummy activity","dummy","A dashed arrow with duration 0. It shows that one activity must wait for another when they can't share an event, or keeps two activities from sharing both end events.","network","duration 0, drawn dashed"],
+  ["Arc","arrow, edge","A directed line joining two events. Each activity is one arc.","network"],
+  ["Acyclic","","With no cycles. A project network can't have a cycle: an activity can't wait for itself.","network"],
+  ["Early time","earliest event time, e","The earliest time an event can happen: when every activity arriving at it can be finished.","early","e(j) = max { e(i) + d }"],
+  ["Forward pass","","Finding the early times, from the start event forwards, taking the largest value where arrows meet.","early"],
+  ["Earliest start time","ES","The earliest time an activity can start: the early time of the event at its tail.","early","ES = e(i)"],
+  ["Earliest finish time","EF","Earliest start + duration.","early","EF = ES + d"],
+  ["Late time","latest event time, l","The latest time an event can happen without delaying the whole project.","late","l(i) = min { l(j) − d }"],
+  ["Backward pass","","Finding the late times, from the finish event backwards, taking the smallest value where arrows leave.","late"],
+  ["Latest finish time","LF","The latest time an activity can finish without delaying the project: the late time of the event at its head.","late","LF = l(j)"],
+  ["Latest start time","LS","Latest finish − duration.","late","LS = LF − d"],
+  ["Project duration","minimum completion time, T","The shortest time in which the whole project can be finished: the early time of the finish event.","critical","T = e(finish)"],
+  ["Critical activity","","An activity with total float 0. Any delay to it delays the whole project.","critical","TF = 0"],
+  ["Critical path","","A path of critical activities from the start event to the finish event. It is the longest path, and its length is the project duration.","critical"],
+  ["Critical event","","An event whose early time equals its late time. Both ends of a critical activity are critical events, but not every arrow between critical events is critical.","critical","e = l"],
+  ["Longest path","","The path from start to finish with the largest total duration. It is the critical path.","critical"],
+  ["Float","slack","Spare time: how long an activity can be delayed under a stated condition.","float"],
+  ["Total float","TF","How long an activity can be delayed (or extended) without delaying the project: late time at its head − early time at its tail − duration.","float","TF = l(j) − e(i) − d"],
+  ["Free float","FF","How long an activity can be delayed without delaying the early start of any later activity: early time at its head − early time at its tail − duration.","float","FF = e(j) − e(i) − d"],
+  ["Shared float","","Float that several activities on one chain share: using it on one activity uses it up for the others.","float"],
+  ["Delay","","An activity starting late or taking longer. A delay of x makes the project late by x − TF if x is more than the total float.","float","late by max(0, x − TF)"],
+  ["Gantt chart","cascade chart","A chart with one bar per activity against time. Bars are usually drawn at their earliest starts, with the float shown after them.","gantt"],
+  ["Resource histogram","","A bar chart of how many workers (or machines) the plan needs on each day.","gantt"],
+  ["Worker-days","","Workers × days for an activity, added up for the whole project. It measures the total amount of work.","gantt","Σ workers × d"],
+  ["Lower bound","","A number the answer can't be below. For workers: total worker-days ÷ project duration, rounded up.","gantt","⌈Σ(w × d) ÷ T⌉"],
+  ["Resource levelling","","Moving non-critical activities within their float so that fewer workers are needed on the busiest days.","gantt"],
+  ["Critical path method","CPM","The method of this page: network, forward and backward passes, critical path and floats. Developed in 1957.","gantt"],
+  ["PERT","","Programme Evaluation and Review Technique: a version of the method where durations are uncertain. Not on the course.","gantt"],
+  ["e(i)","early time","The early time of event i.","early","e"],
+  ["l(i)","late time","The late time of event i.","late","l"],
+  ["T","project duration","The minimum time to finish the whole project.","critical","T"],
+  ["Optimal","","Best possible. The critical path method gives the shortest possible project time for the given durations.","critical"],
+];
+GLOSS.forEach((g,i)=>{ const [t,aka,d,topic,f]=g; GLOSS[i]={t,aka,d,topic,f,id:"g-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+t.length}; });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["precedence table","Precedence table"],["dummy","Dummy activity"],["event","Event"],["forward pass","Forward pass"],["backward pass","Backward pass"],["early time","Early time"],["late time","Late time"],["critical path","Critical path"],["critical event","Critical event"],["total float","Total float"],["free float","Free float"],["float","Float"],["Gantt chart","Gantt chart"],["cascade chart","Gantt chart"],["worker-days","Worker-days"],["lower bound","Lower bound"],["longest path","Longest path"],["project duration","Project duration"],["predecessors","Immediate predecessor"],["histogram","Resource histogram"],["levelling","Resource levelling"],["activity on node","Activity on node"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ r=Math.min(r,h/2,w/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+
+
+/* ================= PROJECT SCHEDULING MODELS ================= */
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+// Activity-on-arc projects. Events are numbered so that every arc goes from a lower to a higher index.
+const PROJ = {
+  shed:{ name:"Garden shed", unit:"days",
+    V:[[0,.5],[.17,.08],[.2,.92],[.4,.3],[.6,.3],[.66,.92],[.84,.5,.8],[1,.5]],
+    A:[ {id:"A",n:"Clear the site",d:2,a:0,b:1,w:2},
+        {id:"B",n:"Order materials",d:4,a:0,b:2,w:1},
+        {id:"C",n:"Lay the base",d:3,a:1,b:3,w:3},
+        {id:"",d:0,a:2,b:3,dummy:true,grp:"D"},
+        {id:"D",n:"Build the frame",d:5,a:3,b:4,w:2},
+        {id:"E",n:"Run the electric cable",d:2,a:2,b:5,w:2},
+        {id:"",d:0,a:4,b:5,dummy:true,grp:"G"},
+        {id:"F",n:"Fit the roof",d:3,a:4,b:6,w:2},
+        {id:"G",n:"Fit the door and windows",d:4,a:5,b:6,w:2},
+        {id:"H",n:"Paint",d:2,a:6,b:7,w:2} ],
+    note:{A:"A depends on nothing, so it leaves the start event 1 and ends at a new event 2.",
+      B:"B also depends on nothing, so it also leaves event 1. A and B can happen at the same time. B ends at event 3.",
+      C:"C depends on A, so it starts at event 2, where A ends.",
+      D:"D depends on B and C. They end at different events (3 and 4), so a dummy (dashed, 0 days) joins event 3 to event 4. D starts at event 4, after both.",
+      E:"E depends only on B, so it starts at event 3. That is why B and C could not share an end event: E would then have to wait for C too.",
+      F:"F depends only on D, so it starts at event 5, where D ends.",
+      G:"G depends on D and E. E ends at event 6 and a dummy from event 5 brings D there too. F could not start at event 6, or it would wait for E.",
+      H:"H depends on F and G, which both end at event 7. H ends at the finish event 8. Every activity is now drawn."} },
+  concert:{ name:"School concert", unit:"days",
+    V:[[0,.5],[.28,.08],[.42,.92],[.62,.08],[.8,.5,1],[1,.5]],
+    A:[ {id:"A",n:"Book the hall",d:3,a:0,b:1,w:1},
+        {id:"B",n:"Choose the acts",d:4,a:0,b:2,w:2},
+        {id:"C",n:"Print the tickets",d:2,a:1,b:3,w:1},
+        {id:"D",n:"Rehearse the acts",d:6,a:2,b:4,w:3},
+        {id:"E",n:"Sell the tickets",d:4,a:3,b:4,w:2},
+        {id:"F",n:"Dress rehearsal",d:1,a:4,b:5,w:4} ],
+    note:{A:"A depends on nothing: it leaves the start event 1 and ends at event 2.",
+      B:"B depends on nothing: it also leaves event 1, and ends at event 3.",
+      C:"C depends on A, so it starts at event 2.",
+      D:"D depends on B, so it starts at event 3.",
+      E:"E depends on C, so it starts at event 4, where C ends. E ends at event 5.",
+      F:"F depends on D and E. Both can end at the same event 5, so no dummy is needed. F ends at the finish event 6."} },
+};
+const realActs = P => P.A.filter(a=>!a.dummy);
+function into(P,ev){ const out=new Set(); P.A.filter(x=>x.b===ev).forEach(x=>{ if(x.dummy) into(P,x.a).forEach(y=>out.add(y)); else out.add(x.id); }); return [...out].sort(); }
+const predsOf = (P,a) => into(P,a.a);
+function cpm(P,dur){ const n=P.V.length, A=P.A.map(a=>({...a, d: dur&&a.id&&dur[a.id]!=null? dur[a.id] : a.d})), E=Array(n).fill(0), L=Array(n).fill(0);
+  for(let j=1;j<n;j++) E[j]=Math.max(...A.filter(a=>a.b===j).map(a=>E[a.a]+a.d));
+  L[n-1]=E[n-1]; for(let i=n-2;i>=0;i--) L[i]=Math.min(...A.filter(a=>a.a===i).map(a=>L[a.b]-a.d));
+  A.forEach(a=>{ a.es=E[a.a]; a.ef=a.es+a.d; a.lf=L[a.b]; a.ls=a.lf-a.d; a.tf=a.lf-a.es-a.d; a.ff=E[a.b]-a.es-a.d; a.crit=a.tf===0; });
+  return {A,E,L,T:E[n-1]}; }
+function critPaths(R){ const n=R.E.length, out=[]; (function go(v,p){ if(v===n-1){ out.push(p.join("–")); return; } R.A.filter(a=>a.a===v&&a.crit).forEach(a=>go(a.b, a.dummy?p:[...p,a.id])); })(0,[]); return [...new Set(out)]; }
+function visArcs(P,k){ const ids=realActs(P).slice(0,k).map(a=>a.id); return P.A.map((a,i)=>i).filter(i=>P.A[i].dummy? ids.includes(P.A[i].grp) : ids.includes(P.A[i].id)); }
+const visEvents = (P,vis) => { const s=new Set([0]); vis.forEach(i=>{ s.add(P.A[i].a); s.add(P.A[i].b); }); return s; };
+function precTable(P,o={}){ return `<table class="adj"><tr><th>Activity</th><th style="text-align:left">Task</th><th>Depends on</th><th>Duration (${P.unit})</th>${o.w?"<th>Workers</th>":""}</tr>${realActs(P).map((a,i)=>`<tr class="${o.cur===i?"cur":""}${o.k!=null&&i>=o.k?" fade":""}"><th>${a.id}</th><td style="text-align:left">${a.n}</td><td>${predsOf(P,a).join(", ")||"–"}</td><td>${a.d}</td>${o.w?`<td>${a.w}</td>`:""}</tr>`).join("")}</table>`; }
+function timesTable(R,P,o={}){ return `<table class="adj"><tr><th>Activity</th><th>Duration</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Total float</th><th>Free float</th>${o.w?"<th>Workers</th>":""}</tr>${R.A.filter(a=>!a.dummy).map(a=>`<tr class="${a.crit?"crit":""}"><th>${a.id}</th><td>${a.d}</td><td>${a.es}</td><td>${a.ef}</td><td>${a.ls}</td><td>${a.lf}</td><td>${a.tf}</td><td>${a.ff}</td>${o.w?`<td>${a.w}</td>`:""}</tr>`).join("")}</table>`; }
+function fwText(R,j){ if(j===0) return "Event 1 is the start event: its early time is 0."; const ins=R.A.filter(a=>a.b===j), parts=ins.map(a=>`e(${a.a+1}) + ${a.dummy?"dummy":a.id} = ${R.E[a.a]} + ${a.d} = ${R.E[a.a]+a.d}`);
+  return ins.length>1? `<b>Event ${j+1}:</b> ${ins.length} arrows arrive. ${parts.join("; ")}. Every one must be finished, so take the largest: <b>e(${j+1}) = ${R.E[j]}</b>.` : `<b>Event ${j+1}:</b> ${parts[0]}, so <b>e(${j+1}) = ${R.E[j]}</b>.`; }
+function bwText(R,i){ const n=R.E.length; if(i===n-1) return `<b>Event ${n}</b> is the finish event: its late time equals its early time, <b>l(${n}) = ${R.T}</b>.`; const outs=R.A.filter(a=>a.a===i), parts=outs.map(a=>`l(${a.b+1}) − ${a.dummy?"dummy":a.id} = ${R.L[a.b]} − ${a.d} = ${R.L[a.b]-a.d}`);
+  return outs.length>1? `<b>Event ${i+1}:</b> ${outs.length} arrows leave. ${parts.join("; ")}. Every later deadline must be met, so take the smallest: <b>l(${i+1}) = ${R.L[i]}</b>.` : `<b>Event ${i+1}:</b> ${parts[0]}, so <b>l(${i+1}) = ${R.L[i]}</b>.`; }
+const SHED_T = cpm(PROJ.shed).T;
+function delayT(id,x){ const a=PROJ.shed.A.find(q=>q.id===id); return cpm(PROJ.shed,{[id]:a.d+x}).T; }
+function delayFit(rows,T0){ const p=rows.filter(r=>r.T>T0); if(new Set(p.map(r=>r.d)).size<2) return null; const n=p.length, sx=p.reduce((s,r)=>s+r.d,0), sy=p.reduce((s,r)=>s+r.T,0), sxx=p.reduce((s,r)=>s+r.d*r.d,0), sxy=p.reduce((s,r)=>s+r.d*r.T,0), m=(n*sxy-sx*sy)/(n*sxx-sx*sx), c=(sy-m*sx)/n; return {m,c,fe:(T0-c)/m}; }
+function gtPlan(req){ const P=PROJ.shed, R=cpm(P), acts=R.A.filter(a=>!a.dummy), st={}, fin={};
+  acts.forEach(a=>{ const need=Math.max(0,...predsOf(P,a).map(p=>fin[p])); st[a.id]=Math.max(need, req&&req[a.id]!=null?req[a.id]:a.es); fin[a.id]=st[a.id]+a.d; });
+  const T=Math.max(...Object.values(fin)), wk=[...Array(T)].map((_,t)=>acts.reduce((s,a)=>s+(st[a.id]<=t&&t<fin[a.id]?a.w:0),0));
+  return {R,acts,st,fin,T,wk}; }
+const WD = realActs(PROJ.shed).reduce((s,a)=>s+a.w*a.d,0);
+
+/* random activity-on-node projects for the trainer */
+const LET="ABCDEFGHIJ";
+function aon(acts){ acts.forEach(a=>{ a.es=Math.max(0,...a.pre.map(p=>acts[p].ef)); a.ef=a.es+a.d; }); const T=Math.max(...acts.map(a=>a.ef));
+  for(let i=acts.length-1;i>=0;i--){ const a=acts[i], suc=acts.filter(b=>b.pre.includes(i)); a.suc=suc; a.lf=suc.length?Math.min(...suc.map(b=>b.ls)):T; a.ls=a.lf-a.d; a.tf=a.ls-a.es; }
+  return {acts,T}; }
+function randProj(){ const n=randInt(6,8), acts=[];
+  for(let i=0;i<n;i++){ let pre=[]; if(i>=2){ const k=randInt(1,Math.min(2,i)); pre=shuffle([...Array(i).keys()]).slice(0,k); } acts.push({id:LET[i],d:randInt(2,9),pre,w:randInt(1,4)}); }
+  const anc=i=>{ const s=new Set(), go=j=>acts[j].pre.forEach(p=>{ if(!s.has(p)){ s.add(p); go(p); } }); go(i); return s; };
+  acts.forEach(a=>{ a.pre=a.pre.filter(p=>!a.pre.some(q=>q!==p&&anc(q).has(p))).sort((x,y)=>x-y); });
+  return aon(acts); }
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "network", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${LO_HEAD[i]}</small></span></label></li>`).join("");
+const loState=store.get("am26-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("am26-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("am26-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+const LEARN = {
+  network:{ vis:[["net",{p:"shed",k:5}],["net",{p:"concert"}]], cap:"Top: the garden shed with A to E drawn. D needs B and C, but E needs only B, so a dashed dummy joins event 3 to event 4. Bottom: the school concert needs no dummy.",
+    keys:[["→","Each activity is an arrow labelled with its letter and duration. Each event is a numbered circle: a moment when the activities arriving have finished and the next ones can start."],["📋","Work from the precedence table. An activity starts at the event where all of its immediate predecessors, and only those, have finished."],["⇢","A dummy (dashed, 0 days) shows a dependence when activities can't share an event. It adds no time."]],
+    f:"activity = arrow · event = circle · dummy = 0", mistake:"Making an activity wait for more than the table says. If F started at event 6 of the shed, it would wait for E as well as D. Check every arrow against the precedence table." },
+  early:{ vis:[["net",{p:"shed",times:true}]], cap:"Forward pass on the garden shed. The left box at each event is its early time. Event 4: max{2 + 3, 4 + 0} = 5. The finish event's early time, 16, is the project duration.",
+    keys:[["0","Start with e = 0 at the start event and work forwards, event by event."],["max","At each event, add each arriving arrow's duration to the early time at its tail. Every arriving activity must be finished, so take the largest."],["T","The early time of the finish event is the project duration: the shortest time the whole project can take."]],
+    f:"e(j) = max { e(i) + d }", mistake:"Taking the smallest value where arrows meet. The next activities must wait for all of the arriving ones, so the early time is the largest." },
+  late:{ vis:[["net",{p:"shed",times:true,late:true}]], cap:"Backward pass. The right box is the late time. Event 3: min{5 − 0, 10 − 2} = 5. The start event's late time comes out as 0, which checks the arithmetic.",
+    keys:[["T","Set the late time of the finish event equal to its early time, then work backwards."],["min","At each event, take each leaving arrow: late time at its head minus its duration. Every later deadline must be met, so take the smallest."],["✓","The late time of the start event must be 0. If it isn't, there is a slip somewhere."]],
+    f:"l(i) = min { l(j) − d }", mistake:"Taking the largest value on the backward pass, or starting the backward pass with 0 at the finish event." },
+  critical:{ vis:[["net",{p:"shed",times:true,late:true,crit:true}],["net",{p:"concert",times:true,late:true,crit:true}]], cap:"Critical paths in red. Garden shed: A–C–D–G–H (through a dummy), 16 days. School concert: B–D–F, 11 days.",
+    keys:[["0","A critical activity has total float 0: any delay to it delays the whole project."],["⟶","The critical path runs from start to finish through critical activities. It is the longest path, and its length is the project duration."],["2","A project can have more than one critical path. Shortening one critical activity may make another path critical."]],
+    f:"critical ⇔ total float = 0", mistake:"Calling every arrow between two critical events critical. In the shed, F joins events 5 and 7 (both have e = l), but its total float is 14 − 10 − 3 = 1." },
+  float:{ vis:[["delay",{id:"E"}]], cap:"Delay experiment on activity E of the garden shed. The project stays at 16 days until the delay passes 4 days, then grows one day for each extra day: E's total float is 4.",
+    keys:[["TF","Total float = late time at its head − early time at its tail − duration. Shed, E: 10 − 4 − 2 = 4 days."],["⏱","A delay up to the total float costs nothing. A delay of x > TF makes the project x − TF late."],["FF","Free float = early time at its head − early time at its tail − duration: the delay that holds up no later activity. FF ≤ TF."]],
+    f:"TF = l(j) − e(i) − d", mistake:"Adding up floats along a chain. In the concert, A, C and E each have total float 1, but it is the same 1 day: use it on A and C and E become critical." },
+  gantt:{ vis:[["gantt",{hist:true,workers:true}]], cap:"Garden shed Gantt chart with every activity at its earliest start (numbers = workers). On day 5, C and E overlap and 5 workers are needed.",
+    keys:[["▭","A Gantt (cascade) chart draws each activity as a bar against time, usually from its earliest start, with its float shown dashed after it."],["Σ","Add the workers on each day to draw a resource histogram. Total worker-days ÷ project duration, rounded up, is a lower bound on the workers needed."],["⇥","Level the workers by moving non-critical activities within their float. Moving E to start on day 5 or later keeps the shed at 4 workers."]],
+    f:"lower bound = ⌈Σ(w × d) ÷ T⌉", mistake:"Moving an activity outside its float, or before its predecessors have finished. Moving it too far makes the project longer." },
+};
+
+/* infographics */
+const CASES = [
+  ["house","Building and renovation","var(--blush)",[["Activities","foundations, walls, roof, wiring"],["Critical","most structural work"],["Float","painting, landscaping"]]],
+  ["music","Concerts and events","var(--apricot)",[["Activities","book venue, rehearse, sell tickets"],["Deadline","the night itself"],["Use","find what must start first"]]],
+  ["code","Software releases","var(--sage)",[["Activities","design, code, test, release"],["Dummies","shared test stages"],["Use","see which delay matters"]]],
+  ["film","Film and TV","var(--cream)",[["Activities","script, casting, shoot, edit"],["Workers","crews booked by the day"],["Use","level crew numbers"]]],
+  ["cal","Your own revision","var(--blush)",[["Activities","topics, past papers, project report"],["Critical","the project deadline"],["Use","know what can wait"]]],
+];
+const AROUND = [
+  ["book","Gantt charts, 1910s","Henry Gantt drew bar charts of jobs against time to plan factory work. They are still the most common picture of a project plan.",[["Gantt chart","real"],["History","neutral"]],"var(--apricot)"],
+  ["gear","The critical path method, 1957","James Kelley and Morgan Walker developed the critical path method to plan maintenance shutdowns at the DuPont chemical company.",[["Critical path","real"],["History","neutral"]],"var(--blush)"],
+  ["rocket","PERT, 1958","The US Navy's Polaris missile programme used PERT, a version where each duration is uncertain (optimistic, most likely and pessimistic times). Not on the course.",[["Extension","neutral"]],"var(--sage)"],
+  ["web","Planning apps today","Project software draws the network, finds the critical path and floats, and redraws the Gantt chart when a task runs late. Many apps draw activities on nodes; the maths is the same.",[["Technology","neutral"]],"var(--cream)"],
+];
+const MM = [
+  {id:"network",label:"Network",col:"var(--blush)",leaves:[["Activity = arrow","Letter and duration on it."],["Event = circle","Numbered, low to high."],["Precedence table","What depends on what."],["Dummy","Dashed, 0 days."]]},
+  {id:"early",label:"Early times",col:"var(--apricot)",leaves:[["Forward pass","From the start event."],["Take the max","Where arrows meet."],["e(start) = 0","Begin here."],["T = e(finish)","Project duration."]]},
+  {id:"late",label:"Late times",col:"var(--sage)",leaves:[["Backward pass","From the finish event."],["Take the min","Where arrows leave."],["l(finish) = T","Begin here."],["l(start) = 0","Check."]]},
+  {id:"critical",label:"Critical path",col:"var(--cream)",leaves:[["Float 0","No spare time."],["Longest path","Sets T."],["e = l","Critical events."],["Can be more than one","Ties."]]},
+  {id:"float",label:"Floats",col:"var(--blush)",leaves:[["Total float","l(j) − e(i) − d."],["Free float","e(j) − e(i) − d."],["Delay","Late by x − TF."],["Shared","Along a chain."]]},
+  {id:"gantt",label:"Gantt & workers",col:"var(--sage)",leaves:[["Cascade chart","Bars against time."],["Histogram","Workers per day."],["Lower bound","⌈worker-days ÷ T⌉."],["Levelling","Move within float."]]},
+];
+
+
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Project</text><text x="${cx}" y="${cy+22}" text-anchor="middle">scheduling</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+const CARDS = [
+  ["network","In an activity network, what does an arrow show and what does a circle show?","An arrow is an activity (with its letter and duration). A circle is an event: a moment when activities finish and others can start."],
+  ["network","What is a precedence table?","A table listing each activity, the activities it depends on (immediate predecessors) and its duration."],
+  ["network","What is a dummy activity?","A dashed arrow with duration 0. It shows that one activity must wait for another when they can't share an event."],
+  ["network","Shed: D depends on B and C; E depends only on B. Why is a dummy needed?","If B and C ended at the same event, E would have to wait for C as well. So B ends at its own event 3 and a dummy joins event 3 to event 4, where D starts."],
+  ["network","How should events be numbered?","1 at the start, then so that every arrow goes from a lower number to a higher number, ending at the finish event."],
+  ["network","Can a project network contain a cycle?","No. An activity can't wait for itself, so the network is acyclic."],
+  ["early","What is the early time of an event?","The earliest time it can happen: when every activity arriving at it can be finished."],
+  ["early","Forward pass rule?","e(start) = 0 and e(j) = max { e(i) + d } over the arrows i → j arriving at j."],
+  ["early","Why take the largest value in the forward pass?","The activities leaving the event must wait until every arriving activity has finished."],
+  ["early","What is the project duration?","The early time of the finish event: the shortest time in which the whole project can be completed."],
+  ["early","Shed, event 4: arrows C (from event 2, e = 2, 3 days) and a dummy (from event 3, e = 4). Early time?","max{2 + 3, 4 + 0} = 5."],
+  ["late","What is the late time of an event?","The latest time it can happen without delaying the whole project."],
+  ["late","Backward pass rule?","l(finish) = e(finish) and l(i) = min { l(j) − d } over the arrows i → j leaving i."],
+  ["late","Why take the smallest value in the backward pass?","Every later deadline must still be met, so the event must happen by the earliest of them."],
+  ["late","What check do you get from the backward pass?","The late time of the start event must come out as 0."],
+  ["critical","What is a critical activity?","An activity with total float 0. Any delay to it delays the whole project."],
+  ["critical","What is the critical path?","A path of critical activities from start to finish. It is the longest path; its length is the project duration."],
+  ["critical","Critical path of the garden shed?","A, C, D, G, H (with a dummy from event 5 to event 6): 2 + 3 + 5 + 4 + 2 = 16 days."],
+  ["critical","Is every activity between two critical events critical?","No. Shed activity F joins events 5 and 7 (both e = l) but has total float 14 − 10 − 3 = 1."],
+  ["critical","Can a project have two critical paths?","Yes, when two paths from start to finish are tied for the longest."],
+  ["critical","A critical activity is shortened by 2 days. Is the project always 2 days shorter?","No. Another path may then become the longest, so the project may shorten by less."],
+  ["float","Total float formula?","TF = l(j) − e(i) − d: late time at its head − early time at its tail − duration."],
+  ["float","What does total float mean?","How long the activity can be delayed (or extended) without delaying the whole project."],
+  ["float","Free float formula and meaning?","FF = e(j) − e(i) − d: the delay possible without delaying the early start of any later activity."],
+  ["float","An activity with total float 3 is delayed by 5 days. Effect on the project?","It finishes 5 − 3 = 2 days late (if no other activity changes)."],
+  ["float","What is shared float?","Float shared by several activities on one chain. Using it on one uses it up for the others."],
+  ["gantt","What is a Gantt (cascade) chart?","A chart with one bar per activity against time, usually starting at the earliest start, with float shown dashed."],
+  ["gantt","How do you find a lower bound for the number of workers?","Add up workers × duration for every activity, divide by the project duration and round up."],
+  ["gantt","Garden shed: 49 worker-days in 16 days. Lower bound?","49 ÷ 16 = 3.06, rounded up: 4 workers."],
+  ["gantt","How do you level the workers without making the project longer?","Move non-critical activities later, within their float, away from the busiest days."],
+];
+
+
+
+let fcKnown = store.get("am26-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("am26-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("am26-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("am26-fc",fcKnown); fcBuild(); });
+fcBuild();
+const QUIZ = [
+  ["network","In an activity network (activity on arc), each activity is drawn as:",["an arrow","a numbered circle","a dummy","a box"],0,"Activities are arrows (arcs). Circles are events."],
+  ["network","A dummy activity has a duration of:",["0","1 day","the same as the activity before it","the longest duration"],0,"A dummy only shows a dependence. It takes no time."],
+  ["network","D depends on B and C, but E depends only on B. To draw this you need:",["a dummy","to join B and C into one activity","to draw D twice","nothing extra"],0,"B must end at its own event (for E); a dummy then makes D wait for B as well as C."],
+  ["network","An event is:",["a moment when activities finish and others can start","a task that takes time","the longest path","a type of float"],0,"Events are the circles. Activities are the arrows."],
+  ["early","Two arrows arrive at event 5: from event 3 (early time 4) with an activity of 6 days, and from event 4 (early time 7) with an activity of 2 days. The early time of event 5 is:",["10","9","6","13"],0,"max{4 + 6, 7 + 2} = max{10, 9} = 10."],
+  ["early","In the forward pass, where several arrows arrive at an event you take:",["the largest value","the smallest value","the average","the first value"],0,"Every arriving activity must finish before the event, so take the largest."],
+  ["early","The minimum time to complete the project is:",["the early time of the finish event","the sum of all the durations","the number of activities","the late time of the start event"],0,"T = e(finish). Adding all durations ignores activities that run at the same time."],
+  ["late","Two arrows leave event 2: to event 4 (late time 12) with an activity of 5 days, and to event 3 (late time 9) with an activity of 3 days. The late time of event 2 is:",["6","7","9","3"],0,"min{12 − 5, 9 − 3} = min{7, 6} = 6."],
+  ["late","The backward pass starts with the late time of the finish event equal to:",["its early time","0","the sum of all durations","the largest float"],0,"l(finish) = e(finish) = T."],
+  ["late","After the backward pass, the late time of the start event should be:",["0","the project duration","1","the largest float"],0,"If it isn't 0, there is an arithmetic slip."],
+  ["critical","The critical path is:",["the longest path from start to finish","the shortest path from start to finish","the path with the most activities","the path with the most dummies"],0,"Its length is the project duration."],
+  ["critical","A critical activity has:",["total float 0","total float more than 0","the longest duration","no predecessors"],0,"No spare time: any delay delays the project."],
+  ["critical","Garden shed critical path A, C, D, G, H with durations 2, 3, 5, 4, 2. Project duration:",["16 days","25 days","14 days","10 days"],0,"2 + 3 + 5 + 4 + 2 = 16 days."],
+  ["critical","An activity on the only critical path takes 2 days longer. The project:",["finishes 2 days later","finishes on time","finishes 1 day later","finishes 2 days earlier"],0,"It has no float, so all of the delay passes to the project."],
+  ["float","Activity X runs from event i (early time 4) to event j (late time 15) and lasts 6 days. Its total float is:",["5","11","9","4"],0,"TF = 15 − 4 − 6 = 5."],
+  ["float","An activity with total float 3 is delayed by 5 days. The project is:",["2 days late","5 days late","3 days late","on time"],0,"5 − 3 = 2 days late."],
+  ["float","Total float is:",["the delay possible without delaying the project","the delay possible without delaying any later activity","the activity's duration","the time between two events"],0,"The second option describes free float."],
+  ["float","Free float is:",["never more than the total float","always more than the total float","only found on critical activities","the same as the duration"],0,"FF = e(j) − e(i) − d and e(j) ≤ l(j), so FF ≤ TF."],
+  ["gantt","In a Gantt (cascade) chart, the dashed box after a bar shows:",["the activity's float","the critical path","a dummy","the number of workers"],0,"The bar can move into the dashed box without delaying the project."],
+  ["gantt","A project needs 49 worker-days and takes 16 days. The lower bound for the number of workers is:",["4","3","49","16"],0,"49 ÷ 16 = 3.06, rounded up to 4."],
+  ["gantt","To bring down the peak number of workers without delaying the project, you can:",["move non-critical activities later, within their float","move critical activities later","add a dummy","shorten the network"],0,"Only activities with float can move without delaying the project."],
+];
+QUIZ.forEach((q,k)=>{ const r=(k*3+2)%q[2].length, o=q[2], ans=o[q[3]]; q[2]=o.map((_,i)=>o[(i+r)%o.length]); q[3]=q[2].indexOf(ans); });
+
+
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("am26-best",null); if(best==null||pct>best) store.set("am26-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => /[A-Za-z]/.test(g.t[0]) ? g.t[0].toUpperCase() : "#";
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Draw","Make a clear network or chart, with labels.","Draw an activity network for the project, using dummies where needed."],
+  ["Find","Work out an answer, showing the method.","Find the early time and the late time of each event."],
+  ["Calculate","Work out a number, showing the working.","Calculate the total float of activity E."],
+  ["State","Give a short answer, no working needed.","State the critical path and the minimum completion time."],
+  ["Explain","Give reasons for how or why.","Explain why a dummy is needed between events 3 and 4."],
+  ["Show that","Give working that leads to the stated result.","Show that at least 4 workers are needed."],
+  ["Determine","Find an answer from the given information.","Determine the effect on the project if E starts on day 9."],
+  ["Construct","Draw it accurately to scale.","Construct a cascade chart with each activity at its earliest start."],
+  ["Interpret","Explain what a result means in context.","Interpret a total float of 4 days for activity E."],
+  ["Apply","Use the method on a new problem.","Apply the critical path method to the concert project."],
+];
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+
+// Calculation trainer
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const ptab = (R,w) => `<span style="display:block;margin:6px 0;max-width:100%;overflow-x:auto"><table class="adj" style="margin:0"><tr><th>Activity</th>${R.acts.map(a=>`<th>${a.id}</th>`).join("")}</tr><tr><th>Depends on</th>${R.acts.map(a=>`<td>${a.pre.map(p=>R.acts[p].id).join(", ")||"–"}</td>`).join("")}</tr><tr><th>Days</th>${R.acts.map(a=>`<td>${a.d}</td>`).join("")}</tr>${w?`<tr><th>Workers</th>${R.acts.map(a=>`<td>${a.w}</td>`).join("")}</tr>`:""}</table></span>`;
+const fwdL = (R,upto) => R.acts.slice(0,upto+1).map(a=>`${a.id}: ES = ${a.pre.length? (a.pre.length>1? `max{${a.pre.map(p=>"EF("+R.acts[p].id+")").join(", ")}} = max{${a.pre.map(p=>R.acts[p].ef).join(", ")}} = ${a.es}` : `EF(${R.acts[a.pre[0]].id}) = ${a.es}`) : "0"}, EF = ${a.es} + ${a.d} = ${a.ef}`);
+const bwdL = (R,downto) => R.acts.slice(downto).reverse().map(a=>`${a.id}: LF = ${a.suc.length? (a.suc.length>1? `min{${a.suc.map(b=>"LS("+b.id+")").join(", ")}} = min{${a.suc.map(b=>b.ls).join(", ")}} = ${a.lf}` : `LS(${a.suc[0].id}) = ${a.lf}`) : `T = ${a.lf}`}, LS = ${a.lf} − ${a.d} = ${a.ls}`);
+const PTYPES = {
+  dur:{ name:"Project duration", gen(){ const R=randProj();
+      return { q:`The table shows the activities of a project. Find the minimum time (days) to complete the project.<br>${ptab(R)}`, ans:R.T, unit:"days",
+        steps:["Forward pass (ES = largest EF of the activities it depends on):",...fwdL(R,R.acts.length-1),`Project duration T = largest EF = ${R.T} days`] }; } },
+  es:{ name:"Earliest start", gen(){ const R=randProj(), i=rnd(2,R.acts.length-1), a=R.acts[i];
+      return { q:`Find the earliest start time of activity <b>${a.id}</b>.<br>${ptab(R)}`, ans:a.es, unit:"days",
+        steps:[...fwdL(R,i),`Earliest start of ${a.id} = ${a.es}`] }; } },
+  lf:{ name:"Latest finish", gen(){ const R=randProj(), i=rnd(0,R.acts.length-2), a=R.acts[i];
+      return { q:`Find the latest finish time of activity <b>${a.id}</b> that does not delay the project.<br>${ptab(R)}`, ans:a.lf, unit:"days",
+        steps:[`Forward pass: T = ${R.T} days`,"Backward pass (LF = smallest LS of the activities that depend on it):",...bwdL(R,i),`Latest finish of ${a.id} = ${a.lf}`] }; } },
+  tf:{ name:"Total float", gen(){ const R=randProj(), a=pick(R.acts);
+      return { q:`Find the total float of activity <b>${a.id}</b>.<br>${ptab(R)}`, ans:a.tf, unit:"days",
+        steps:[...fwdL(R,R.acts.length-1),`T = ${R.T}`,...bwdL(R,R.acts.indexOf(a)),`Total float of ${a.id} = LF − ES − d = ${a.lf} − ${a.es} − ${a.d} = ${a.tf}`] }; } },
+  ncrit:{ name:"Critical activities", gen(){ const R=randProj(), k=R.acts.filter(a=>a.tf===0);
+      return { q:`How many of the activities are critical?<br>${ptab(R)}`, ans:k.length, unit:"activities",
+        steps:[`T = ${R.T} days`,...R.acts.map(a=>`${a.id}: ES ${a.es}, LF ${a.lf}, total float ${a.lf} − ${a.es} − ${a.d} = ${a.tf}`),`Critical (float 0): ${k.map(a=>a.id).join(", ")} → ${k.length}`] }; } },
+  delay:{ name:"Effect of a delay", gen(){ const R=randProj(), a=pick(R.acts), x=rnd(1,6), nT=R.T+Math.max(0,x-a.tf);
+      return { q:`Activity <b>${a.id}</b> is delayed by <b>${x} days</b>. Find the new minimum completion time of the project.<br>${ptab(R)}`, ans:nT, unit:"days",
+        steps:[`Original T = ${R.T} days`,`${a.id}: ES ${a.es}, LF ${a.lf}, total float = ${a.lf} − ${a.es} − ${a.d} = ${a.tf}`, x<=a.tf? `Delay ${x} ≤ float ${a.tf}: the project still takes ${nT} days` : `Delay ${x} is ${x-a.tf} more than the float, so T = ${R.T} + ${x-a.tf} = ${nT} days`] }; } },
+  work:{ name:"Workers: lower bound", gen(){ const R=randProj(), s=R.acts.reduce((t,a)=>t+a.w*a.d,0), lb=Math.ceil(s/R.T);
+      return { q:`The project takes ${R.T} days. Find a lower bound for the number of workers needed to finish it in ${R.T} days.<br>${ptab(R,true)}`, ans:lb, unit:"workers",
+        steps:[`Worker-days: ${R.acts.map(a=>`${a.w} × ${a.d}`).join(" + ")} = ${s}`,`${s} ÷ ${R.T} = ${(s/R.T).toFixed(2)}`,`Round up: ${lb} workers`] }; } },
+};
+
+let pType="dur", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+$("paCheck").addEventListener("click",()=>{
+  const raw=$("paIn").value.replace(/[^\d.,\-]/g,"").replace(/,(?=\d{3}(\D|$))/g,"").replace(",",".");
+  const x=parseFloat(raw);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a number first, for example 16 or 30.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= Math.max(0.051, Math.abs(pCur.ans)*0.005);
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Forward pass: take the largest EF of the activities it depends on. Backward pass: take the smallest LS of the activities that depend on it. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+
+// Quick-fire drill: late or on time? / true or false?
+let pd = { k:null, shown:false, sel:null, streak:0 };
+let predC=null;
+const TFS = [["Every activity on a critical path has a total float of 0.",0,"Critical means no spare time."],["A dummy activity takes one day.",1,"A dummy has duration 0. It only shows a dependence."],["Where several arrows arrive at an event, the early time is the largest of the arriving values.",0,"Every arriving activity must finish first."],["Where several arrows leave an event, the late time is the largest of the values.",1,"Take the smallest: every later deadline must be met."],["A project can have more than one critical path.",0,"When two paths tie for the longest."],["Delaying an activity by less than its total float does not delay the project.",0,"That is what total float means."],["The critical path is the shortest path through the network.",1,"It is the longest path; its length is the project duration."],["The project duration is the early time of the finish event.",0,"T = e(finish)."],["An activity joining two critical events must be critical.",1,"Shed activity F joins critical events 5 and 7 but has total float 1."],["Shortening a non-critical activity shortens the project.",1,"The critical path still sets the project time."],["At a critical event, the early time equals the late time.",0,"e = l: no slack at that moment."],["Free float can never be more than total float.",0,"e(j) ≤ l(j), so FF ≤ TF."],["The late time of the start event should come out as 0.",0,"It checks the backward pass."],["Two activities can be drawn between the same pair of events.",1,"Use a dummy so each activity has its own pair of events."],["Worker-days ÷ project duration, rounded up, is a lower bound for the workers needed.",0,"Fewer workers can't do that much work in that time."],["Moving a critical activity later never delays the project.",1,"A critical activity has no float: moving it delays the project."]];
+function pdGen(){
+  if(Math.random()<0.5){ const it=pick(TFS); return { type:"s", it, opts:["True","False"], ansIdx:it[1] }; }
+  const d=rnd(2,6), tf=rnd(0,4), dl=rnd(1,5); return { type:"d", d, tf, dl, opts:["On time","1 day late","2 days late","3 or more days late"], ansIdx:Math.min(3,Math.max(0,dl-tf)) }; }
+function pdNew(){ pd={...pd,k:pdGen(),shown:false,sel:null}; const g=pd.k;
+  $("predOpts").querySelector(".btns").innerHTML = g.opts.map((s,k)=>`<button data-a="${k}">${s}</button>`).join("");
+  $("predFb").innerHTML="";
+  $("predQ").innerHTML = g.type==="s" ? `True or false?` : `An activity of ${g.d} days has a total float of <b>${g.tf} day${g.tf===1?"":"s"}</b>. It starts <b>${g.dl} day${g.dl===1?"":"s"}</b> late. What happens to the project?`;
+  if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const g=pd.k, ok=pd.sel===g.ansIdx; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  const why = g.type==="s" ? `${g.opts[g.it[1]]}. ${g.it[2]}` : (g.dl<=g.tf? `The delay (${g.dl}) is within the total float (${g.tf}), so the project finishes on time.` : `The delay is ${g.dl} − ${g.tf} = ${g.dl-g.tf} day${g.dl-g.tf===1?"":"s"} more than the float, so the project finishes ${g.dl-g.tf} day${g.dl-g.tf===1?"":"s"} late.`);
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> ${why}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+
+// Long questions
+const LONGQ = [
+  { title:"Building a garden shed", intro:"Activities (days): A clear the site 2 (no predecessor); B order materials 4 (none); C lay the base 3 (after A); D build the frame 5 (after B and C); E run the electric cable 2 (after B); F fit the roof 3 (after D); G fit the door and windows 4 (after D and E); H paint 2 (after F and G).",
+    parts:[["a","Draw an activity network for the project, using dummies where needed.",10,"Arrows A 1→2, B 1→3, C 2→4, D 4→5, E 3→6, F 5→7, G 6→7, H 7→8 (6). Dummy 3→4, so D follows B and C while E follows B only (2). Dummy 5→6, so G follows D and E while F follows D only (2)."],
+      ["b","Find the early time and the late time of each event.",10,"Early times, events 1 to 8: 0, 2, 4, 5, 10, 10, 14, 16 (5). Late times: 0, 2, 5, 5, 10, 10, 14, 16 (5). E.g. e(4) = max{2 + 3, 4 + 0} = 5; l(3) = min{5 − 0, 10 − 2} = 5."],
+      ["c","State the critical path and the minimum completion time.",4,"A, C, D, G, H (with the dummy 5→6) (2); 16 days (2)."],
+      ["d","Calculate the total float of B, E and F.",6,"B: 5 − 0 − 4 = 1 (2); E: 10 − 4 − 2 = 4 (2); F: 14 − 10 − 3 = 1 (2)."],
+      ["e","The cable is delivered late, so E can't start until day 9. Determine the effect on the project.",4,"E's latest start is 10 − 2 = 8 (or: float 4 from earliest start 4) (2). Starting on day 9 is 1 day too late, so the project takes 17 days (2)."]] },
+  { title:"Organising a school concert", intro:"Activities (days): A book the hall 3 (none); B choose the acts 4 (none); C print the tickets 2 (after A); D rehearse the acts 6 (after B); E sell the tickets 4 (after C); F dress rehearsal 1 (after D and E).",
+    parts:[["a","Draw an activity network for the project.",6,"A 1→2, B 1→3, C 2→4, D 3→5, E 4→5, F 5→6 (5); no dummy needed (1)."],
+      ["b","Find the early and late time of each event.",8,"Early, events 1 to 6: 0, 3, 4, 5, 10, 11 (4). Late: 0, 4, 4, 6, 10, 11 (4). e(5) = max{4 + 6, 5 + 4} = 10."],
+      ["c","State the critical path and the minimum completion time.",4,"B, D, F (2); 11 days (2)."],
+      ["d","Find the total float of A, C and E. Explain why these floats can't all be used.",6,"A: 4 − 0 − 3 = 1; C: 6 − 3 − 2 = 1; E: 10 − 5 − 4 = 1 (3). They are on one chain and share the same 1 day: if A uses it, C and E have none left (3)."],
+      ["e","Rehearsals are cut to 4 days. Find the new minimum completion time and critical path.",6,"e(3) = 4, e(5) = max{4 + 4, 5 + 4} = 9, e(6) = 10 (3). 10 days; critical path A, C, E, F (3)."]] },
+  { title:"Workers and a Gantt chart", intro:"The garden shed of Question 1 needs these workers: A 2, B 1, C 3, D 2, E 2, F 2, G 2, H 2. The minimum completion time is 16 days.",
+    parts:[["a","Construct a cascade (Gantt) chart with each activity at its earliest start, showing the floats.",6,"Bars: A 0–2, B 0–4, C 2–5, D 5–10, E 4–6, F 10–13, G 10–14, H 14–16 (4). Floats shown: B 1, E 4, F 1 (2)."],
+      ["b","Find the number of workers needed each day if every activity starts as early as possible. State the largest number.",8,"Days 1–2: 3; days 3–4: 4; day 5: 5; day 6: 4; days 7–10: 2; days 11–13: 4; day 14: 2; days 15–16: 2 (6). Largest: 5, on day 5 (from t = 4 to t = 5) (2)."],
+      ["c","Calculate a lower bound for the number of workers needed to finish in 16 days.",4,"Worker-days 2×2 + 1×4 + 3×3 + 2×5 + 2×2 + 2×3 + 2×4 + 2×2 = 49 (2). 49 ÷ 16 = 3.06, so at least 4 workers (2)."],
+      ["d","Show that the project can be finished in 16 days with 4 workers.",6,"Start E on day 6 (t = 5) or later, up to t = 8 (within its float) (3). Then day 5 has C only (3 workers) and days 6–7 have D and E (4), so no day needs more than 4 (3)."],
+      ["e","Explain why 3 workers can't finish the project in 16 days.",4,"3 workers can do at most 3 × 16 = 48 worker-days in 16 days (2), but the project needs 49 (2)."]] },
+];
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const RAG = ["Read a precedence table: predecessors and durations","Draw an activity network with arrows and numbered events","Know when and how to use a dummy","Carry out the forward pass (take the largest)","Carry out the backward pass (take the smallest) and check l(start) = 0","Give the project duration","Find the critical path(s)","Explain why an arrow between critical events may not be critical","Calculate total float and free float","Find the effect of a delay on the project","Draw a Gantt (cascade) chart with floats","Draw a resource histogram and find a lower bound for workers","Level the workers by moving activities within their float"];
+const ragState=store.get("am26-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("am26-rag",ragState); ragRender(); });
+ragRender();
+const SKILLS = [["Define the problem","List the activities, their durations and what each depends on.","Build the network"],["Represent it","Draw a clear network or Gantt chart a reader can check.","Build the network"],["Use a method and show it","Forward and backward passes with every event box filled in.","Forward pass"],["Collect data and fit a model","Test delays, plot them and fit a line; interpret the gradient and intercept.","Measure the float: collect & fit"],["Test what-ifs","Change durations and report how the critical path and duration change.","Critical path"],["Evaluate the plan","Comment on workers, risk on the critical path and the assumptions (fixed durations).","Gantt chart and workers"]];
+const skState=store.get("am26-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("am26-skills",skState); });
+/* ================= DRAWINGS ================= */
+function npos(w,h,v,cp){ const px=cp?24:38, top=cp?30:40, bot=cp?30:40; return [px+v[0]*(w-2*px), top+v[1]*(h-top-bot)]; }
+function drawNet(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const P=PROJ[o.p||"shed"], R=o.R||cpm(P,o.dur), cp=o.compact||w<440, n=P.V.length, r=cp?11:15;
+  const pos=P.V.map(v=>npos(w,h,v,cp)), vis=o.k==null? P.A.map((a,i)=>i) : visArcs(P,o.k), ev=visEvents(P,vis), cur=new Set(o.cur||[]);
+  vis.forEach(i=>{ const a=R.A[i], [x1,y1]=pos[a.a], [x2,y2]=pos[a.b], L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L;
+    const sx=x1+ux*r, sy=y1+uy*r, ex=x2-ux*(r+1), ey=y2-uy*(r+1), crit=o.crit&&a.crit, hl=cur.has(i)||(o.hl&&a.id===o.hl), ah=cp?6:8;
+    if(hl) line(ctx,sx,sy,ex,ey,C.apricot,cp?7:10);
+    const col=crit?C.terra:a.dummy?C.muted:C.ink;
+    line(ctx,sx,sy,ex-ux*ah,ey-uy*ah,col,crit?(cp?3:4):(cp?1.6:2),a.dummy?[6,5]:null);
+    arrowHead(ctx,ex-ux*ah,ey-uy*ah,ux,uy,col,ah);
+    if(!a.dummy){ let nx=-uy, ny=ux; if(ny>0.15||(Math.abs(ny)<=0.15&&nx<0)){ nx=-nx; ny=-ny; }
+      const off=cp?10:13, mx=(x1+x2)/2+nx*off, my=(y1+y2)/2+ny*off, t=`${a.id} ${a.d}`, fnt=`700 ${cp?10:12}px ${C.fm}`; ctx.font=fnt;
+      const tw=ctx.measureText(t).width+8, th=cp?14:17; rr(ctx,mx-tw/2,my-th/2,tw,th,6); ctx.fillStyle=C.surface; ctx.fill();
+      text(ctx,t,mx,my+1,crit?C.terra:C.ink,fnt,"center","middle"); } });
+  ev.forEach(j=>{ const [x,y]=pos[j], ce=o.crit&&R.E[j]===R.L[j];
+    circle(ctx,x,y,r,C.surface,ce?C.terra:C.ink,ce?2.5:1.8); text(ctx,String(j+1),x,y+1,C.ink,F(cp?11:13),"center","middle");
+    if(o.times){ const showE=o.ek==null||j<o.ek, showL=o.late&&(o.lk==null||j>=n-o.lk), bw=cp?20:26, bh=cp?15:19, above=P.V[j][1]<=0.6, by=above? y-r-4-bh : y+r+4;
+      [[showE?R.E[j]:"",C.apricot,x-bw+(P.V[j][2]||0)*bw],[showL?R.L[j]:"",C.sage,x+(P.V[j][2]||0)*bw]].forEach(([v,c,bx])=>{ ctx.fillStyle=C.surface; ctx.fillRect(bx,by,bw,bh); ctx.save(); ctx.globalAlpha=.4; ctx.fillStyle=c; ctx.fillRect(bx,by,bw,bh); ctx.restore(); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.strokeRect(bx,by,bw,bh);
+        if(v!=="") text(ctx,String(v),bx+bw/2,by+bh/2+1,C.ink,`700 ${cp?10:12}px ${C.fm}`,"center","middle"); }); } });
+  if(o.times&&!cp) text(ctx,"boxes: early time | late time",8,h-8,C.muted,F(11));
+  return pos; }
+function drawGantt(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const pl=o.plan||gtPlan({}), cp=o.compact||w<440, acts=pl.acts, n=acts.length, Tm=Math.max(pl.T,pl.R.T);
+  const hist=o.hist, gH=hist? Math.round(h*0.6) : h, lw=cp?22:30, rg=12, axis=cp?16:20, top=6;
+  const X=t=>lw+t/Tm*(w-lw-rg), rh=(gH-top-axis)/n, step=(w-lw)/Tm<14?2:1;
+  for(let t=0;t<=Tm;t+=step){ line(ctx,X(t),top,X(t),gH-axis,C.grid,1); if(t%2===0) text(ctx,String(t),X(t),gH-axis+(cp?11:14),C.muted,M(cp?9:11),"center"); }
+  acts.forEach((a,i)=>{ const y=top+i*rh, bh=Math.max(6,rh*0.62), yb=y+(rh-bh)/2, s=pl.st[a.id];
+    text(ctx,a.id,lw/2,y+rh/2+1,a.id===o.sel?C.terra:C.ink,F(cp?11:13),"center","middle");
+    if(a.tf>0){ ctx.save(); ctx.setLineDash([4,3]); ctx.strokeStyle=C.muted; ctx.lineWidth=1.3; ctx.strokeRect(X(a.es),yb,X(a.lf)-X(a.es),bh); ctx.restore(); }
+    rr(ctx,X(s),yb,X(s+a.d)-X(s),bh,4); ctx.fillStyle=a.crit?C.terra:C.apricot; ctx.fill(); if(a.id===o.sel){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.stroke(); }
+    if(X(s+a.d)-X(s)>14) text(ctx,String(o.workers?a.w:a.d),(X(s)+X(s+a.d))/2,yb+bh/2+1,a.crit?C["on-accent"]:C.ink,`700 ${cp?9:11}px ${C.fm}`,"center","middle"); });
+  if(hist){ const wk=pl.wk, mx=Math.max(6,...wk), y0=h-(cp?8:10), y1=gH+(cp?14:18), Y=v=>y0-v/mx*(y0-y1);
+    text(ctx,"workers each day",lw,gH+(cp?9:12),C.muted,F(cp?9:11));
+    for(let v=0;v<=mx;v+=2){ line(ctx,lw,Y(v),w-rg,Y(v),C.grid,1); text(ctx,String(v),lw-4,Y(v)+3,C.muted,M(cp?9:10),"right"); }
+    wk.forEach((v,t)=>{ ctx.fillStyle= o.limit&&v>o.limit? C.bad : C.sage; ctx.fillRect(X(t)+1,Y(v),Math.max(1,X(t+1)-X(t)-2),y0-Y(v)); });
+    if(o.limit) line(ctx,lw,Y(o.limit),w-rg,Y(o.limit),C.terra,2,[6,4]);
+    line(ctx,lw,y0,w-rg,y0,C.ink,1.5); } }
+function drawDelay(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const rows=o.rows, T0=SHED_T, cp=o.compact||w<440, ymax=Math.max(T0+6,...rows.map(r=>r.T))+1;
+  const f=frame(ctx,w,h,{x0:0,x1:10,y0:T0-4,y1:ymax,xl:"delay (days)",yl:"project (days)",compact:cp});
+  line(ctx,f.X(0),f.Y(T0),f.X(10),f.Y(T0),C.sage,2,[6,4]);
+  const fit=delayFit(rows,T0); if(fit) curve(ctx,x=>fit.m*x+fit.c,Math.max(0,fit.fe),10,f.X,f.Y,C.terra,2.5);
+  rows.forEach(r=>circle(ctx,f.X(r.d),f.Y(r.T),cp?3.5:4.5,r.T>T0?C.terra:C.olive,C.surface,1.5)); }
+function drawFloatBar(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=w<440, d=o.d, tf=o.tf, dl=o.dl, Tm=d+Math.max(tf,dl)+1, L=16, R=16, X=t=>L+t/Tm*(w-L-R), bh=Math.min(30,h*0.17), y1=h*0.3, y2=h*0.64, fnt=`700 ${cp?10:12}px ${C.fm}`;
+  text(ctx,"planned",L,y1-bh/2-6,C.muted,F(cp?10:12));
+  rr(ctx,X(0),y1-bh/2,X(d)-X(0),bh,5); ctx.fillStyle=tf?C.apricot:C.terra; ctx.fill(); text(ctx,`${d} days`,(X(0)+X(d))/2,y1+1,tf?C.ink:C["on-accent"],fnt,"center","middle");
+  if(tf){ ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle=C.muted; ctx.lineWidth=1.5; ctx.strokeRect(X(d),y1-bh/2,X(d+tf)-X(d),bh); ctx.restore(); text(ctx,`float ${tf}`,(X(d)+X(d+tf))/2,y1+1,C.muted,M(cp?9:11),"center","middle"); }
+  text(ctx,`starts ${dl} day${dl===1?"":"s"} late`,L,y2-bh/2-6,C.muted,F(cp?10:12));
+  rr(ctx,X(dl),y2-bh/2,X(dl+d)-X(dl),bh,5); ctx.fillStyle=C.blush; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.2; ctx.stroke();
+  line(ctx,X(d+tf),y1-bh/2-2,X(d+tf),y2+bh/2+6,C.terra,2,[4,3]); text(ctx,"latest finish",X(d+tf),y2+bh/2+(cp?18:22),C.terra,F(cp?10:11),"center");
+  if(o.shown){ const late=Math.max(0,dl-tf); text(ctx, late? `project ${late} day${late>1?"s":""} late`:"still on time", w-R, 16, late?C.bad:C.good, F(cp?11:13), "right"); } }
+function drawCard(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=w<440, fs=cp?16:21, pad=24; rr(ctx,pad/2,pad/2,w-pad,h-pad,16); ctx.fillStyle=C.surface; ctx.fill(); ctx.strokeStyle=C.terra; ctx.lineWidth=2; ctx.stroke();
+  ctx.font=F(fs); const words=o.t.split(" "), lines=[]; let cur="";
+  words.forEach(wd=>{ const t=cur?cur+" "+wd:wd; if(ctx.measureText(t).width>w-pad*2.5&&cur){ lines.push(cur); cur=wd; } else cur=t; }); if(cur) lines.push(cur);
+  const lh=fs*1.3, y0=h/2-(lines.length-1)*lh/2-10; lines.forEach((l,i)=>text(ctx,l,w/2,y0+i*lh,C.ink,F(fs),"center","middle"));
+  text(ctx,o.sub,w/2,h-pad-4,C.muted,F(cp?10:12),"center"); }
+
+/* ================= LABS ================= */
+const pressP = (el,p) => pressGroup([...el.querySelectorAll("button")], el.querySelector(`[data-p="${p}"]`));
+let bdC=null, fwC=null, bwC=null, crC=null, dlC=null, dlG=null, gtC=null;
+// Build the network
+const bd = { p:"shed", k:0 };
+function bdUpd(){ const P=PROJ[bd.p], acts=realActs(P), k=bd.k, last=acts[k-1], vis=visArcs(P,k), evs=visEvents(P,vis);
+  $("bdTab").innerHTML = precTable(P,{cur:k-1,k:Math.max(k,0)});
+  setReadout($("bdOut"),[["Activities drawn",`${k} of ${acts.length}`],["Events",String(evs.size)],["Dummies",String(vis.filter(i=>P.A[i].dummy).length)]]);
+  $("bdWork").innerHTML = k? `<b>${last.id}: ${last.n} (${last.d} ${P.unit}).</b> ${P.note[last.id]}` : `Press "Next activity" to draw the network one activity at a time. Each activity becomes an arrow; each event is a numbered circle.`;
+  $("bdStep").disabled = k>=acts.length; if(bdC) bdC.redraw(); }
+$("bdP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; bd.p=b.dataset.p; bd.k=0; pressP($("bdP"),bd.p); bdUpd(); });
+$("bdStep").addEventListener("click",()=>{ bd.k=Math.min(realActs(PROJ[bd.p]).length,bd.k+1); bdUpd(); });
+$("bdAll").addEventListener("click",()=>{ bd.k=realActs(PROJ[bd.p]).length; bdUpd(); });
+$("bdReset").addEventListener("click",()=>{ bd.k=0; bdUpd(); });
+// Forward pass
+const fw = { p:"shed", k:1 };
+function fwUpd(){ const P=PROJ[fw.p], R=cpm(P), n=P.V.length, j=fw.k-1;
+  setReadout($("fwOut"),[["Events done",`${fw.k} of ${n}`],[`e(${j+1})`,String(R.E[j])],["Project duration", fw.k>=n? `${R.T} ${P.unit}` : "–"]]);
+  $("fwWork").innerHTML = fwText(R,j) + (fw.k>=n? ` The finish event's early time is the project duration: <b>${R.T} ${P.unit}</b>.` : "");
+  $("fwStep").disabled = fw.k>=n; if(fwC) fwC.redraw(); }
+$("fwP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; fw.p=b.dataset.p; fw.k=1; pressP($("fwP"),fw.p); fwUpd(); });
+$("fwStep").addEventListener("click",()=>{ fw.k=Math.min(PROJ[fw.p].V.length,fw.k+1); fwUpd(); });
+$("fwAll").addEventListener("click",()=>{ fw.k=PROJ[fw.p].V.length; fwUpd(); });
+$("fwReset").addEventListener("click",()=>{ fw.k=1; fwUpd(); });
+// Backward pass
+const bw = { p:"shed", k:1 };
+function bwUpd(){ const P=PROJ[bw.p], R=cpm(P), n=P.V.length, i=n-bw.k, crit=R.E.map((e,j)=>e===R.L[j]?j+1:0).filter(Boolean);
+  setReadout($("bwOut"),[["Events done",`${bw.k} of ${n}`],[`l(${i+1})`,String(R.L[i])],["Critical events (e = l)", bw.k>=n? crit.join(", ") : "–"]]);
+  $("bwWork").innerHTML = bwText(R,i) + (bw.k>=n? ` l(1) = 0 ✓, so the arithmetic checks out. Events with early time = late time are critical: ${crit.join(", ")}.` : "");
+  $("bwStep").disabled = bw.k>=n; if(bwC) bwC.redraw(); }
+$("bwP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; bw.p=b.dataset.p; bw.k=1; pressP($("bwP"),bw.p); bwUpd(); });
+$("bwStep").addEventListener("click",()=>{ bw.k=Math.min(PROJ[bw.p].V.length,bw.k+1); bwUpd(); });
+$("bwAll").addEventListener("click",()=>{ bw.k=PROJ[bw.p].V.length; bwUpd(); });
+$("bwReset").addEventListener("click",()=>{ bw.k=1; bwUpd(); });
+// Critical path
+const cr = { p:"shed", sel:"D", dur:{} };
+function crActs(){ $("crAct").innerHTML = realActs(PROJ[cr.p]).map(a=>`<button data-a="${a.id}" aria-pressed="${a.id===cr.sel}">${a.id}</button>`).join(""); }
+function crUpd(){ const P=PROJ[cr.p], R=cpm(P,cr.dur), R0=cpm(P), a=R.A.find(x=>x.id===cr.sel), paths=critPaths(R), dT=R.T-R0.T;
+  $("crD").value=a.d; $("crDO").textContent=`${a.d} ${P.unit}`;
+  $("crTab").innerHTML = timesTable(R,P);
+  setReadout($("crOut"),[["Project duration",`${R.T} ${P.unit}`],["Change",dT? (dT>0?"+":"−")+Math.abs(dT)+" "+P.unit : "none"],["Critical path"+(paths.length>1?"s":""),paths.join(" · ")],[`Total float of ${a.id}`,String(a.tf)]]);
+  $("crWork").innerHTML = `<b>${a.id} (${a.n}, ${a.d} ${P.unit}):</b> earliest start ${a.es}, latest finish ${a.lf}, total float = ${a.lf} − ${a.es} − ${a.d} = ${a.tf}. ` + (a.tf===0? `It is critical: a longer ${a.id} makes the whole project longer.` : `It is not critical: it can take up to ${a.tf} ${P.unit} longer before the project is delayed.`) + (paths.length>1? ` There are ${paths.length} critical paths: both are tied for the longest.` : "");
+  if(crC) crC.redraw(); }
+$("crP").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; cr.p=b.dataset.p; cr.dur={}; cr.sel="D"; pressP($("crP"),cr.p); crActs(); crUpd(); });
+$("crAct").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; cr.sel=b.dataset.a; crActs(); crUpd(); });
+$("crD").addEventListener("input",e=>{ cr.dur[cr.sel]=+e.target.value; crUpd(); });
+$("crReset").addEventListener("click",()=>{ cr.dur={}; crUpd(); });
+// Measure the float: collect & fit
+const dl = { sel:"E", d:3, rows:[] };
+function dlActs(){ $("dlAct").innerHTML = realActs(PROJ.shed).map(a=>`<button data-a="${a.id}" aria-pressed="${a.id===dl.sel}">${a.id}</button>`).join(""); }
+function dlUpd(){ const a=cpm(PROJ.shed).A.find(x=>x.id===dl.sel), T=delayT(dl.sel,dl.d), fit=delayFit(dl.rows,SHED_T);
+  $("dlDO").textContent=`${dl.d} day${dl.d===1?"":"s"}`;
+  setReadout($("dlOut"),[["Activity",`${a.id}: ${a.n}`],["Planned",`${a.d} days`],["With delay",`${a.d+dl.d} days`],["Project now",`${T} days`]]);
+  $("dlTable").innerHTML = dl.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.id}</td><td>${r.d}</td><td>${r.T}</td></tr>`).join("") || `<tr><td colspan="4">No readings yet. Set a delay and press Record.</td></tr>`;
+  $("dlResult").innerHTML = fit? `Line through the late points: project = ${fit.m.toFixed(2)} × delay + ${fit.c.toFixed(2)}. Gradient ${fit.m.toFixed(1)}: each extra day of delay adds ${fit.m.toFixed(1)} day to the project. It meets the 16-day line at delay = (16 − ${fit.c.toFixed(2)}) ÷ ${fit.m.toFixed(2)} = <b>${fit.fe.toFixed(1)} days</b>: the total float of ${dl.sel}. ${Math.abs(fit.fe-a.tf)<0.05?`✓ Matches TF = ${a.lf} − ${a.es} − ${a.d} = ${a.tf}.`:""}`
+    : dl.rows.length? `Record at least two delays big enough to make the project late (above the dashed 16-day line) to fit a line.` : `Record the project time for several delays. Points on the dashed line: the project is still 16 days.`;
+  if(dlC) dlC.redraw(); if(dlG) dlG.redraw(); }
+function dlRec(x){ if(dl.rows.length>=30) dl.rows.shift(); dl.rows.push({id:dl.sel,d:x,T:delayT(dl.sel,x)}); }
+$("dlAct").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.a!==dl.sel) dl.rows=[]; dl.sel=b.dataset.a; dlActs(); dlUpd(); });
+$("dlD").addEventListener("input",e=>{ dl.d=+e.target.value; dlUpd(); });
+$("dlRec").addEventListener("click",()=>{ dlRec(dl.d); dlUpd(); });
+$("dlSweep").addEventListener("click",()=>{ dl.rows=dl.rows.filter(r=>r.id===dl.sel); for(let x=0;x<=10;x++) dlRec(x); dlUpd(); });
+$("dlClear").addEventListener("click",()=>{ dl.rows=[]; dlUpd(); });
+// Gantt chart and workers
+const gt = { req:{}, sel:"E" };
+function gtActs(){ $("gtAct").innerHTML = realActs(PROJ.shed).map(a=>`<button data-a="${a.id}" aria-pressed="${a.id===gt.sel}">${a.id}</button>`).join(""); }
+function gtUpd(){ const pl=gtPlan(gt.req), a=pl.acts.find(x=>x.id===gt.sel), s=pl.st[a.id], peak=Math.max(...pl.wk), over=pl.wk.map((v,t)=>v>4?t+1:0).filter(Boolean);
+  $("gtS").min=a.es; $("gtS").max=a.ls; $("gtS").value=s; $("gtS").disabled=a.tf===0; $("gtSO").textContent=`${s+1} (t = ${s})`;
+  setReadout($("gtOut"),[["Project finishes",`t = ${pl.T} days`],["Peak workers",String(peak)],["Days over 4",over.length?over.join(", "):"none"],["Lower bound",`⌈${WD} ÷ ${SHED_T}⌉ = ${Math.ceil(WD/SHED_T)}`]]);
+  $("gtWork").innerHTML = `<b>${a.id}: ${a.n}</b>, ${a.d} days, ${a.w} workers. ` + (a.tf===0? `Critical: it can't move without delaying the project.` : `Window: start any time from t = ${a.es} to t = ${a.ls} (total float ${a.tf}). Now it runs t = ${s} to ${s+a.d}.`) + (pl.T>SHED_T? ` The project now takes ${pl.T} days: something was pushed past its float.` : peak<=4? ` No day needs more than 4 workers, and the project still takes 16 days. ✓` : ` Day${over.length>1?"s":""} ${over.join(", ")} need${over.length>1?"":"s"} ${peak} workers.`);
+  if(gtC) gtC.redraw(); }
+$("gtAct").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; gt.sel=b.dataset.a; gtActs(); gtUpd(); });
+$("gtS").addEventListener("input",e=>{ gt.req[gt.sel]=+e.target.value; gtUpd(); });
+$("gtReset").addEventListener("click",()=>{ gt.req={}; gtUpd(); });
+$("gtLevel").addEventListener("click",()=>{ gt.req={E:6}; gt.sel="E"; gtActs(); gtUpd(); });
+
+/* ================= INFOGRAPHICS ================= */
+$("cases").innerHTML = CASES.map(([i,n,tn,rows])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${n}</h3></div><ul>${rows.map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join("")}</ul></div>`).join("");
+$("cmpT").innerHTML = timesTable(cpm(PROJ.shed),PROJ.shed,{w:true}).replace(/^<table class="adj">|<\/table>$/g,"");
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= CREATE CANVASES ================= */
+const hero = makeCanvas($("heroCanvas"), 0.62, 240, s => { const n=8, t=reduce?99:Math.floor(heroT*0.8)%(n+6); drawNet(s.ctx,s.w,s.h,{p:"shed",times:true,ek:Math.min(n,t+1),late:t>n,crit:t>n+1}); }, 420);
+bdC = makeCanvas($("bdC"), 0.5, 260, s => drawNet(s.ctx,s.w,s.h,{p:bd.p,k:bd.k,hl:bd.k?realActs(PROJ[bd.p])[bd.k-1].id:null}), 420);
+fwC = makeCanvas($("fwC"), 0.5, 260, s => { const P=PROJ[fw.p], j=fw.k-1; drawNet(s.ctx,s.w,s.h,{p:fw.p,times:true,ek:fw.k,cur:P.A.map((a,i)=>a.b===j?i:-1).filter(i=>i>=0)}); }, 420);
+bwC = makeCanvas($("bwC"), 0.5, 260, s => { const P=PROJ[bw.p], i=P.V.length-bw.k; drawNet(s.ctx,s.w,s.h,{p:bw.p,times:true,late:true,lk:bw.k,cur:P.A.map((a,k)=>a.a===i?k:-1).filter(k=>k>=0)}); }, 420);
+crC = makeCanvas($("crC"), 0.5, 260, s => drawNet(s.ctx,s.w,s.h,{p:cr.p,dur:cr.dur,times:true,late:true,crit:true,hl:cr.sel}), 420);
+dlC = makeCanvas($("dlC"), 0.45, 230, s => { const a=PROJ.shed.A.find(x=>x.id===dl.sel); drawNet(s.ctx,s.w,s.h,{p:"shed",dur:{[dl.sel]:a.d+dl.d},times:true,late:true,crit:true,hl:dl.sel}); }, 380);
+dlG = makeCanvas($("dlG"), 0.75, 220, s => drawDelay(s.ctx,s.w,s.h,{rows:dl.rows,compact:true}), 340);
+gtC = makeCanvas($("gtC"), 0.62, 320, s => drawGantt(s.ctx,s.w,s.h,{plan:gtPlan(gt.req),hist:true,limit:4,workers:true,sel:gt.sel}), 520);
+predC = makeCanvas($("predC"), 0.5, 200, s => { const g=pd.k||pdGen(), b=C["surface-2"];
+  if(g.type==="d") drawFloatBar(s.ctx,s.w,s.h,{d:g.d,tf:g.tf,dl:g.dl,shown:pd.shown,bgc:b});
+  else drawCard(s.ctx,s.w,s.h,{t:g.it[0],sub:pd.shown?g.opts[g.it[1]]:"True or false?",bgc:b}); }, 300);
+pdNew();
+const delayRows = id => [...Array(11)].map((_,x)=>({id,d:x,T:delayT(id,x)}));
+const MINI = {
+  net:(s,o)=>drawNet(s.ctx,s.w,s.h,o),
+  gantt:(s,o)=>drawGantt(s.ctx,s.w,s.h,o),
+  delay:(s,o)=>drawDelay(s.ctx,s.w,s.h,{rows:delayRows(o.id)}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 190, s=>MINI[kind](s,o), 380); });
+const INFO = {
+  dum:s=>drawNet(s.ctx,s.w,s.h,{p:"shed",k:5,hl:"D",compact:true,bgc:C["surface-2"]}),
+  crit:s=>drawNet(s.ctx,s.w,s.h,{p:"concert",times:true,late:true,crit:true,compact:true,bgc:C["surface-2"]}),
+  gan:s=>drawGantt(s.ctx,s.w,s.h,{hist:true,limit:4,workers:true,compact:true,bgc:C["surface-2"]}),
+};
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const fn=INFO[el.dataset.mini]; makeCanvas(el,0.7,190,fn); });
+crActs(); dlActs(); gtActs(); bdUpd(); fwUpd(); bwUpd(); crUpd(); dlUpd(); gtUpd();
+/* ================= LOOP / THEME / START ================= */
+let lastT=null;
+(function loop(t){ const dt=lastT==null?0:Math.min(0.05,(t-lastT)/1000); lastT=t; heroT=t/1000;
+  if(!reduce){ if(view==="overview" && hero.el.offsetParent) hero.redraw(); }
+  requestAnimationFrame(loop); })(0);
+
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
