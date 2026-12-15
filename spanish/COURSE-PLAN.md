@@ -9,7 +9,7 @@ One page per syllabus unit (General Activity/Theme), built in syllabus order.
 | I.3 | Seeking and giving information about climate and weather | `s1-3-weather.html` | Done (2026-11-26) |
 | I.4 | Coping with travel and transport | `s1-4-travel.html` | Done (2026-11-29) |
 | I.5 | Buying goods and services | `s1-5-shopping.html` | Done (2026-12-04) |
-| I.6 | Dealing with emergencies | | To do |
+| I.6 | Dealing with emergencies | `s1-6-emergencies.html` | Done (2026-12-15) |
 | I.7 | Facilitating, encouraging or impeding a course of action | | To do |
 | I.8 | Expressing feelings and attitudes | | To do |
 | I.9 | Managing a conversation | | To do |
@@ -85,6 +85,10 @@ clothes and colours, in the shop), "What is the speaker doing?" drill (16), 3 pr
 reading a returns policy). localStorage prefix `es15-`. drawTr draws shopping icons (bolsa, camiseta, zapatos, tarjeta, monedas,
 telefono, fruta, bici). The ticket/order card text now uses C.ink (it was #3b2b21, unreadable in dark mode; fixed in I.4 too).
 
+## I.6 contents
+
+Labs: ¿Adónde vas? (the I.5 town map turned into an invented town with 12 places that help: comisaría, urgencias, farmacia de guardia, Irish Embassy, taller, ambulatorio, dentista, cerrajero, objetos perdidos, banco, hotel reception, vet; 12 problems, tap the place) · ¡Apártense! (9 verbs × tú / usted / vosotros / ustedes / no + tú: llamar, mover, apartarse, venir, decir, salir, esperar, tocar, largarse; reflexive verbs highlight the pronoun, ven / di / sal flagged irregular) · Collect & fit (invented 112 calls: call and arrival times on the 24-hour clock in words and the distance; pick the minutes, plot time against km; the fit gives about 1.2 min per km (≈ 50 km/h) plus about 3 min to set off) · El parte (12 drawn incident cards: accident, breakdown, theft, assault, fire, fall, knock-down, sting, lost passport, 112 call, duty chemist) · ¿Qué pasó? (12 gap-fills: preterite v imperfect, se ha caído, ha sido atropellado, se ha averiado, ¿hay…?, llamar a, dile que venga, pluperfect, necesito que + subjunctive, hace…) · ¿Llamas al 112? (12 situations, 6 yes / 6 no, model answers). 4 performance targets + 4 linguistic skills, 28 flashcards, 16 quiz questions, 65 glossary entries, typed trainer (urgent commands, addresses / ages / floors in words, what happened, SOS phrases), "What is the speaker doing?" drill (16), 3 practice tasks (email about a robbery, oral incl. two role-plays, reading a hotel fire notice). localStorage prefix `es16-`. drawTr draws emergency icons (ambulancia, fuego, policia, coche, cartera, pasaporte, telefono, cruz). Emergency numbers stated: 112 (EU-wide; 999 also in Ireland), 091 Policía Nacional, 092 Policía Local (syllabus).
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -96,3 +100,4 @@ telefono, fruta, bici). The ticket/order card text now uses C.ink (it was #3b2b2
 | 2026-12-03 | Nothing (weekly run 09:43 skipped: weekly reset is 6 days 23 hours away (2026-12-10 09:00), not under 24 hours) | 0% (5-hour window 5%) |
 | 2026-12-04 | I.5 Buying goods and services (5-hour scheduled run, 2nd page after English composition). Syllabus I.5 (p12) read with pdf.js in the built-in browser; OCR tidied. Built from the I.4 page (same element ids and lab state, new data, drawings and hire-price survey). preview_start declined (unattended): checks ran in headless Edge via CDP on the local file (every view and lab at 1280 and 375 px: no console errors, no zero-size canvases, scrollWidth 375/375; four labs screenshotted; quiz answers, prices and decision sums checked by hand). | 13% → 15% (5-hour window 15% → 28%) |
 | 2026-12-10 | Nothing (weekly run 22:44 skipped: weekly reset is 6 days 10 hours away (2026-12-17 09:00), not under 24 hours) | 0% (5-hour window 2%) |
+| 2026-12-15 | I.6 Dealing with emergencies (5-hour scheduled run 17:32, started at 17:40; Spanish had the oldest Done entry). Syllabus I.6 (p13) read with pdf.js in the built-in browser; OCR tidied (tire → fire, Lárqate → Lárgate, ven.qa → venga; the syllabus Díle is written dile today). Built from the I.5 page (same engine and element ids, new data, drawings, labs and ambulance-call survey). preview_start "studysite" declined (unattended) and the browser pane shows local files only as static snapshots, so checks ran in headless Edge via CDP on the local file: every view and lab at 1280 and 375 px, no console errors, no zero-size canvases, scrollWidth 375/375; all lab answers clicked through, trainer answers printed and checked, a light-mode montage of every lab canvas and incident card reviewed; quiz answers and Spanish checked by hand. Only one page this run: a second would have taken the 5-hour window past half. | 18% → 22% (5-hour window 0% → 28%) |
