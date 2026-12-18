@@ -9,7 +9,7 @@ Build in this order. Topic numbers follow the syllabus's Ordinary Level grouping
 | 3 | Topaic 3: An Ghaeilge Timpeall Orainn (Irish around us) | `t3-an-ghaeilge-timpeall-orainn.html` | Done (2026-11-28) |
 | 4 | Topaic 4: Saol an Duine Óig (young people's lives) | `t4-saol-an-duine-oig.html` | Done (2026-11-30) |
 | 5 | Topaic 5: Na Meáin Chumarsáide (the media) | `t5-na-meain-chumarsaide.html` | Done (2026-12-06) |
-| 6 | Béaltriail: An tSraith Pictiúr (picture sequences) | | To do |
+| 6 | Béaltriail: An tSraith Pictiúr (picture sequences) | `beal-sraith-pictiur.html` | Done (2026-12-18) |
 | 7 | Béaltriail: Léamh filíochta agus fáiltiú | | To do |
 | 8 | Páipéar 1: Cluastuiscint | | To do |
 | 9 | Páipéar 1: Ceapadóireacht (aiste, scéal, alt, díospóireacht) | | To do |
@@ -79,6 +79,10 @@ irregulars, negative nár / nach and Níor / Ní) · An comhrá (5 questions). 3
 "Cén cheist?" drill, 3 practice tasks. localStorage prefix `ga5-`. Built by splicing the Topic 4 page's shared code with new
 data and labs.
 
+## Béaltriail: An tSraith Pictiúr contents
+
+Syllabus read with pdf.js (teaching aims B Labhairt and C Scríobh, printed p. 4; assessment, printed pp. 53-54: oral 240 marks, common to HL and OL; the sentence on testing spoken communication quoted verbatim). The oral split (fáiltiú 5, filíocht 35, sraith pictiúr 80, comhrá 120) is the SEC's, confirmed from RTÉ Learn (2026). The page doesn't state how many sequences to prepare or the exact question format (both have changed in recent years) and tells students to check this year's SEC instructions. The SEC's own picture sequences are not reproduced: there are four original six-picture stories (Lá cois trá, An timpiste, An cluiche ceannais, An madra a bhí ar iarraidh), drawn on canvas with emoji props, with 3 past-tense sentences per picture and 4 questions per story. Labs: An scéal (story viewer with thumbnails, word count, time at 100 words a minute) · Briathra (23 verbs, 6 rule types: past, níor/ní, ar/an, short answers, go/gur) · Cuir in ord (tap 6 shuffled pictures in order, scored, answer with linking phrases) · Radharc (place, weather, person, feeling; ar + séimhiú on names, air/uirthi) · Ceist agus freagra (16 questions with model answers and grammar notes) · Cleachtadh (build a full telling, linking phrases on/off, timer, meters for length, pictures covered and linking). 3 goals, 31 flashcards, 20 quiz questions, 60 glossary terms, phrase bank, trainer (past tense, negative, question, ar + name, linkers), "Cén cheist?" drill on story questions, 3 practice tasks. localStorage prefix `ga6-`. Built by splicing the Topic 5 page's shared code with new data, drawings and labs.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -92,3 +96,4 @@ data and labs.
 | 2026-12-06 | Topic 5 Na Meáin Chumarsáide (5-hour scheduled run, started 13:05). preview_start "studysite" declined and the built-in browser can't script file pages (unattended), so checks ran with headless Edge over CDP (375 px light, 768 px light, 1280 px dark: every view and lab, scrollWidth within the viewport, no console errors after the fix, no zero-size canvases; 300 trainer questions per type checked for 4 distinct options with the answer present; time phrases and every quiz answer checked by hand; canvases reviewed). Fixed during checks: the trainer default type was still Topic 4's (stopped the script), reaction bubble unreadable in dark mode. Second page not started: another page would take this run past half of the 5-hour window. | 21% → 25% (5-hour window 1% → 31%) |
 | 2026-12-10 | Nothing (weekly run 22:44 skipped: weekly reset is 6 days 10 hours away (2026-12-17 09:00), not under 24 hours) | 0% (5-hour window 2%) |
 | 2026-12-18 | Nothing (weekly run 17:17, scheduled for 2026-12-16 21:00, skipped: weekly reset is 5 days 15 hours away (2026-12-24 09:00), not under 24 hours) | 2% (5-hour window 7%) |
+| 2026-12-18 | Béaltriail: An tSraith Pictiúr (5-hour scheduled run, started 17:25). preview_start "studysite" declined (unattended), so checks ran with headless Edge over CDP (375 px and 1280 px: every view and lab, scrollWidth 375/375 and 1265/1280, no console errors, no zero-size canvases; all 23 verbs and 6 names run through the labs and their Irish checked; 20 trainer questions checked for 4 distinct options; every quiz answer checked by hand; canvas montages reviewed in light and dark). Fixed during checks: English glosses for bí ("didn't be"), a stray comma in the linking notes. Second page not started: the 5-hour window passed the 40% limit. | 3% → 9% (5-hour window 13% → 57%) |
