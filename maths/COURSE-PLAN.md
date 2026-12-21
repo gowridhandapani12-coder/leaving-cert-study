@@ -9,7 +9,7 @@ One page per syllabus topic, in syllabus order (Strand 1 first). HL content is i
 | 1.3 | Outcomes of random processes (Bernoulli trials, binomial, normal tables) | `s1-3-random-processes.html` | Done (2026-11-28) |
 | 1.4–1.5 | Statistical reasoning; finding, collecting and organising data (sampling, studies, bias) | `s1-4-statistical-reasoning.html` | Done (2026-11-30) |
 | 1.6 | Representing data graphically and numerically (spread, correlation, line of best fit) | `s1-6-representing-data.html` | Done (2026-12-07) |
-| 1.7 | Analysing and drawing inferences (empirical rule, margin of error, confidence intervals, hypothesis tests) | | To do |
+| 1.7 | Analysing and drawing inferences (empirical rule, margin of error, confidence intervals, hypothesis tests) | `s1-7-inference.html` | Done (2026-12-21) |
 | 2.1 | Synthetic geometry (theorems, constructions, proofs) | | To do |
 | 2.2 | Co-ordinate geometry (line and circle) | | To do |
 | 2.3 | Trigonometry | | To do |
@@ -77,6 +77,21 @@ repeated studies). 10 learning outcomes (verbatim; 1.5 HL ones labelled), 30 fla
 "Which sampling method?" drill (16 scenarios), 3 long questions with marking schemes (planning a survey OL; sampling methods HL;
 app experiment HL), key-facts sheet in place of a formula sheet. localStorage prefix m14-.
 
+## 1.7 contents
+
+Labs: Take many samples (bus users in a town, p slider, n = 10–400, dot plot of p̂ with the band p ± 1/√n, spread of p̂ against n
+with a least-squares fit σ = k ÷ √n compared with √(p(1 − p)): the primary-data-and-fit lab) · Empirical rule (1 000 heights,
+μ and σ sliders, shade μ ± 1σ/2σ/3σ with real % v 68/95/99.7, skewed journey times where the rule fails, "is this value unusual?"
+z-score verdict) · Run an opinion poll (n = 100–2 500, p̂ ± 1/√n intervals, capture count) · Test a claim (OL test on a proportion with
+the margin of error: fair coin, loaded die, cycle-lane claim, walking claim; hidden truth, reveal, rejection tally) · Confidence
+intervals (HL: loaves μ = 800 g, σ = 12 g, n = 30/50/100, 90/95/99%, intervals recomputed when the level changes) · z-test and p-values
+(HL: battery claim μ₀ = 500 h, x̄/s sliders, n, 5% or 1%, rejection region and p-value area). 13 learning outcomes (8 OL, 5 HL,
+verbatim from printed p. 21, with the syllabus footnote on the margin of error), 30 flashcards, 20 quiz questions, 47 glossary terms,
+8 trainer types (empirical rule, margin of error, sample size, OL 95% CI limit, HL CI for a mean, HL CI for a proportion, z, p-value),
+"Which tool?" drill (16 scenarios), 3 long questions with marking schemes (school survey OL; crisps with the empirical rule and tables;
+battery z-test with p-value and 95%/99% intervals). Φ is computed by Simpson's rule and rounded to four places at z to two places,
+matching the printed tables (checked: Φ(1.33) = 0.9082, Φ(2) = 0.9772, Φ(2.31) = 0.9896). localStorage prefix m17-.
+
 ## Run log
 
 | Date | Built | Weekly usage before → after |
@@ -91,3 +106,4 @@ app experiment HL), key-facts sheet in place of a formula sheet. localStorage pr
 | 2026-12-07 | 1.6 Representing data graphically and numerically (5-hour scheduled run 06:27-06:41, 2nd page after Business 3.4). Syllabus read with pdf.js in the built-in browser (printed p. 19: OL and HL outcomes quoted verbatim, plus the two Foundation Level outcomes on displays and summary statistics, labelled as assumed at OL/HL). Six labs: choose the display (3 data sets × 5 displays with verdicts, histogram class width), shape and centre (skew slider, 150-minute outlier, mean v median), quartiles/IQR/σ with outlier flag and percentile rank, back-to-back stem-and-leaf (two contexts, medians circled), guess the correlation (score and streak), measure and fit (simulated primary data: height v arm span, line by eye with sliders, mean point, calculator line, prediction, odd one out). 28 flashcards, 21 quiz questions (answer positions rotated), 7 trainer types, "which display?" drill, 3 long questions, 48-term glossary. Quartiles use the median of each half (median left out when n is odd); trainer n is limited to 8, 10, 11, 12, 14, 15 so this agrees with the n/4 method. preview_start declined (unattended); checks with headless Edge: no console errors, no zero-size canvases, scrollWidth 360/375 and 1239/1254 on every view and lab; canvas montage reviewed. Every trainer type sampled and checked by hand (e.g. σ of 18, 19, 7, 14, 7 = √26.8 = 5.18); quiz answers and long-question numbers checked by hand (homework mean 675 ÷ 15 = 45, Q1 35, Q3 55; 5A mean 64.5, σ 13.1; r = 0.98, mean point (6.375, 62)). Fixed during checks: the page lost its closing script tag in assembly; the CSS upper-casing turned a σ label into Σ; gallery seeds chosen so each r label matches; wider leaf spacing. Sidebar 1.6 link added to 1.1-1.4; tools/site.js run. | 55% → 57% (5-hour window 15% → 30%) |
 | 2026-12-10 | Nothing (weekly run 22:44 skipped: weekly reset is 6 days 10 hours away (2026-12-17 09:00), not under 24 hours) | 0% (5-hour window 2%) |
 | 2026-12-18 | Nothing (weekly run 17:17, scheduled for 2026-12-16 21:00, skipped: weekly reset is 5 days 15 hours away (2026-12-24 09:00), not under 24 hours) | 2% (5-hour window 7%) |
+| 2026-12-21 | 1.7 Analysing, interpreting and drawing inferences from data (5-hour scheduled run 08:08-08:25, Maths had the oldest latest page). Syllabus read with pdf.js in the built-in browser (printed p. 21; FL column on p. 20 checked). preview_start "studysite" declined (unattended, needs approval); checks with headless Edge: no console errors, no zero-size canvases, scrollWidth 360/375 and 1265/1280 on every view and lab, every lab's controls exercised, canvas montage reviewed. All 8 trainer generators run 3 000 times in Node (finite answers, no NaN in steps) and samples checked by hand; quiz answers and long-question numbers checked by hand (1/√900 = 0.033, 0.52 ± 0.033; z = (490 − 500) ÷ 5 = −2, p = 2(1 − 0.9772) = 0.0456; 490 ± 2.576 × 5 = 477.12 to 502.88; P(X < 33) = 1 − 0.9082 = 0.0918). Fixed during checks: the trainer started on a question type from the 1.6 page and stopped the script; a CI-lab label overlapped the axis title. Sidebar 1.7 link added to 1.1-1.6; tools/site.js run. | 21% → 23% (5-hour window 4% → 18%) |

@@ -1,0 +1,1624 @@
+<title>Drawing Inferences · LC Maths 1.7</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Lexend:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a study app. Sticky top bar (brand + view tabs), course sidebar on the left (strands, then this chapter's topics),
+   one view visible at a time. Palette: terracotta, blush, apricot, cream, sage, olive. */
+:root{
+  --bg:#f7efe5; --surface:#fffaf4; --surface-2:#f2e3d2; --ink:#3b2b21; --muted:#7a6555; --line:#e4d3c0; --grid:#efe2d3;
+  --terra:#b4673f; --terra-ink:#9a5130; --blush:#dfc0aa; --apricot:#d4956a; --cream:#f2e3d2; --sage:#cacbbc; --olive:#9d9a80; --olive-ink:#6b6850;
+  --accent:var(--terra); --on-accent:#fffaf4;
+  --ray:#b4532b; --ray2:#5f6f3a; --ray3:#c9832f; --img:#946a84;
+  --glass:rgba(157,154,128,.2); --glass-edge:#8f8b6c;
+  --good:#5d7a35; --bad:#b0442a; --warn:#c08022;
+  --f-display:"Fredoka", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#211b16; --surface:#2a231d; --surface-2:#342b23; --ink:#f2e3d2; --muted:#bca996; --line:#463a30; --grid:#382e26;
+  --terra:#de8a5e; --terra-ink:#e9a079; --blush:#dfc0aa; --apricot:#e3a77c; --cream:#f2e3d2; --sage:#cacbbc; --olive:#b5b297; --olive-ink:#cacbbc;
+  --on-accent:#211b16;
+  --ray:#ec8a5c; --ray2:#b8c287; --ray3:#ebb673; --img:#d6a6c2;
+  --glass:rgba(202,203,188,.13); --glass-edge:#a9a68a;
+  --good:#a9c27a; --bad:#ef8d70; --warn:#ebb673; color-scheme:dark;
+}
+/* Font pairings (switchable in the top bar) */
+:root[data-font="easy"]{ --f-display:"Lexend", system-ui, sans-serif; --f-body:"Lexend", system-ui, sans-serif; }
+:root[data-font="clear"]{ --f-display:"Bricolage Grotesque", system-ui, sans-serif; --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="notebook"]{ --f-display:"Caveat", "Segoe Print", cursive; --f-body:"Nunito", system-ui, sans-serif; }
+:root[data-font="notebook"] h1, :root[data-font="notebook"] h2{ letter-spacing:0; font-size:calc(var(--hs,1)*1.25em) }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(2.2rem,5vw,3.5rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.95rem)}
+h3{font-size:1.12rem}
+p{margin:0}
+a{color:var(--terra-ink)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:2px;border-radius:6px}
+button,select{font:inherit}
+button{font-size:.9rem;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--terra)}
+button.primary{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+button.ghost{background:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:.9rem;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+input[type=range]{width:100%;accent-color:var(--terra)}
+[hidden]{display:none!important}
+
+/* ---------- Top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--terra);display:grid;place-items:center;color:var(--on-accent);flex:none}
+.brand b{font-family:var(--f-display);font-size:1.15rem;display:block;line-height:1.1}
+.brand span{font-size:.78rem;color:var(--muted);display:block}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:.78rem;color:var(--muted)}
+#menuBtn{display:none}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;padding:8px 14px;border-radius:999px}
+.tabs a svg{width:18px;height:18px}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{background:var(--terra);color:var(--on-accent)}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1360px;margin:0 auto;padding-block:22px 60px}
+.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow:auto;display:grid;gap:18px;padding-right:4px}
+.side h4{margin:0 0 6px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.topiclist{display:grid;gap:3px}
+.topiclist button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:8px 10px;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink)}
+.topiclist button svg{width:22px;height:22px;flex:none;color:var(--terra)}
+.topiclist button:hover{background:var(--surface-2)}
+.topiclist button.on{background:var(--blush);color:#3b2b21}
+.topiclist button.on svg{color:#9a5130}
+.course details{border-radius:12px}
+.course summary{cursor:pointer;font-weight:800;font-size:.88rem;padding:6px 8px;border-radius:10px;list-style:none;display:flex;justify-content:space-between;gap:6px}
+.course summary::-webkit-details-marker{display:none}
+.course summary::after{content:"+";color:var(--muted)}
+.course details[open] summary::after{content:"–"}
+.course summary:hover{background:var(--surface-2)}
+.course ol{list-style:none;margin:2px 0 8px;padding:0 0 0 8px;display:grid;gap:1px}
+.course li{font-size:.83rem;color:var(--muted);padding:3px 8px;border-radius:8px;display:flex;gap:8px}
+.course li .mono{font-size:.72rem;min-width:2.1em;padding-top:2px}
+.course li.here{background:var(--terra);color:var(--on-accent);font-weight:800}
+.course li.here .mono{color:var(--on-accent)}
+.soon{font-size:.72rem;color:var(--muted);padding:0 8px}
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.scrim{display:none}
+
+/* ---------- Generic blocks ---------- */
+.view{display:grid;gap:28px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.pad{padding:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.head p{color:var(--muted);max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--sage);color:#3b2b21}
+.pill.t{background:var(--blush)} .pill.a{background:var(--apricot);color:#3b2b21}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1.5px solid currentColor}
+.chip.real{color:var(--good)} .chip.virtual{color:var(--img)} .chip.neutral{color:var(--muted)} .chip.alert{color:var(--bad)}
+.formula{font-family:var(--f-mono);font-size:1rem;background:var(--surface-2);border-radius:12px;padding:10px 14px;display:inline-block}
+canvas{display:block;width:100%;touch-action:none}
+
+/* ---------- Overview ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero .lede{font-size:1.1rem;color:var(--muted);margin-top:12px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.herobox{border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px;display:grid;gap:6px}
+.stat b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--terra);border-radius:999px;transition:width .3s}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcard{padding:18px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.tcard .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.tcard .ico svg{width:28px;height:28px}
+.tcard p{color:var(--muted);font-size:.93rem}
+.tcard .row{display:flex;gap:6px;flex-wrap:wrap}
+.tcard button{font-size:.82rem;padding:6px 12px}
+.lo-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lo-list label{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.lo-list input{width:19px;height:19px;margin-top:3px;accent-color:var(--good)}
+.lo-list .mono{font-size:.78rem;color:var(--terra-ink);padding-top:3px}
+
+/* ---------- Learn ---------- */
+.learn{display:grid;gap:20px}
+.lcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:130px}
+.lcard .vis{background:var(--surface-2);display:grid;gap:8px;padding:14px;align-content:center}
+.lcard .vis canvas{border-radius:12px;background:var(--surface)}
+.lcard .vis .cap{font-size:.8rem;color:var(--muted);text-align:center}
+.lcard .txt{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.keys li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:var(--f-display);color:#3b2b21}
+.mistake{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.mistake b{color:var(--bad)}
+.vis3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vis2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* ---------- Labs ---------- */
+.labtabs{display:flex;gap:6px;flex-wrap:wrap}
+.labtabs button{display:flex;align-items:center;gap:8px}
+.labtabs button svg{width:18px;height:18px}
+.labtabs button.on{background:var(--terra);color:var(--on-accent);border-color:var(--terra)}
+.lab{display:grid;gap:14px}
+.labhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.labhead .goal{font-size:.98rem;color:var(--muted);max-width:70ch}
+.sim{overflow:hidden}
+.sim canvas{cursor:crosshair}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;padding:16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.ctl{display:grid;gap:5px;min-width:0}
+.ctl label,.ctl .lbl{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ctl output{font-family:var(--f-mono);color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:.83rem;padding:6px 12px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.readout div{background:var(--surface);padding:10px 14px;display:grid;gap:2px}
+.readout span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.readout b{font-family:var(--f-mono);font-size:1.04rem;font-weight:600}
+.simchips{padding:12px 16px;border-top:1px solid var(--line)}
+.working{font-family:var(--f-mono);font-size:.86rem;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);overflow-x:auto;white-space:nowrap}
+.working b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.legend button{display:flex;align-items:center;gap:7px;font-size:.8rem;padding:4px 11px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.legend button[aria-pressed=false]{opacity:.45}
+.tries{display:flex;flex-wrap:wrap;gap:8px}
+.try{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px dashed var(--olive);border-radius:12px;padding:8px 12px;font-size:.9rem}
+.try b{font-family:var(--f-display);color:var(--terra-ink)}
+.exp-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.screen-view{border-left:1px solid var(--line);display:grid;align-content:start;gap:8px;padding:12px;background:var(--surface-2)}
+.screen-view canvas{border-radius:10px;cursor:default}
+.meter{height:9px;border-radius:999px;background:var(--grid);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .15s}
+.datapanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.tablewrap{overflow:auto;max-height:260px;border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-family:var(--f-body);font-weight:800;color:var(--muted);font-size:.75rem;position:sticky;top:0;background:var(--surface)}
+td button{padding:1px 8px;font-size:.75rem}
+.empty{padding:20px 16px;color:var(--muted);font-size:.9rem}
+.graphbox{padding:10px;display:grid;gap:6px}
+.graphbox canvas{cursor:default}
+.result{font-size:.88rem;color:var(--muted)}
+.result b{color:var(--ink);font-family:var(--f-mono)}
+
+/* ---------- Mind map ---------- */
+.mmwrap{overflow-x:auto}
+#mm{width:100%;min-width:760px;display:block}
+#mm .link{fill:none;stroke-width:3;stroke-linecap:round}
+#mm .node{cursor:pointer}
+#mm .node rect{stroke-width:1.5}
+#mm .node text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:700}
+#mm .branch text{font-family:var(--f-display);font-size:17px;fill:#3b2b21}
+#mm .center text{font-family:var(--f-display);font-size:22px;fill:var(--on-accent)}
+#mm .node:hover rect,#mm .node:focus rect{stroke:var(--ink)}
+#mm .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.mmdetail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.mmdetail .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.mmdetail .ico svg{width:26px;height:26px}
+
+/* ---------- Infographics ---------- */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case{padding:12px;display:grid;gap:8px;align-content:start}
+.case canvas{border-radius:10px;background:var(--surface-2);cursor:default}
+.case h3{font-size:1rem}
+.case .use{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.case .use svg{width:22px;height:22px;color:var(--terra)}
+.boundary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.boundary .case p{font-size:.9rem;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:.9rem}
+.barrow .track{height:22px;background:var(--grid);border-radius:8px;overflow:hidden}
+.barrow .track i{display:block;height:100%;border-radius:8px;background:var(--apricot)}
+.barrow .v{font-family:var(--f-mono);font-size:.82rem;color:var(--muted);text-align:right}
+.around{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.around .panel{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start}
+.around .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#3b2b21}
+.around .ico svg{width:30px;height:30px}
+.around p{font-size:.88rem;color:var(--muted)}
+.around .chips{margin-top:6px}
+.around .chip{font-size:.72rem;padding:2px 8px}
+
+/* ---------- Flashcards ---------- */
+.fc-wrap{display:grid;gap:16px;justify-items:center}
+.fc-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.fc-filter button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.deck{perspective:1400px;width:min(560px,100%);aspect-ratio:3/2;max-width:100%}
+.card3d{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px;display:grid;align-content:center;gap:12px;text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px rgba(59,43,33,.12)}
+.face.front{background:var(--surface)}
+.face.back{background:var(--blush);color:#3b2b21;transform:rotateY(180deg)}
+.face .tag{justify-self:center}
+.face h3{font-size:clamp(1.3rem,3.2vw,1.9rem)}
+.face .ans{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.45}
+.face .hint{font-size:.78rem;color:var(--muted);position:absolute;bottom:14px;left:0;right:0}
+.face.back .hint{color:#6b5545}
+.fc-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-meta{font-size:.9rem;color:var(--muted);text-align:center}
+button.got{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+button.again{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- Quiz ---------- */
+.qz{max-width:760px;width:100%;margin:0 auto;display:grid;gap:16px}
+.qz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--grid);display:block}
+.dots i.cur{background:var(--ink)} .dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+.qcard{padding:24px;display:grid;gap:14px}
+.qcard h3{font-size:1.3rem}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:14px;padding:12px 14px;font-weight:700;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}
+.opts button span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--f-display)}
+.opts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.why{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.final{padding:28px;display:grid;gap:14px;justify-items:center;text-align:center}
+.ring{width:150px;height:150px}
+.review{width:100%;display:grid;gap:8px;text-align:left}
+.review div{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:.92rem}
+
+/* ---------- Formulae ---------- */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.fcell{padding:18px;display:grid;gap:10px;align-content:start}
+.fcell .big{font-family:var(--f-mono);font-size:1.35rem;font-weight:600}
+.fcell dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.88rem}
+.fcell dt{font-family:var(--f-mono);font-weight:600;color:var(--terra-ink)}
+.fcell dd{margin:0;color:var(--muted)}
+.fcell .ex{font-size:.86rem;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono)}
+footer{color:var(--muted);font-size:.84rem;display:grid;gap:4px;padding-top:10px}
+
+/* ---------- Glossary ---------- */
+.glbar{display:grid;gap:12px}
+input[type=search],input[type=text]{font:inherit;font-size:1rem;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+input:focus{outline:none;border-color:var(--terra)}
+#glTopics button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;padding:0;border-radius:9px;font-size:.85rem}
+.letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters button:disabled{opacity:.3;cursor:default}
+.gllist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gl-item{padding:16px 18px;display:grid;gap:8px;align-content:start;scroll-margin-top:130px}
+.gl-item header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.gl-item h3{font-size:1.2rem}
+.gl-item .aka{font-family:var(--f-mono);font-size:.78rem;color:var(--terra-ink)}
+.gl-item p{font-size:.95rem}
+.gl-item .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl-item .foot button{font-size:.78rem;padding:4px 10px}
+.gl-item.flash{outline:3px solid var(--apricot)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--terra);font-weight:800;color:inherit}
+.gl:focus-visible{outline:2px solid var(--terra)}
+#glPop{position:absolute;z-index:50;max-width:min(340px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;gap:6px}
+#glPop b{font-family:var(--f-display);font-size:1.05rem}
+#glPop button{justify-self:start;font-size:.78rem;padding:3px 10px;background:transparent;color:var(--bg);border-color:var(--bg)}
+
+/* ---------- Exam prep ---------- */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.donutbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.donut{width:150px;height:150px}
+.dn1{font:700 24px var(--f-display);fill:var(--ink)} .dn2{font:600 11px var(--f-body);fill:var(--muted)}
+.splits{display:grid;gap:12px}
+.splits>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.splits i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.splits p{font-size:.88rem;color:var(--muted)}
+.tips{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.cmd b{font-family:var(--f-display);font-size:1.1rem;color:var(--terra-ink)}
+.cmd p{font-size:.88rem}
+.cmd em{font-style:normal;font-size:.82rem;color:var(--muted)}
+.practice,.predict{display:grid;gap:12px}
+#prType button.on{background:var(--terra);border-color:var(--terra);color:var(--on-accent)}
+.pq{font-size:1.08rem;background:var(--surface-2);border-radius:14px;padding:14px 16px;min-height:72px}
+.pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pa input{flex:1 1 140px;width:auto}
+.fb{border-radius:12px;padding:12px 14px;font-size:.94rem;display:grid;gap:4px}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--surface))}
+.fb .steps{font-family:var(--f-mono);font-size:.86rem;display:grid;gap:2px;overflow-x:auto}
+.predict canvas{border-radius:12px;background:var(--surface-2);cursor:default}
+.predopts{display:grid;gap:8px}
+.predopts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.longqs{display:grid;gap:14px}
+.lq{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lq>header{background:var(--surface-2);padding:14px 16px;display:grid;gap:6px}
+.lq table{font-size:.86rem;width:auto}
+.lq .parts{display:grid}
+.lq .part{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.lq .part .q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.lq .part .q b{font-family:var(--f-display)}
+.lq .marks{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lq details summary{font-size:.86rem;font-weight:800;color:var(--terra-ink);cursor:pointer}
+.lq .ms{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:6px;display:grid;gap:4px}
+.rag,.skills{display:grid;gap:6px}
+.ragrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.ragrow .btns button{width:30px;height:30px;padding:0;border-radius:50%}
+.ragrow button[data-c="r"]{border-color:var(--bad)} .ragrow button[data-c="a"]{border-color:var(--warn)} .ragrow button[data-c="g"]{border-color:var(--good)}
+.ragrow button.r{background:var(--bad);border-color:var(--bad)} .ragrow button.a{background:var(--warn);border-color:var(--warn)} .ragrow button.g{background:var(--good);border-color:var(--good)}
+.skills label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:.92rem;cursor:pointer}
+.skills input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.skills small{display:block;color:var(--muted);font-size:.82rem}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){ .topics,.cases,.around,.cmds{grid-template-columns:repeat(2,minmax(0,1fr))} .exgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:680px){ .gllist,.cmds{grid-template-columns:minmax(0,1fr)} .donutbox{grid-template-columns:minmax(0,1fr);justify-items:center} }
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);max-height:none;z-index:40;background:var(--surface);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 24px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s}
+  body.menu .side{transform:none}
+  body.menu .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(33,27,22,.4)}
+  .hero,.lcard{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .topics,.cases,.around,.boundary,.stats{grid-template-columns:minmax(0,1fr)}
+  .exp-grid{grid-template-columns:minmax(0,1fr)}
+  .screen-view{border-left:0;border-top:1px solid var(--line);grid-template-columns:110px minmax(0,1fr);align-items:center}
+  .datapanel{grid-template-columns:minmax(0,1fr)}
+  .tablewrap{border-right:0;border-bottom:1px solid var(--line)}
+  .barrow{grid-template-columns:90px minmax(0,1fr);}
+  .barrow .v{grid-column:2;text-align:left;margin-top:-6px}
+  .mmdetail{grid-template-columns:auto minmax(0,1fr)}
+  .mmdetail button{grid-column:1/-1}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.course li a{display:flex;gap:8px;color:inherit;text-decoration:none;flex:1;min-width:0}
+.course li.link{color:var(--ink);font-weight:700}
+.course li.link:hover{background:var(--surface-2)}
+.sh-card{display:grid;gap:8px;padding:16px;align-content:start}
+.sh-card .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#3b2b21}
+.sh-card .ico svg{width:24px;height:24px}
+.sh-card p{font-size:.9rem;margin:0}
+.sh-card ul{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted);display:grid;gap:3px}
+.fbbox{padding:0 16px 14px}
+.predopts .btns button{min-width:100px}
+.ctl button[disabled]{opacity:.5}
+</style>
+
+<style>
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<!-- ================= TOP BAR ================= -->
+<!--subj-nav--><style id="subj-css">
+.subj{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;margin-right:auto}
+.subj::-webkit-scrollbar{display:none}
+.subj a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:999px;border:1.5px solid transparent}
+.subj a:hover{color:var(--ink);background:var(--surface-2)}
+.subj a.on{color:var(--ink);background:color-mix(in srgb,var(--terra) 16%,transparent);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+@media (max-width:1180px){.subj{order:3;flex-basis:100%;margin-right:0}}
+</style><!--/subj-nav-->
+<header class="top">
+  <div class="gut">
+    <div class="brandrow" style="max-width:1360px;margin:0 auto">
+      <div class="brand">
+        <button id="menuBtn" class="ghost" aria-label="Open course menu" style="padding:6px 10px">☰</button>
+        <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18 3v4.5h-4.5M6 21v-4.5h4.5"/></svg></div>
+        <div style="min-width:0"><b>Drawing Inferences</b><span>Leaving Cert Maths · Strand 1 · 1.7</span></div>
+      </div>
+      
+      
+      
+      <!--subj-nav--><nav class="subj" aria-label="Subjects"><a href="../index.html">Home</a><a href="../physics/index.html">Physics</a><a href="../business/index.html">Business</a><a href="../maths/index.html" class="on" aria-current="page">Maths</a><a href="../applied-maths/index.html">Applied Maths</a><a href="../english/index.html">English</a><a href="../spanish/index.html">Spanish</a><a href="../irish/index.html">Irish</a><a href="../maths-enrichment/index.html">Maths Enrichment</a></nav><!--/subj-nav-->
+      <div class="tools">
+        <label for="fontSel">Font</label>
+        <select id="fontSel">
+          <option value="playful">Playful: Fredoka + Nunito</option>
+          <option value="easy">Easy-read: Lexend</option>
+          <option value="clear">Clear: Bricolage + Atkinson</option>
+          <option value="notebook">Notebook: Caveat + Nunito</option>
+        </select>
+        <button id="themeBtn" class="ghost" aria-label="Change colour theme" title="Theme">◐ <span id="themeLbl">Auto</span></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" style="max-width:1360px;margin:0 auto">
+      <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Overview</a>
+      <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Learn</a>
+      <a href="#labs" data-v="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19a1 1 0 001 2h14a1 1 0 001-2l-6-10V3"/></svg>Labs</a>
+      <a href="#mindmap" data-v="mindmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>Mind map</a>
+      <a href="#infographics" data-v="infographics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Infographics</a>
+      <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V4h14v14h-4"/></svg>Flashcards</a>
+      <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Quiz</a>
+      <a href="#exam" data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/></svg>Exam prep</a>
+      <a href="#glossary" data-v="glossary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h6M8 13h4"/></svg>Glossary</a>
+      <a href="#formulae" data-v="formulae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Formulae</a>
+    </nav>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<div class="gut">
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side" aria-label="Course navigation">
+    <div>
+      <h4>This chapter</h4>
+      <div class="topiclist" id="topicList"></div>
+    </div>
+    <div class="course">
+      <h4>Full course</h4>
+      <details open><summary>1 · Statistics &amp; probability</summary><ol><li class="link"><a href="s1-1-counting.html"><span class="mono">1.1</span>Counting</a></li><li class="link"><a href="s1-2-probability.html"><span class="mono">1.2</span>Concepts of probability</a></li><li class="link"><a href="s1-3-random-processes.html"><span class="mono">1.3</span>Outcomes of random processes</a></li><li class="link"><a href="s1-4-statistical-reasoning.html"><span class="mono">1.4</span>Statistical reasoning &amp; data</a></li><li class="link"><a href="s1-6-representing-data.html"><span class="mono">1.6</span>Representing data</a></li><li class="here"><span class="mono">1.7</span>Inference</li></ol></details>
+      <details><summary>2 · Geometry &amp; trigonometry</summary><ol><li><span class="mono">2.1</span>Synthetic geometry</li><li><span class="mono">2.2</span>Co-ordinate geometry</li><li><span class="mono">2.3</span>Trigonometry</li><li><span class="mono">2.4</span>Transformations</li></ol></details>
+      <details><summary>3 · Number</summary><ol><li><span class="mono">3.1</span>Number systems</li><li><span class="mono">3.2</span>Indices</li><li><span class="mono">3.3</span>Arithmetic</li><li><span class="mono">3.4</span>Length, area, volume</li></ol></details>
+      <details><summary>4 · Algebra</summary><ol><li><span class="mono">4.1</span>Expressions</li><li><span class="mono">4.2</span>Solving equations</li><li><span class="mono">4.3</span>Inequalities</li><li><span class="mono">4.4</span>Complex numbers</li></ol></details>
+      <details><summary>5 · Functions</summary><ol><li><span class="mono">5.1</span>Functions</li><li><span class="mono">5.2</span>Calculus</li></ol></details>
+      <p class="soon">Bold sections are ready. Others are coming soon. Numbering follows the syllabus.</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" data-view="overview">
+      <div class="hero">
+        <div>
+          <span class="pill t">Strand 1 · Statistics and probability</span>
+          <h1 style="margin-top:12px">One sample.<br>A whole population.<br><em>How sure can you be?</em></h1>
+          <p class="lede">You can't ask everyone, so you ask a sample. Samples vary, so every estimate has a margin of error. The empirical rule, confidence intervals and hypothesis tests turn that variation into decisions you can defend.</p>
+          <div class="cta"><button class="primary" data-go="learn">Start learning</button><button data-go="labs">Open the labs</button><button data-go="quiz">Test yourself</button></div>
+        </div>
+        <div class="herobox"><canvas id="heroCanvas" aria-label="A histogram of 1 000 heights with a normal curve; the band within one, two and three standard deviations of the mean is shaded in turn"></canvas></div>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><span>Learning outcomes ticked</span><b id="stLO">0/13</b><div class="prog"><i id="stLOb"></i></div></div>
+        <div class="panel stat"><span>Flashcards you know</span><b id="stFC">0</b><div class="prog"><i id="stFCb"></i></div></div>
+        <div class="panel stat"><span>Best quiz score</span><b id="stQZ">–</b><div class="prog"><i id="stQZb"></i></div></div>
+      </div>
+      <div>
+        <div class="head" style="margin-bottom:14px"><h2>Six topics</h2><p>Each one has a visual summary, a lab, flashcards and quiz questions.</p></div>
+        <div class="topics" id="topicCards"></div>
+      </div>
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">From the syllabus</p><h2>Learning outcomes</h2></div><p style="font-size:.88rem">Students working at OL should be able to… and, in addition, at HL… Tick each one when you're confident. Saved on this device.</p></div>
+        <ul class="lo-list" id="loList"></ul>
+        <p class="result" style="margin-top:10px">Students learn about: 1.7 Analysing, interpreting and drawing inferences from data. The syllabus adds: "* The margin of error referred to here is the maximum value of the radius of the 95% confidence interval." Standard deviation and histograms come from <a href="s1-6-representing-data.html">1.6 Representing data</a>; normal tables and the sampling distribution of the mean come from <a href="s1-3-random-processes.html">1.3 Outcomes of random processes</a>.</p>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section class="view" data-view="learn" hidden>
+      <div class="head"><div><p class="eyebrow">Visual notes</p><h2>Learn</h2></div><p>Picture first, three key ideas, one common mistake. Then open the lab and try it.</p></div>
+      <div class="learn" id="learnList"></div>
+    </section>
+
+    <!-- ================= LABS ================= -->
+    <section class="view" data-view="labs" hidden>
+      <div class="head"><div><p class="eyebrow">Interactive</p><h2>Labs</h2></div><p>Take hundreds of samples, test the empirical rule, run opinion polls, test claims, build confidence intervals and run a z-test. All data are simulated.</p></div>
+      <div class="labtabs" id="labTabs"></div>
+
+      <div class="lab" data-lab="sampvar">
+        <div class="labhead"><span class="pill t">Take many samples</span><p class="goal">A town has 20 000 adults, and a proportion p of them use the bus each week. Take random samples, plot each sample proportion p̂, and measure how the spread of p̂ shrinks as the sample size grows. Then fit a curve to your own data.</p></div>
+        <div class="panel sim">
+          <canvas id="svC" aria-label="Top: dot plot of the sample proportions for the chosen sample size, with the true proportion marked. Bottom: the spread of the sample proportions against sample size, with a fitted curve"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Sample size n</span><div class="btns" id="svN"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Sample</span><div class="btns"><button class="primary" id="sv1">Take 1 sample</button><button id="sv20">Take 20</button><button id="sv100">Take 100</button><button id="svClear">Clear all</button></div></div>
+            <div class="ctl"><label for="svP">True proportion p <output id="svPo"></output></label><input type="range" id="svP" min="0.1" max="0.9" step="0.05" value="0.35"></div>
+          </div>
+          <div class="readout" id="svOut"></div>
+          <div class="working" id="svWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Take 20 samples of 25, then 20 samples of 400. Which dot plot is narrower?</div><div class="try"><b>2</b>Collect 20+ samples at four sizes. Does the fitted curve σ ≈ k ÷ √n match the points? Compare k with √(p(1 − p)).</div><div class="try"><b>3</b>What fraction of the sample proportions land inside the shaded band p ± 1/√n?</div></div>
+      </div>
+
+      <div class="lab" data-lab="emp" hidden>
+        <div class="labhead"><span class="pill t">Empirical rule</span><p class="goal">1 000 values in a histogram. For bell-shaped data, about 68% lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Check the rule on normal data and on skewed data, then decide whether a value is unusual.</p></div>
+        <div class="panel sim">
+          <canvas id="emC" aria-label="Histogram with the band within k standard deviations of the mean shaded, a normal curve, and a marker for the value being checked"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Data</span><div class="btns" id="emD"><button data-d="ht" aria-pressed="true">Heights of 1 000 adults (normal)</button><button data-d="jt" aria-pressed="false">Journey times (skewed)</button></div></div>
+            <div class="ctl"><span class="lbl">Shade within</span><div class="btns" id="emK"><button data-k="1">μ ± 1σ</button><button data-k="2" aria-pressed="true">μ ± 2σ</button><button data-k="3">μ ± 3σ</button></div></div>
+            <div class="ctl"><label for="emMu">Mean μ <output id="emMuo"></output></label><input type="range" id="emMu" min="150" max="190" step="1" value="170"></div>
+            <div class="ctl"><label for="emSd">Standard deviation σ <output id="emSdo"></output></label><input type="range" id="emSd" min="4" max="12" step="0.5" value="8"></div>
+            <div class="ctl"><label for="emX">Is this value unusual? <output id="emXo"></output></label><input type="range" id="emX" min="130" max="210" step="1" value="190"></div>
+          </div>
+          <div class="readout" id="emOut"></div>
+          <div class="working" id="emWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Shade μ ± 1σ, 2σ and 3σ for the heights. How close are the real percentages to 68%, 95% and 99.7%?</div><div class="try"><b>2</b>Switch to the skewed journey times. Does the rule still work? Why not?</div><div class="try"><b>3</b>Move the value slider. At what heights does a person become "unusual" (more than 2σ from the mean)?</div></div>
+      </div>
+
+      <div class="lab" data-lab="moe" hidden>
+        <div class="labhead"><span class="pill t">Run an opinion poll</span><p class="goal">Each poll asks n randomly chosen voters and reports p̂ ± 1/√n. Run many polls and count how many of the intervals catch the true proportion. Then see what a bigger sample does to the margin of error.</p></div>
+        <div class="panel sim">
+          <canvas id="moC" aria-label="Each poll drawn as a horizontal interval around its sample proportion; intervals that miss the true proportion are red"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Sample size n</span><div class="btns" id="moN"></div></div>
+            <div class="ctl"><span class="lbl">Polls</span><div class="btns"><button class="primary" id="mo1">Run 1 poll</button><button id="mo20">Run 20</button><button id="moClear">Clear</button></div></div>
+            <div class="ctl"><label for="moP">True support p <output id="moPo"></output></label><input type="range" id="moP" min="0.1" max="0.9" step="0.01" value="0.42"></div>
+          </div>
+          <div class="readout" id="moOut"></div>
+          <div class="working" id="moWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Work out 1/√n for n = 400 before you run a poll. Then check.</div><div class="try"><b>2</b>Run 100 polls. What percentage of intervals catch p? Why is it at least 95%?</div><div class="try"><b>3</b>How many voters do you need for a margin of error of 2%? Of 1%?</div></div>
+      </div>
+
+      <div class="lab" data-lab="htprop" hidden>
+        <div class="labhead"><span class="pill t">Test a claim</span><p class="goal">A hypothesis test on a proportion. State H₀, collect a random sample, build the interval p̂ ± 1/√n and check whether the claimed value is inside it. Then reveal the truth and see whether your decision was right.</p></div>
+        <div class="panel sim">
+          <canvas id="htC" aria-label="Number line with the claimed proportion from the null hypothesis, the sample proportion and its interval, and the decision"></canvas>
+          <div class="controls">
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Claim</span><div class="btns" id="htS"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Sample size n</span><div class="btns" id="htN"></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Test</span><div class="btns"><button class="primary" id="htGo">Collect a sample</button><button id="htGo20">Collect 20 samples</button><button id="htR" aria-pressed="false">Reveal the truth</button></div></div>
+          </div>
+          <div class="readout" id="htOut"></div>
+          <div class="working" id="htWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Test the coin with n = 100, then n = 2 500. Which sample size gives a clearer answer?</div><div class="try"><b>2</b>Test the cycle lane claim 20 times with n = 100 and then with n = 900. How often do you reject H₀ each time?</div><div class="try"><b>3</b>Test the walking claim (which is true) 20 times. How often do you wrongly reject it?</div></div>
+      </div>
+
+      <div class="lab" data-lab="ci" hidden>
+        <div class="labhead"><span class="pill t">Confidence intervals (HL)</span><p class="goal">A bakery's loaves have a mean weight μ that the inspector doesn't know. Each sample gives x̄ ± z × s ÷ √n. Take many samples, change the confidence level and watch the intervals widen or narrow.</p></div>
+        <div class="panel sim">
+          <canvas id="ciC" aria-label="Confidence intervals from many samples drawn as vertical bars around the true mean; intervals that miss it are red"></canvas>
+          <div class="controls">
+            <div class="ctl"><span class="lbl">Sample size n</span><div class="btns" id="ciN"><button data-n="30">30</button><button data-n="50" aria-pressed="true">50</button><button data-n="100">100</button></div></div>
+            <div class="ctl"><span class="lbl">Confidence level</span><div class="btns" id="ciL"><button data-c="90">90%</button><button data-c="95" aria-pressed="true">95%</button><button data-c="99">99%</button></div></div>
+            <div class="ctl" style="grid-column:1/-1"><span class="lbl">Samples</span><div class="btns"><button class="primary" id="ci1">Take 1 sample</button><button id="ci20">Take 20</button><button id="ciClear">Clear</button></div></div>
+          </div>
+          <div class="readout" id="ciOut"></div>
+          <div class="working" id="ciWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>Take 40 samples at 95%. About how many intervals miss μ?</div><div class="try"><b>2</b>Switch between 90%, 95% and 99%. Which is widest? Which misses most often?</div><div class="try"><b>3</b>Change n from 30 to 100. What happens to the width? By what factor?</div></div>
+      </div>
+
+      <div class="lab" data-lab="ztest" hidden>
+        <div class="labhead"><span class="pill t">z-test and p-values (HL)</span><p class="goal">A battery maker claims a mean life of 500 hours. You test a large sample. Set the sample mean, standard deviation and size, then read the test statistic z, the p-value and the decision.</p></div>
+        <div class="panel sim">
+          <canvas id="ztC" aria-label="Standard normal curve with the two-tailed rejection regions shaded, the test statistic marked and the p-value area shaded"></canvas>
+          <div class="controls">
+            <div class="ctl"><label for="ztX">Sample mean x̄ <output id="ztXo"></output></label><input type="range" id="ztX" min="470" max="530" step="0.5" value="490"></div>
+            <div class="ctl"><label for="ztS">Sample standard deviation <output id="ztSo"></output></label><input type="range" id="ztS" min="20" max="80" step="1" value="40"></div>
+            <div class="ctl"><span class="lbl">Sample size n</span><div class="btns" id="ztN"><button data-n="36">36</button><button data-n="64" aria-pressed="true">64</button><button data-n="100">100</button><button data-n="400">400</button></div></div>
+            <div class="ctl"><span class="lbl">Significance level</span><div class="btns" id="ztA"><button data-a="0.05" aria-pressed="true">5%</button><button data-a="0.01">1%</button></div></div>
+          </div>
+          <div class="readout" id="ztOut"></div>
+          <div class="working" id="ztWork"></div>
+        </div>
+        <div class="tries"><div class="try"><b>1</b>With x̄ = 490, s = 40 and n = 64, find z yourself. Do you reject H₀ at 5%? At 1%?</div><div class="try"><b>2</b>Keep x̄ = 495 and increase n. When does the same difference become significant?</div><div class="try"><b>3</b>Find the x̄ values where the p-value is exactly about 0.05. How do they relate to the 95% confidence interval?</div></div>
+      </div>
+    </section>
+
+    <!-- ================= MIND MAP ================= -->
+    <section class="view" data-view="mindmap" hidden>
+      <div class="head"><div><p class="eyebrow">See the big picture</p><h2>Mind map</h2></div><p>Tap any bubble to see what it means and jump to its lab.</p></div>
+      <div class="panel pad mmdetail" id="mmDetail"></div>
+      <div class="panel mmwrap"><svg id="mm" viewBox="0 0 1100 780" role="img" aria-label="Mind map of analysing data and drawing inferences"></svg></div>
+    </section>
+
+    <!-- ================= INFOGRAPHICS ================= -->
+    <section class="view" data-view="infographics" hidden>
+      <div class="head"><div><p class="eyebrow">Picture it</p><h2>Four tools for inference</h2></div><p>From a sample to a statement about the population.</p></div>
+      <div class="cases" id="cases"></div>
+
+      <div class="head"><div><p class="eyebrow">Three pictures</p><h2>Spread, intervals, tests</h2></div></div>
+      <div class="boundary">
+        <div class="panel case"><canvas class="mini" data-mini="emp"></canvas><h3>95% within 2σ</h3><p>For bell-shaped data, about 95% of values lie within two standard deviations of the mean. Beyond that is unusual.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="polls"></canvas><h3>Most intervals catch p</h3><p>Every poll gives a different interval. Built with 1/√n, at least 95% of them contain the true proportion.</p></div>
+        <div class="panel case"><canvas class="mini" data-mini="z"></canvas><h3>In the tails: reject</h3><p>A test statistic beyond ±1.96 lands in the 5% rejection region: the sample is too unlikely if H₀ were true.</p></div>
+      </div>
+
+      <div class="head"><div><p class="eyebrow">In real life</p><h2>Where inference is used</h2></div></div>
+      <div class="around" id="around"></div>
+    </section>
+
+    <!-- ================= FLASHCARDS ================= -->
+    <section class="view" data-view="flashcards" hidden>
+      <div class="head"><div><p class="eyebrow">Spaced practice</p><h2>Flashcards</h2></div><p>Tap the card (or press Space) to flip it. Mark it "Got it" or "Again". Cards you know are saved.</p></div>
+      <div class="fc-wrap">
+        <div class="fc-filter" id="fcFilter"></div>
+        <div class="deck"><div class="card3d" id="fcCard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="face front"><span class="pill tag" id="fcTag"></span><h3 id="fcQ"></h3><span class="hint">Tap to flip</span></div>
+          <div class="face back"><span class="pill tag a" id="fcTag2"></span><p class="ans" id="fcA"></p><span class="hint">Did you get it?</span></div>
+        </div></div>
+        <div class="fc-controls"><button id="fcPrev" aria-label="Previous card">←</button><button class="again" id="fcAgain">Again</button><button class="got" id="fcGot">Got it</button><button id="fcNext" aria-label="Next card">→</button></div>
+        <p class="fc-meta" id="fcMeta"></p>
+        <div class="fc-controls"><button class="ghost" id="fcShuffle">Shuffle</button><button class="ghost" id="fcUnknown">Only cards I don't know</button><button class="ghost" id="fcReset">Reset progress</button></div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" data-view="quiz" hidden>
+      <div class="qz" id="qz"></div>
+    </section>
+
+    <!-- ================= EXAM PREP ================= -->
+    <section class="view" data-view="exam" hidden>
+      <div class="head"><div><p class="eyebrow">Get exam ready</p><h2>Exam prep</h2></div><p>How Maths is examined, what the question words mean, and unlimited practice with worked solutions.</p></div>
+
+      <div class="exgrid">
+        <div class="panel pad donutbox">
+          <svg viewBox="0 0 160 160" class="donut" aria-label="Two papers of equal weight, each with a Section A and a Section B">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--sage)" stroke-width="26"/>
+            <circle cx="80" cy="80" r="58" fill="none" stroke="var(--terra)" stroke-width="26" stroke-dasharray="182.2 364.4" transform="rotate(-90 80 80)"/>
+            <text x="80" y="76" text-anchor="middle" class="dn1">P1 · P2</text><text x="80" y="96" text-anchor="middle" class="dn2">two papers</text>
+          </svg>
+          <div class="splits">
+            <div><i style="background:var(--terra)"></i><div><b>Paper 1</b><p>Higher or Ordinary Level. Section A: core concepts and skills. Section B: context-based applications.</p></div></div>
+            <div><i style="background:var(--sage)"></i><div><b>Paper 2</b><p>Same structure. Probability and statistics (Strand 1) usually appear on Paper 2. Foundation Level has one paper.</p></div></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3 style="margin-bottom:10px">Top exam tips for this topic</h3>
+          <ol class="tips">
+            <li>Empirical rule: <b>68%</b> within 1σ, <b>95%</b> within 2σ, <b>99.7%</b> within 3σ. Sketch the bell curve and halve the leftovers for one tail (e.g. 16% above μ + σ).</li>
+            <li>Margin of error for a proportion (OL): <b>1/√n</b>. The 95% confidence interval is p̂ − 1/√n &lt; p &lt; p̂ + 1/√n.</li>
+            <li>Hypothesis test on a proportion: write <b>H₀</b> and <b>H₁</b>, build the interval, and check whether the H₀ value is inside it. Inside: do not reject H₀. Outside: reject H₀.</li>
+            <li>Always finish with a <b>conclusion in context</b>: "There is evidence at the 5% level that the coin is biased."</li>
+            <li>Never write "H₀ is proven true". You either reject H₀ or you don't have enough evidence to reject it.</li>
+            <li>(HL) Confidence intervals: x̄ ± 1.96 σ ÷ √n for a mean and p̂ ± 1.96 √(p̂(1 − p̂) ÷ n) for a proportion. Higher confidence means a wider interval.</li>
+            <li>(HL) z-test: z = (x̄ − μ₀) ÷ (σ ÷ √n). Two-tailed at 5%: reject H₀ if |z| &gt; 1.96. p-value = 2 × (1 − Φ(|z|)); reject if p &lt; 0.05.</li>
+            <li>Use the normal tables in the Formulae and Tables booklet and show the table value you read. Questions here are practice questions, not official SEC papers.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Read the question</p><h2>Question words</h2></div><p>Common instructions in Maths questions. The meanings are plain-English summaries, not official definitions.</p></div>
+        <div class="cmds" id="cmds"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad practice">
+          <div class="head"><div><p class="eyebrow">Inference problems</p><h2>Calculation trainer</h2></div></div>
+          <div class="btns" id="prType"></div>
+          <div class="pq" id="pq"></div>
+          <div class="pa"><input id="paIn" type="text" inputmode="decimal" placeholder="e.g. 95 or 0.0456" aria-label="Your answer" autocomplete="off"><span id="paUnit" class="mono"></span><button class="primary" id="paCheck">Check</button><button id="paShow">Show solution</button><button id="paNext">New question</button></div>
+          <div id="paFb"></div>
+          <p class="result" id="paScore"></p>
+        </div>
+        <div class="panel pad predict">
+          <div class="head"><div><p class="eyebrow">Quick-fire drill</p><h2>Which tool?</h2></div></div>
+          <canvas id="predC" aria-label="Four tools; the right one lights up after you check"></canvas>
+          <p class="result" id="predQ"></p>
+          <div class="predopts" id="predOpts"><div class="btns"><button data-a="0">Empirical rule</button><button data-a="1">Margin of error 1/√n</button><button data-a="2">Confidence interval with z (HL)</button><button data-a="3">z-test and p-value (HL)</button></div></div>
+          <div class="btns"><button class="primary" id="predCheck">Check</button><button id="predNext">Next one</button></div>
+          <div id="predFb"></div>
+        </div>
+      </div>
+
+      <div class="panel pad">
+        <div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Practice questions in exam style (not official SEC papers)</p><h2>Long questions with marking guides</h2></div><p>Try each part on paper first, then open the marking guide and mark yourself.</p></div>
+        <div class="longqs" id="longqs"></div>
+      </div>
+
+      <div class="exgrid">
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Self-check</p><h2>Revision checklist</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Rate yourself on each one: red = not yet, amber = nearly, green = confident. Saved on this device.</p>
+          <div class="rag" id="rag"></div>
+        </div>
+        <div class="panel pad">
+          <div class="head" style="margin-bottom:12px"><div><p class="eyebrow">Habits that earn marks</p><h2>Problem-solving skills</h2></div></div>
+          <p class="result" style="margin-bottom:10px">Habits that turn these questions into marks. Tick them off as you practise.</p>
+          <div class="skills" id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GLOSSARY ================= -->
+    <section class="view" data-view="glossary" hidden>
+      <div class="head"><div><p class="eyebrow">Key words</p><h2>Glossary</h2></div><p>Every term and symbol in this chapter. Precise words earn marks in "define" and "explain" questions.</p></div>
+      <div class="panel pad glbar">
+        <input id="glSearch" type="search" placeholder="Search: margin of error, p-value, H₀…" aria-label="Search the glossary" autocomplete="off">
+        <div class="btns" id="glTopics"></div>
+        <div class="letters" id="glLetters"></div>
+      </div>
+      <p class="result" id="glCount"></p>
+      <div class="gllist" id="glList"></div>
+    </section>
+
+    <!-- ================= FORMULAE ================= -->
+    <section class="view" data-view="formulae" hidden>
+      <div class="head"><div><p class="eyebrow">Revision</p><h2>Formulae and key facts</h2></div><p>Check which of these are in your Formulae and Tables booklet (the normal tables are); learn the rest.</p></div>
+      <div class="sheet">
+        <div class="panel fcell"><span class="pill">Empirical rule</span><span class="big">68% · 95% · 99.7%</span><dl><dt>μ ± 1σ</dt><dd>about 68% of the data</dd><dt>μ ± 2σ</dt><dd>about 95%</dd><dt>μ ± 3σ</dt><dd>about 99.7%</dd></dl></div>
+        <div class="panel fcell"><span class="pill">One tail</span><span class="big">above μ + σ: 16% · above μ + 2σ: 2.5%</span><div class="ex">Halve what is left outside the band</div></div>
+        <div class="panel fcell"><span class="pill">z-score</span><span class="big">z = (x − μ) ÷ σ</span><div class="ex">|z| &gt; 2: unusual · |z| &gt; 3: very unusual</div></div>
+        <div class="panel fcell"><span class="pill">Margin of error (OL)</span><span class="big">E = 1 ÷ √n</span><div class="ex">n = 400 → 1 ÷ 20 = 0.05 = 5%</div></div>
+        <div class="panel fcell"><span class="pill">95% CI for a proportion (OL)</span><span class="big">p̂ − 1/√n &lt; p &lt; p̂ + 1/√n</span><div class="ex">Sample size for a margin E: n = 1 ÷ E²</div></div>
+        <div class="panel fcell"><span class="pill">Test on a proportion (OL)</span><span class="big">H₀ value inside the CI → do not reject H₀</span><dl><dt>Outside</dt><dd>reject H₀ at the 5% level</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">HL · Standard error</span><span class="big">σ ÷ √n</span><div class="ex">Spread of the sample means; use s for σ in a large sample</div></div>
+        <div class="panel fcell"><span class="pill a">HL · 95% CI for a mean</span><span class="big">x̄ − 1.96 σ/√n &lt; μ &lt; x̄ + 1.96 σ/√n</span><div class="ex">Large sample (n ≥ 30)</div></div>
+        <div class="panel fcell"><span class="pill a">HL · 95% CI for a proportion</span><span class="big">p̂ ± 1.96 √( p̂(1 − p̂) ÷ n )</span><div class="ex">Always narrower than or equal to p̂ ± 1/√n</div></div>
+        <div class="panel fcell"><span class="pill a">HL · Confidence levels</span><span class="big">90%: 1.645 · 95%: 1.96 · 99%: 2.576</span><div class="ex">Higher confidence → bigger z → wider interval</div></div>
+        <div class="panel fcell"><span class="pill a">HL · z-test</span><span class="big">z = (x̄ − μ₀) ÷ (σ ÷ √n)</span><dl><dt>5% level</dt><dd>reject H₀ if |z| &gt; 1.96</dd><dt>1% level</dt><dd>reject H₀ if |z| &gt; 2.58</dd></dl></div>
+        <div class="panel fcell"><span class="pill a">HL · p-value</span><span class="big">p = 2 × (1 − Φ(|z|))</span><div class="ex">p &lt; 0.05 → reject H₀ at the 5% level</div></div>
+      </div>
+      <footer>
+        <p>Built on Strand 1, topic 1.7 of the <a href="https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/mathematics/" target="_blank" rel="noopener">Leaving Certificate Mathematics Syllabus</a> (for examination from 2015). Learning outcomes are quoted from the syllabus. All towns, polls, samples and data on this page are simulated for illustration.</p>
+      </footer>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+
+/* ---------- theme + font ---------- */
+const root = document.documentElement;
+const C = {};
+function readColors(){
+  const cs = getComputedStyle(root);
+  ["--bg","--surface","--surface-2","--ink","--muted","--line","--grid","--terra","--terra-ink","--blush","--apricot","--sage","--olive","--olive-ink","--ray","--ray2","--ray3","--img","--glass","--glass-edge","--good","--bad","--warn","--on-accent"].forEach(k=>C[k.slice(2)]=cs.getPropertyValue(k).trim());
+  C.fb = cs.getPropertyValue("--f-body").trim(); C.fd = cs.getPropertyValue("--f-display").trim(); C.fm = cs.getPropertyValue("--f-mono").trim();
+}
+const F = (size,w=700) => `${w} ${size}px ${C.fb}`;
+const M = size => `${size}px ${C.fm}`;
+let theme = store.get("ma-theme","auto"), font = store.get("ma-font","playful");
+function applyTheme(){ if(theme==="auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme",theme); $("themeLbl").textContent = theme==="auto"?"Auto":theme==="light"?"Light":"Dark"; }
+function applyFont(){ if(font==="playful") root.removeAttribute("data-font"); else root.setAttribute("data-font",font); $("fontSel").value=font; }
+applyTheme(); applyFont(); readColors();
+$("themeBtn").addEventListener("click",()=>{ theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; store.set("ma-theme",theme); applyTheme(); });
+$("fontSel").addEventListener("change",e=>{ font=e.target.value; store.set("ma-font",font); applyFont(); });
+
+const ICON = {
+  sampvar:'<circle cx="6" cy="17" r="1.6"/><circle cx="10" cy="17" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="14" cy="17" r="1.6"/><circle cx="14" cy="13" r="1.6"/><circle cx="14" cy="9" r="1.6"/><circle cx="18" cy="17" r="1.6"/><path d="M3 20h18"/>',
+  emp:'<path d="M3 20h18"/><path d="M3 19c3 0 4-13 9-13s6 13 9 13"/><path d="M8 20v-6M16 20v-6" stroke-dasharray="2 2"/>',
+  moe:'<path d="M4 12h16"/><path d="M4 8v8M20 8v8"/><circle cx="12" cy="12" r="2.5"/>',
+  htprop:'<path d="M12 3v18"/><path d="M5 8h14"/><path d="M5 8l-3 6h6zM19 8l-3 6h6z"/>',
+  ci:'<path d="M3 12h18" stroke-dasharray="2 2"/><path d="M6 6v10M10 8v9M14 4v10M18 9v9"/>',
+  ztest:'<path d="M3 19h18"/><path d="M3 18c3 0 5-12 9-12s6 12 9 12"/><path d="M3 18l3-1v2zM21 18l-3-1v2z" fill="currentColor"/>',
+  poll:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15v-3M12 15V8M16 15v-5"/>',
+  med:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  factory:'<path d="M3 20V10l5 3V10l5 3V6h3l1 14z"/><path d="M3 20h18"/>',
+  census:'<path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-6h6v6"/>',
+};
+const svg = (k,extra="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[k]}</svg>`;
+const TOPICS = [
+  {id:"sampvar", name:"Sampling variability", short:"Samples differ. Sample proportions and means vary around the population value, less as n grows. Sampling distributions (HL).", tint:"var(--blush)"},
+  {id:"emp", name:"Histograms and the empirical rule", short:"Read a histogram's shape, and use 68%, 95% and 99.7% to decide whether a value is unusual.", tint:"var(--apricot)"},
+  {id:"moe", name:"Margin of error", short:"The margin of error 1/√n for a proportion, and the 95% confidence interval it gives.", tint:"var(--sage)"},
+  {id:"htprop", name:"Testing a proportion", short:"Hypothesis tests: H₀ and H₁, test a claimed proportion with the margin of error, and conclude in context.", tint:"var(--cream)"},
+  {id:"ci", name:"Confidence intervals", short:"95% confidence intervals for a mean and for a proportion using z tables; higher confidence means wider intervals. HL", tint:"var(--blush)"},
+  {id:"ztest", name:"z-tests and p-values", short:"Two-tailed large-sample tests of a population mean, and how to use and interpret p-values. HL", tint:"var(--sage)"},
+];
+const tname = id => TOPICS.find(t=>t.id===id).name;
+const LO = [
+  ["sampvar","recognise how sampling variability influences the use of sample information to make statements about the population","1.7 · OL"],
+  ["sampvar","use appropriate tools to describe variability drawing inferences about the population from the sample","1.7 · OL"],
+  ["htprop","interpret the analysis and relate the interpretation to the original question","1.7 · OL"],
+  ["emp","interpret a histogram in terms of distribution of data","1.7 · OL"],
+  ["emp","make decisions based on the empirical rule","1.7 · OL"],
+  ["htprop","recognise the concept of a hypothesis test","1.7 · OL"],
+  ["moe","calculate the margin of error (1/√n) for a population proportion*","1.7 · OL"],
+  ["htprop","conduct a hypothesis test on a population proportion using the margin of error","1.7 · OL"],
+  ["ci","build on the concept of margin of error and understand that increased confidence level implies wider intervals","1.7 · HL"],
+  ["ci","construct 95% confidence intervals for the population mean from a large sample and for the population proportion, in both cases using z tables","1.7 · HL"],
+  ["sampvar","use sampling distributions as the basis for informal inference","1.7 · HL"],
+  ["ztest","perform univariate large sample tests of the population mean (two-tailed z-test only)","1.7 · HL"],
+  ["ztest","use and interpret p-values","1.7 · HL"],
+];
+const GLOSS = [
+  ["Population","","The whole group you want to know about, e.g. all voters in Ireland.","sampvar"],
+  ["Sample","","A smaller group chosen from the population. A random sample gives every member an equal chance.","sampvar"],
+  ["Parameter","","A number that describes the population, e.g. the population mean μ or proportion p. Usually unknown.","sampvar"],
+  ["Statistic","","A number calculated from a sample, e.g. x̄ or p̂. It is used to estimate a parameter.","sampvar"],
+  ["Sampling variability","","Different samples from the same population give different results, just by chance.","sampvar"],
+  ["Sampling distribution","","The distribution of a statistic (such as p̂ or x̄) over all possible samples of the same size.","sampvar"],
+  ["Population proportion","p","The fraction of the whole population with a property.","sampvar"],
+  ["Sample proportion","p̂ (p-hat)","The fraction of the sample with the property: number with it ÷ sample size.","sampvar","p̂ = x ÷ n"],
+  ["Population mean","μ","The mean of the whole population.","sampvar"],
+  ["Sample mean","x̄","The mean of the sample, used to estimate μ.","sampvar"],
+  ["Standard error","SE","The standard deviation of a sampling distribution: how much a statistic varies from sample to sample. For the mean, σ ÷ √n.","sampvar","SE = σ ÷ √n"],
+  ["Central limit theorem","CLT","For large samples (n ≥ 30), the sample means are approximately normally distributed around μ, whatever the population's shape.","sampvar"],
+  ["Large sample","","In this course, a sample of at least 30. Then x̄ is roughly normal and s can be used for σ.","sampvar"],
+  ["Inference","","Using a sample to draw a conclusion about a population, with a measure of how sure you are.","sampvar"],
+  ["Estimate","","A value from a sample used for an unknown population value. A point estimate is one number; an interval estimate is a range.","sampvar"],
+  ["Histogram","","Touching bars over equal class intervals of continuous data. Its shape shows the distribution.","emp"],
+  ["Normal distribution","bell curve","A symmetric, bell-shaped distribution, fully described by its mean μ and standard deviation σ.","emp"],
+  ["Empirical rule","68–95–99.7 rule","For bell-shaped data, about 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ.","emp","68% · 95% · 99.7%"],
+  ["Standard deviation","σ","A measure of spread: the typical distance of the values from the mean.","emp"],
+  ["Symmetric","","A distribution whose two halves are mirror images. The empirical rule needs roughly symmetric, bell-shaped data.","emp"],
+  ["Skewed","","A distribution with a longer tail on one side. The empirical rule does not apply well.","emp"],
+  ["z-score","standard score","How many standard deviations a value is from the mean.","emp","z = (x − μ) ÷ σ"],
+  ["Unusual value","","A value more than 2 standard deviations from the mean (outside the middle 95%).","emp"],
+  ["Standard normal distribution","Z","The normal distribution with mean 0 and standard deviation 1. Its areas are in the normal tables.","emp"],
+  ["Normal tables","Φ(z)","Tables in the Formulae and Tables booklet that give P(Z ≤ z), the area to the left of z.","ztest","Φ(z) = P(Z ≤ z)"],
+  ["Margin of error","E","How far a sample estimate is likely to be from the true value. For a proportion at OL, E = 1 ÷ √n: the largest radius of the 95% confidence interval.","moe","E = 1 ÷ √n"],
+  ["Confidence interval","CI","A range of values, built from a sample, that is likely to contain the population parameter.","moe"],
+  ["95% confidence interval","","An interval made by a method that catches the true value in about 95% of samples.","moe","p̂ − 1/√n < p < p̂ + 1/√n"],
+  ["Opinion poll","","A survey of a random sample of voters, reported with a margin of error.","moe"],
+  ["Random sample","","A sample chosen so that every member of the population has the same chance of being picked.","moe"],
+  ["Bias","","A systematic error that pushes results one way, e.g. from a sample that isn't random. A bigger sample doesn't fix bias.","moe"],
+  ["Hypothesis test","","A method for deciding whether sample data give enough evidence against a claim about a population.","htprop"],
+  ["Null hypothesis","H₀","The claim being tested, assumed true unless the data give strong evidence against it, e.g. H₀: p = 0.5.","htprop"],
+  ["Alternative hypothesis","H₁","What you accept if you reject H₀. In a two-tailed test, H₁: p ≠ 0.5 or μ ≠ μ₀.","htprop"],
+  ["Two-tailed test","","A test where H₁ says the parameter is different (≠), in either direction. Both tails of the curve are used.","ztest"],
+  ["Significance level","α","How unlikely the data must be under H₀ before you reject it. Usually 5% (0.05).","htprop"],
+  ["Reject H₀","","Decide there is enough evidence against the null hypothesis at the chosen significance level.","htprop"],
+  ["Do not reject H₀","fail to reject","There isn't enough evidence against H₀. This does not prove H₀ is true.","htprop"],
+  ["Conclusion in context","","A final sentence that answers the original question in words, e.g. \"There is evidence the coin is biased.\"","htprop"],
+  ["Confidence level","","How often the method catches the true value: 90%, 95% or 99%. Higher confidence gives a wider interval.","ci"],
+  ["Critical value","z*","The z value that cuts off the tails: 1.645 for 90%, 1.96 for 95%, 2.576 for 99%.","ci"],
+  ["Interval width","","Upper limit − lower limit = 2 × margin of error. It grows with confidence and shrinks with √n.","ci"],
+  ["Test statistic","z","A number calculated from the sample that measures how far it is from H₀, in standard errors.","ztest","z = (x̄ − μ₀) ÷ (σ ÷ √n)"],
+  ["z-test","","A test of a population mean using a large sample and the standard normal distribution.","ztest"],
+  ["Rejection region","critical region","The values of the test statistic that lead to rejecting H₀: |z| > 1.96 at the 5% level.","ztest"],
+  ["p-value","","The probability, if H₀ were true, of a result at least as extreme as the one observed. Small p-value: strong evidence against H₀.","ztest","p = 2 × (1 − Φ(|z|))"],
+  ["Statistically significant","","A result with a p-value below the significance level, so H₀ is rejected.","ztest"],
+];
+/* ---------- maths helpers ---------- */
+const fact = n => { let p=1; for(let i=2;i<=n;i++) p*=i; return p; };
+const nCr = (n,r) => { if(r<0||r>n) return 0; r=Math.min(r,n-r); let c=1; for(let i=1;i<=r;i++) c=c*(n-r+i)/i; return Math.round(c); };
+const big = x => nf(x);
+const gcd = (a,b) => { a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; };
+const fr = (n,d) => { if(d===0) return "–"; if(n===0) return "0"; const g=gcd(n,d); return d/g===1? String(n/g) : `${n/g}/${d/g}`; };
+const frRaw = (n,d) => `${n}/${d}`;
+const frFull = (n,d) => { const s=fr(n,d); return s===frRaw(n,d)? s : `${frRaw(n,d)} = ${s}`; };
+/* ---------- glossary ---------- */
+GLOSS.forEach((g,i)=>{ GLOSS[i]=(([t,aka,d,topic,f])=>({t,aka,d,topic,f,id:"g-"+t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-")+"-"+t.length}))(g); });
+const glossBy = t => GLOSS.find(g=>g.t===t);
+const GL_LINKS = [["sampling variability","Sampling variability"],["sampling distribution","Sampling distribution"],["population","Population"],["random sample","Random sample"],["sample proportion","Sample proportion"],["sample mean","Sample mean"],["parameter","Parameter"],["standard error","Standard error"],["central limit theorem","Central limit theorem"],["large sample","Large sample"],["histogram","Histogram"],["normal distribution","Normal distribution"],["empirical rule","Empirical rule"],["standard deviation","Standard deviation"],["skewed","Skewed"],["symmetric","Symmetric"],["z-score","z-score"],["unusual","Unusual value"],["normal tables","Normal tables"],["margin of error","Margin of error"],["confidence interval","Confidence interval"],["confidence level","Confidence level"],["critical value","Critical value"],["bias","Bias"],["hypothesis test","Hypothesis test"],["null hypothesis","Null hypothesis"],["alternative hypothesis","Alternative hypothesis"],["significance level","Significance level"],["two-tailed","Two-tailed test"],["test statistic","Test statistic"],["rejection region","Rejection region"],["p-value","p-value"],["statistically significant","Statistically significant"],["in context","Conclusion in context"]];
+
+function autoLink(str){
+  const tokens=[];
+  GL_LINKS.forEach(([pat,key,cs])=>{ if(!glossBy(key)) return;
+    const re=new RegExp(`(^|[^\\w\\u0000])(${pat.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})(?![\\w])`, cs?"":"i");
+    str=str.replace(re,(m,pre,word)=>{ tokens.push(`<button class="gl" data-g="${key}">${word}</button>`); return pre+"\u0000"+(tokens.length-1)+"\u0000"; });
+  });
+  return str.replace(/\u0000(\d+)\u0000/g,(m,i)=>tokens[+i]);
+}
+
+/* ---------- canvas helpers ---------- */
+const sims = [];
+function makeCanvas(el, ratio, minH, draw, maxH=10000){
+  const ctx = el.getContext("2d");
+  const s = { el, ctx, w:0, h:0, draw };
+  const fit = () => {
+    const w = el.clientWidth || el.parentElement.clientWidth;
+    if(w<20) return;
+    const h = Math.min(maxH, Math.max(minH, Math.round(w*ratio)));
+    const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+    el.style.height = h+"px"; el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); s.w=w; s.h=h; draw(s);
+  };
+  s.fit = fit; s.redraw = () => { if(s.w<20) return fit(); ctx.save(); draw(s); ctx.restore(); };
+  new ResizeObserver(fit).observe(el.parentElement);
+  sims.push(s); fit(); return s;
+}
+function line(ctx,x1,y1,x2,y2,color,w=2,dash){ ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore(); }
+function text(ctx,t,x,y,color,font,align="left",base="alphabetic"){ ctx.save(); ctx.fillStyle=color; ctx.font=font||M(12); ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(t,x,y); ctx.restore(); }
+function bg(ctx,w,h,col){ ctx.clearRect(0,0,w,h); ctx.fillStyle=col||C.surface; ctx.fillRect(0,0,w,h); }
+function circle(ctx,x,y,r,fill,stroke,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } }
+function rr(ctx,x,y,w,h,r){ if(w<0){ x+=w; w=-w; } if(h<0){ y+=h; h=-h; } r=Math.max(0,Math.min(r,h/2,w/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function arrowHead(ctx,x,y,dx,dy,col,s=8){ ctx.save(); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+dx*s,y+dy*s); ctx.lineTo(x-dx*s*0.6-dy*s*0.7,y-dy*s*0.6+dx*s*0.7); ctx.lineTo(x-dx*s*0.6+dy*s*0.7,y-dy*s*0.6-dx*s*0.7); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function setReadout(el, items){ el.innerHTML = items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(""); }
+function pressGroup(btns, active){ btns.forEach(b=>b.setAttribute("aria-pressed", b===active?"true":"false")); }
+const chipsHTML = list => list.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join("");
+const nf = (x,d=0) => { const s=(Math.round(x*10**d)/10**d).toFixed(d); const [i,f]=s.split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?"."+f:""); };
+const eur = x => "€"+nf(x, Math.abs(x-Math.round(x))>0.004?2:0);
+const niceStep = (range,n) => { const r=range/Math.max(1,n), p=10**Math.floor(Math.log10(r)), m=r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
+const tick = v => String(+v.toFixed(6));
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Axes: returns mapping functions. o: x0,x1,y0,y1,xl,yl,compact
+function frame(ctx,w,h,o){
+  const cp=o.compact, L=cp?36:50, R=12, T=cp?12:16, B=cp?24:34, fs=cp?9:11;
+  const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R), Y=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-B-T);
+  const xs=o.xt||niceStep(o.x1-o.x0, Math.max(3,Math.floor((w-L)/70))), ys=o.yt||niceStep(o.y1-o.y0, Math.max(3,Math.floor((h-B)/45)));
+  for(let v=Math.ceil(o.x0/xs)*xs; v<=o.x1+1e-9; v+=xs){ line(ctx,X(v),T,X(v),h-B,C.grid,1); text(ctx,tick(v),X(v),h-B+(cp?11:14),C.muted,M(fs),"center"); }
+  for(let v=Math.ceil(o.y0/ys)*ys; v<=o.y1+1e-9; v+=ys){ line(ctx,L,Y(v),w-R,Y(v),C.grid,1); text(ctx,tick(v),L-5,Y(v)+3,C.muted,M(fs),"right"); }
+  const y0=Y(Math.max(o.y0,Math.min(o.y1,0)));
+  line(ctx,L,y0,w-R,y0,C.ink,1.5); line(ctx,L,T,L,h-B,C.ink,1.5);
+  if(o.xl) text(ctx,o.xl,w-R,h-B+(cp?22:30),C.muted,F(cp?10:12),"right");
+  if(o.yl) text(ctx,o.yl,L+6,T+(cp?10:12),C.muted,F(cp?10:12),"left");
+  return {X,Y,L,R,T,B};
+}
+function curve(ctx,f,x0,x1,X,Y,col,lw=2.5,dash,clip){ ctx.save(); if(clip){ ctx.beginPath(); ctx.rect(clip[0],clip[1],clip[2],clip[3]); ctx.clip(); } ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin="round"; if(dash) ctx.setLineDash(dash); ctx.beginPath(); const n=120; for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=f(x); if(i) ctx.lineTo(X(x),Y(y)); else ctx.moveTo(X(x),Y(y)); } ctx.stroke(); ctx.restore(); }
+/* ================= MODELS + DRAWINGS ================= */
+const fillRR=(ctx,x,y,w,h,r,fill,stroke,lw=1.5)=>{ rr(ctx,x,y,w,h,r); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } };
+const dp=(x,k=4)=>String(+(+x).toFixed(k));
+const pw=(b,e)=>Math.pow(b,e);
+const gauss = R => () => { let u=0; while(u===0) u=R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R()); };
+/* ---------- statistics helpers ---------- */
+const sum = a => a.reduce((s,x)=>s+x,0);
+const mean = a => sum(a)/a.length;
+const srt = a => a.slice().sort((p,q)=>p-q);
+const median = s => { const n=s.length; return n%2? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; };
+const halves = s => { const n=s.length, h=Math.floor(n/2); return [s.slice(0,h), s.slice(n-h)]; };
+const quart = s => { const [lo,up]=halves(s); return {q1:median(lo), q2:median(s), q3:median(up)}; };
+const sdev = a => { const m=mean(a); return Math.sqrt(mean(a.map(x=>(x-m)**2))); };
+function fitLine(P){ const n=P.length; if(n<2) return null; const mx=mean(P.map(p=>p[0])), my=mean(P.map(p=>p[1])); let sxx=0,sxy=0,syy=0; P.forEach(([x,y])=>{ sxx+=(x-mx)**2; sxy+=(x-mx)*(y-my); syy+=(y-my)**2; }); if(sxx===0) return null; const b=sxy/sxx; return {b,a:my-b*mx,r:syy>0?sxy/Math.sqrt(sxx*syy):0,mx,my}; }
+const d1 = x => String(Math.round(x*10)/10), d2v = x => String(Math.round(x*100)/100);
+const mzs = x => String(x).replace("-","−");
+/* ---------- inference helpers ---------- */
+const npdf = z => Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+// Φ(z) by Simpson's rule (error far below table accuracy)
+const Phi = z => { const a=Math.abs(z); if(a>8) return z>0?1:0; const n=200, hh=a/n; let s=npdf(0)+npdf(a); for(let i=1;i<n;i++) s+=(i%2?4:2)*npdf(i*hh); const v=0.5+s*hh/3; return z>=0?v:1-v; };
+const r2 = x => Math.round(x*100)/100;
+const tPhi = z => Math.round(Phi(r2(z))*10000)/10000;            // four-figure table value for z to 2 d.p.
+const pTwo = z => Math.round(2*(1-tPhi(Math.abs(z)))*10000)/10000; // two-tailed p-value from the tables
+const d3v = x => String(Math.round(x*1000)/1000);
+const f4 = x => x.toFixed(4);
+const pc = (x,d=1) => (Math.round(x*100*10**d)/10**d).toFixed(d)+"%";
+const binom = (n,p,R) => { let c=0; for(let i=0;i<n;i++) if(R()<p) c++; return c; };
+function area(ctx,X,Y,a,b,col,alpha){ if(b<=a) return; ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(X(a),Y(0)); for(let i=0;i<=60;i++){ const x=a+(b-a)*i/60; ctx.lineTo(X(x),Y(npdf(x))); } ctx.lineTo(X(b),Y(0)); ctx.closePath(); ctx.fill(); ctx.restore(); }
+// 1. Sampling variability
+const SV_N=[10,25,50,100,200,400];
+function svSpread(S){ return Object.keys(S).map(Number).filter(n=>S[n].length>=5).sort((a,b)=>a-b).map(n=>[n,sdev(S[n])]); }
+function svFit(pts){ if(!pts.length) return null; let a=0,b=0; pts.forEach(([n,y])=>{ a+=y/Math.sqrt(n); b+=1/n; }); return a/b; }
+const SV_DEMO=(()=>{ const R=rng(41), S={}; SV_N.forEach(n=>{ S[n]=Array.from({length:30},()=>binom(n,0.35,R)/n); }); return S; })();
+function drawSamp(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, S=o.samples, cur=S[o.n]||[], p=o.p, top=Math.round(h*0.5);
+  const L=cp?14:24, Rm=cp?14:24, W=w-L-Rm, X=v=>L+v*W, axY=top-(cp?18:28), T0=cp?18:30, moe=1/Math.sqrt(o.n);
+  ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=C.sage; ctx.fillRect(X(Math.max(0,p-moe)),T0,X(Math.min(1,p+moe))-X(Math.max(0,p-moe)),axY-T0); ctx.restore();
+  line(ctx,L,axY,w-Rm,axY,C.ink,1.5);
+  for(let i=0;i<=10;i++){ const v=i/10; line(ctx,X(v),axY,X(v),axY+4,C.ink,1); if(!cp||i%2===0) text(ctx,String(v),X(v),axY+(cp?12:16),C.muted,M(cp?8:11),"center"); }
+  const r=cp?2.4:3.8, avail=axY-T0-2, bins={}; let mx=0;
+  cur.forEach(v=>{ const k=Math.round(v*100); bins[k]=(bins[k]||0)+1; mx=Math.max(mx,bins[k]); });
+  const step=Math.min(r*2.1,(avail-r)/Math.max(1,mx)), cnt={};
+  cur.forEach((v,i)=>{ const k=Math.round(v*100), j=cnt[k]=(cnt[k]||0)+1; circle(ctx,X(k/100),axY-r-1-(j-1)*step,r,i===cur.length-1&&!cp?C.terra:C.olive); });
+  line(ctx,X(p),T0-4,X(p),axY,C.terra,2,[5,4]);
+  if(!cp){ text(ctx,`p̂ from ${cur.length} sample${cur.length===1?"":"s"} of n = ${o.n}`,L,18,C.ink,F(12,800),"left"); text(ctx,`p = ${p}`,X(p)+(p>0.75?-6:6),T0+10,C.terra,F(11,800),p>0.75?"right":"left"); text(ctx,"shaded: p ± 1/√n",w-Rm,18,C.olive,F(11,700),"right"); }
+  else text(ctx,`n = ${o.n}`,L,12,C.ink,F(10,800),"left");
+  const pts=svSpread(S), k=svFit(pts), y1=Math.max(0.2,...pts.map(q=>q[1]*1.15)), sh=h-top;
+  ctx.save(); ctx.translate(0,top);
+  const fr=frame(ctx,w,sh,{x0:0,x1:420,y0:0,y1,xt:cp?200:100,yt:y1>0.25?0.1:0.05,xl:cp?null:"sample size n",yl:cp?null:"spread of p̂ (σ)",compact:cp}), X2=fr.X, Y2=fr.Y;
+  if(k) curve(ctx,n=>k/Math.sqrt(n),8,420,X2,Y2,C.terra,2,null,[X2(0),Y2(y1),X2(420)-X2(0),Y2(0)-Y2(y1)]);
+  pts.forEach(([n,y])=>circle(ctx,X2(n),Y2(y),cp?3:5,n===o.n?C.terra:C.olive,C.surface,1.2));
+  if(!cp&&k) text(ctx,`fitted: σ ≈ ${d3v(k)} ÷ √n`,w-16,22,C.terra,F(12,800),"right");
+  if(!pts.length&&!cp) text(ctx,"Take 5+ samples at two or more sizes to plot the spread",w/2,sh/2,C.muted,F(12),"center");
+  ctx.restore();
+  return {pts,k}; }
+// 2. Empirical rule
+const EM_Z=(()=>{ const g=gauss(rng(17)); return Array.from({length:1000},()=>g()); })();
+function emData(o){ return o.d==="ht"? EM_Z.map(z=>o.mu+o.sd*z) : EM_Z.map(z=>4+Math.exp(2.75+0.55*z)); }
+function emStats(o){ const v=emData(o), m=mean(v), s=sdev(v), within=k=>v.filter(x=>Math.abs(x-m)<=k*s).length/v.length; return {v,m,s,w:[0,within(1),within(2),within(3)]}; }
+function drawEmp(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=emStats(o), m=r.m, s=r.s, x0=m-4*s, x1=m+4*s, bw=s/2, f=Array(16).fill(0), k=o.k;
+  r.v.forEach(x=>{ const i=Math.floor((x-x0)/bw); if(i>=0&&i<16) f[i]++; });
+  const top=Math.max(...f,1000*bw*npdf(0)/s)*1.12;
+  const L=cp?10:16, Rm=L, T=cp?18:40, B=cp?22:44, X=x=>L+(x-x0)/(x1-x0)*(w-L-Rm), Y=c=>h-B-c/top*(h-B-T);
+  ctx.save(); ctx.globalAlpha=0.16; ctx.fillStyle=C.terra; ctx.fillRect(X(m-k*s),T-6,X(m+k*s)-X(m-k*s),h-B-T+6); ctx.restore();
+  f.forEach((c,i)=>{ if(!c) return; const a=x0+i*bw, inB=Math.abs(a+bw/2-m)<k*s; fillRR(ctx,X(a),Y(c),X(a+bw)-X(a),Y(0)-Y(c),0,inB?C.apricot:C.sage,C.olive,1); });
+  if(o.d==="ht") curve(ctx,x=>1000*bw*npdf((x-m)/s)/s,x0,x1,X,Y,C.ink,cp?1.5:2.2);
+  line(ctx,L,Y(0),w-Rm,Y(0),C.ink,1.5);
+  for(let j=-3;j<=3;j++){ const x=X(m+j*s), a=Math.abs(j); line(ctx,x,Y(0),x,Y(0)+4,C.ink,1);
+    if(!cp||j%2===0) text(ctx,j===0?"μ":(j>0?"μ+":"μ−")+(a===1?"":a)+"σ",x,Y(0)+(cp?13:16),C.ink,F(cp?8:11,800),"center");
+    if(!cp) text(ctx,d1(m+j*s),x,Y(0)+31,C.muted,M(10),"center"); }
+  const got=r.w[k], rule=[0,68,95,99.7][k];
+  text(ctx,cp?`μ ± ${k}σ: ${Math.round(got*100)}%`:`within μ ± ${k}σ: ${d1(got*100)}% of the data (rule: ${rule}%)`,L,cp?12:22,C.terra,F(cp?10:12,800),"left");
+  if(o.x!=null&&!cp){ const xc=Math.max(x0,Math.min(x1,o.x)), rt=xc>m; line(ctx,X(xc),T,X(xc),Y(0),C.ink,2,[4,3]); circle(ctx,X(xc),T,5,C.ink); text(ctx,`x = ${o.x}`,X(xc)+(rt?-8:8),T+4,C.ink,F(11,800),rt?"right":"left"); }
+  return r; }
+// 3. Margin of error: polls
+const MO_N=[100,400,900,1600,2500];
+const MO_DEMO=(()=>{ const R=rng(5); return Array.from({length:20},()=>binom(400,0.42,R)/400); })();
+function drawPolls(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, p=o.p, moe=1/Math.sqrt(o.n), P=o.polls.slice(-25), lo=Math.max(0,p-0.25), hi=Math.min(1,p+0.25);
+  const L=cp?12:24, Rm=L, T=cp?20:44, B=cp?24:40, X=v=>L+(v-lo)/(hi-lo)*(w-L-Rm), rowH=Math.min(cp?9:16,(h-T-B-6)/25);
+  line(ctx,L,h-B,w-Rm,h-B,C.ink,1.5);
+  for(let i=Math.ceil(lo*20-1e-9);i<=Math.floor(hi*20+1e-9);i++){ const v=i/20; line(ctx,X(v),h-B,X(v),h-B+4,C.ink,1); if(!cp||i%2===0) text(ctx,i*5+"%",X(v),h-B+(cp?13:17),C.muted,M(cp?8:11),"center"); }
+  line(ctx,X(p),T-6,X(p),h-B,C.terra,2,[6,4]);
+  P.forEach((q,i)=>{ const y=T+(P.length-1-i)*rowH+rowH/2, a=q-moe, b=q+moe, hit=a<=p&&p<=b, col=hit?C.olive:C.bad;
+    line(ctx,X(Math.max(lo,a)),y,X(Math.min(hi,b)),y,col,cp?2:3); circle(ctx,X(q),y,cp?2.5:4,col,C.surface,1); });
+  const rt=p>0.6; text(ctx,cp?`p = ${Math.round(p*100)}%`:`true support p = ${Math.round(p*100)}%`,X(p)+(rt?-6:6),T-(cp?8:12),C.terra,F(cp?10:12,800),rt?"right":"left");
+  if(!cp) text(ctx,`n = ${o.n} · margin of error 1/√n = ${pc(moe)}`,L,18,C.ink,F(12,800),"left");
+  if(!P.length) text(ctx,"Run a poll",w/2,(T+h-B)/2,C.muted,F(13),"center");
+  return P; }
+// 4. Hypothesis test on a proportion
+const HT_S=[
+  {k:"coin",name:"Is the coin fair?",ctx:"You toss a coin n times and count the heads.",what:"heads",p0:0.5,p0s:"0.5",truth:0.5,h0:"the coin is fair: P(heads) = 0.5",yes:"there is evidence at the 5% level that the coin is biased",no:"there is not enough evidence to say the coin is biased"},
+  {k:"six",name:"Loaded die?",ctx:"A die is rolled n times and the sixes are counted.",what:"sixes",p0:1/6,p0s:"1/6 ≈ 0.167",truth:0.24,h0:"the die is fair: P(six) = 1/6",yes:"there is evidence at the 5% level that the die is not fair",no:"there is not enough evidence to say the die is unfair"},
+  {k:"lane",name:"Cycle lane claim",ctx:"A newspaper says 60% of residents support a new cycle lane. The council surveys n residents at random.",what:"in support",p0:0.6,p0s:"0.6",truth:0.54,h0:"60% of residents support the lane: p = 0.6",yes:"there is evidence at the 5% level that the true support is not 60%",no:"the survey is consistent with the newspaper's 60%"},
+  {k:"walk",name:"Walking to school",ctx:"A school says 30% of its students walk to school. You survey n students at random.",what:"walk",p0:0.3,p0s:"0.3",truth:0.3,h0:"30% of students walk: p = 0.3",yes:"there is evidence at the 5% level that the school's figure is wrong",no:"there is not enough evidence to doubt the school's 30%"},
+];
+const HT_N=[100,400,900,2500];
+function htTest(sc,n,x){ const ph=x/n, moe=1/Math.sqrt(n), lo=ph-moe, hi=ph+moe; return {ph,moe,lo,hi,rej:sc.p0<lo||sc.p0>hi}; }
+function drawHT(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, S=HT_S.find(s=>s.k===o.s), lo=Math.max(0,S.p0-0.3), hi=Math.min(1,S.p0+0.3);
+  const L=cp?14:28, Rm=L, X=v=>L+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(w-L-Rm), axY=h*(cp?0.7:0.66);
+  line(ctx,L,axY,w-Rm,axY,C.ink,1.5);
+  for(let i=Math.ceil(lo*20-1e-9);i<=Math.floor(hi*20+1e-9);i++){ const v=i/20; line(ctx,X(v),axY,X(v),axY+4,C.ink,1); if(!cp||i%2===0) text(ctx,d2v(v),X(v),axY+(cp?13:17),C.muted,M(cp?8:11),"center"); }
+  const px=X(S.p0); ctx.save(); ctx.fillStyle=C.ink; ctx.beginPath(); ctx.moveTo(px,axY-8); ctx.lineTo(px+7,axY); ctx.lineTo(px,axY+8); ctx.lineTo(px-7,axY); ctx.closePath(); ctx.fill(); ctx.restore();
+  text(ctx,`H₀: p = ${S.p0s}`,px,axY+(cp?28:38),C.ink,F(cp?10:12,800),"center");
+  if(o.x!=null){ const t=htTest(S,o.n,o.x), y=axY-(cp?26:44), col=t.rej?C.bad:C.olive;
+    ctx.save(); ctx.globalAlpha=0.18; ctx.fillStyle=col; ctx.fillRect(X(t.lo),y-12,X(t.hi)-X(t.lo),axY-y+12); ctx.restore();
+    line(ctx,X(t.lo),y,X(t.hi),y,col,cp?3:5); line(ctx,X(t.lo),y-8,X(t.lo),y+8,col,2); line(ctx,X(t.hi),y-8,X(t.hi),y+8,col,2); circle(ctx,X(t.ph),y,cp?4:6,C.terra,C.surface,1.5);
+    if(!cp){ text(ctx,`p̂ = ${d3v(t.ph)}`,X(t.ph),y-14,C.terra,F(12,800),"center"); text(ctx,d3v(t.lo),X(t.lo),y+22,C.muted,M(10),"center"); text(ctx,d3v(t.hi),X(t.hi),y+22,C.muted,M(10),"center"); }
+    fillRR(ctx,L,cp?6:10,w-L-Rm,cp?22:30,10,t.rej?C.bad:C.sage,null); text(ctx,t.rej?`H₀ value outside the interval → reject H₀`:`H₀ value inside the interval → do not reject H₀`,w/2,cp?21:30,t.rej?"#fff":"#3b2b21",F(cp?10:13,800),"center"); }
+  else text(ctx,"Collect a sample to test the claim",w/2,cp?20:28,C.muted,F(cp?11:13),"center");
+  if(o.reveal){ const tx=X(S.truth); line(ctx,tx,axY-(cp?40:70),tx,axY,C.apricot,2.5,[5,4]); text(ctx,`truth ${d2v(S.truth)}`,tx+6,axY-(cp?34:62),C.apricot,F(cp?9:11,800),"left"); }
+}
+// 5. Confidence intervals for a mean
+const CI_MU=800, CI_SD=12, CI_Z={90:1.645,95:1.96,99:2.576};
+function ciSample(n,R){ const g=gauss(R), v=Array.from({length:n},()=>CI_MU+CI_SD*g()); return {m:mean(v),s:sdev(v),n}; }
+const CI_DEMO=(()=>{ const R=rng(29); return Array.from({length:40},()=>ciSample(50,R)); })();
+const ciInt = (q,c) => { const e=CI_Z[c]*q.s/Math.sqrt(q.n); return [q.m-e,q.m+e]; };
+function drawCI(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, S=o.samples.slice(-40), y0=CI_MU-10, y1=CI_MU+10;
+  const {X,Y}=frame(ctx,w,h,{x0:0,x1:41,y0,y1,xt:10,yt:cp?5:2,xl:cp?null:"sample number",yl:cp?null:"loaf weight (g)",compact:cp});
+  line(ctx,X(0),Y(CI_MU),X(41),Y(CI_MU),C.terra,2,[6,4]);
+  S.forEach((q,i)=>{ const [a,b]=ciInt(q,o.c), hit=a<=CI_MU&&CI_MU<=b, col=hit?C.olive:C.bad, x=X(i+1);
+    line(ctx,x,Y(Math.max(y0,a)),x,Y(Math.min(y1,b)),col,cp?2:3); circle(ctx,x,Y(Math.max(y0,Math.min(y1,q.m))),cp?2:3.2,col); });
+  if(!cp) text(ctx,`μ = ${CI_MU} g · ${o.c}% intervals, z = ${CI_Z[o.c]}`,X(41)-8,Y(y1)+16,C.terra,F(12,800),"right");
+  else text(ctx,`${o.c}%`,X(0)+6,Y(y1)+12,C.terra,F(10,800),"left");
+  if(!S.length) text(ctx,"Take a sample",w/2,h/2,C.muted,F(13),"center"); }
+// 6. z-test
+function ztStats(o){ const se=o.s/Math.sqrt(o.n), zr=r2((o.xb-o.mu0)/se), p=pTwo(zr), zc=o.a===0.05?1.96:2.576; return {se,z:zr,p,zc,rej:Math.abs(zr)>zc}; }
+function drawZ(ctx,w,h,o){ bg(ctx,w,h,o.bgc); const cp=o.compact||w<440, r=ztStats(o);
+  const {X,Y}=frame(ctx,w,h,{x0:-4,x1:4,y0:0,y1:0.46,xt:1,yt:0.1,xl:cp?null:"z",yl:null,compact:cp});
+  area(ctx,X,Y,-4,-r.zc,C.bad,0.25); area(ctx,X,Y,r.zc,4,C.bad,0.25);
+  const az=Math.min(4,Math.abs(r.z)); area(ctx,X,Y,-4,-az,C.apricot,0.75); area(ctx,X,Y,az,4,C.apricot,0.75);
+  curve(ctx,npdf,-4,4,X,Y,C.ink,cp?1.6:2.4);
+  [-r.zc,r.zc].forEach(v=>{ line(ctx,X(v),Y(0),X(v),Y(npdf(v))-(cp?10:20),C.bad,1.5,[4,3]); if(!cp) text(ctx,(v<0?"−":"")+(r.zc===1.96?"1.96":"2.58"),X(v),Y(npdf(v))-24,C.bad,F(11,800),"center"); });
+  const zx=X(Math.max(-4,Math.min(4,r.z))); line(ctx,zx,Y(0),zx,Y(0.42),r.rej?C.bad:C.olive,3); circle(ctx,zx,Y(0.42),cp?4:6,r.rej?C.bad:C.olive);
+  text(ctx,`z = ${mzs(r.z)}`,zx+(r.z>0?-8:8),Y(0.42)+4,C.ink,F(cp?10:13,800),r.z>0?"right":"left");
+  if(!cp){ text(ctx,`p-value = ${f4(r.p)} (orange)`,X(-4)+6,Y(0.46)+14,C.terra,F(12,800),"left"); text(ctx,`rejection region at ${o.a*100}% (red)`,X(4)-6,Y(0.46)+14,C.bad,F(12,800),"right"); }
+  return r; }
+/* ================= ROUTER ================= */
+const VIEWS = ["overview","learn","labs","mindmap","infographics","flashcards","quiz","exam","glossary","formulae"];
+let view = "overview", lab = "displays", curTopic = null;
+function show(v, opts={}){
+  if(!VIEWS.includes(v)) v="overview";
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.hidden = s.dataset.view!==v);
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  const on=document.querySelector("#tabs a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!opts.keepScroll) window.scrollTo(0,0);
+  if(v==="labs") showLab(lab);
+  if(v==="mindmap") drawMindMap();
+  if(v==="overview") refreshStats();
+  fitVisible();
+  markTopics();
+  document.body.classList.remove("menu");
+}
+function showLab(id){
+  lab=id; curTopic=id;
+  document.querySelectorAll(".lab").forEach(l=>l.hidden = l.dataset.lab!==id);
+  document.querySelectorAll("#labTabs button").forEach(b=>b.classList.toggle("on", b.dataset.lab===id));
+  fitVisible();
+  markTopics();
+}
+function fitVisible(){ sims.forEach(s=>{ if(s.el.offsetParent) s.fit(); }); }
+function goTopic(id){
+  curTopic=id;
+  if(view==="labs") showLab(id);
+  else if(view==="flashcards") fcSetFilter(id);
+  else if(view==="quiz") qzStart(id);
+  else { if(view!=="learn") show("learn"); const el=$("l-"+id); if(el) el.scrollIntoView({behavior: reduce?"auto":"smooth"}); }
+  markTopics(); document.body.classList.remove("menu");
+}
+function markTopics(){ document.querySelectorAll("#topicList button").forEach(b=>b.classList.toggle("on", b.dataset.t===curTopic && ["labs","learn","flashcards","quiz"].includes(view))); }
+$("topicList").innerHTML = TOPICS.map(t=>`<button data-t="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("topicList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goTopic(b.dataset.t); });
+$("labTabs").innerHTML = TOPICS.map(t=>`<button data-lab="${t.id}">${svg(t.id)}${t.name}</button>`).join("");
+$("labTabs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) showLab(b.dataset.lab); });
+$("tabs").addEventListener("click",e=>{ const a=e.target.closest("a"); if(!a) return; e.preventDefault(); history.replaceState(null,"","#"+a.dataset.v); show(a.dataset.v); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(!g) return; const v=g.dataset.go; if(g.dataset.lab){ lab=g.dataset.lab; } if(g.dataset.topic){ curTopic=g.dataset.topic; } history.replaceState(null,"","#"+v); show(v); if(v==="learn"&&g.dataset.topic){ const el=$("l-"+g.dataset.topic); if(el) setTimeout(()=>el.scrollIntoView(),30); } if(v==="flashcards"&&g.dataset.topic) fcSetFilter(g.dataset.topic); });
+$("menuBtn").addEventListener("click",()=>document.body.classList.toggle("menu"));
+$("scrim").addEventListener("click",()=>document.body.classList.remove("menu"));
+
+/* ================= OVERVIEW ================= */
+$("topicCards").innerHTML = TOPICS.map(t=>`<div class="panel tcard"><div class="ico" style="background:${t.tint}">${svg(t.id)}</div><h3>${t.name}</h3><p>${t.short}</p><div class="row"><button data-go="learn" data-topic="${t.id}">Learn</button><button data-go="labs" data-lab="${t.id}">Lab</button><button data-go="flashcards" data-topic="${t.id}">Cards</button></div></div>`).join("");
+$("loList").innerHTML = LO.map(([t,s,h],i)=>`<li><label><input type="checkbox" id="lo${i}"><span class="mono">${i+1}</span><span>${s} <small style="color:var(--muted)">· ${h}</small></span></label></li>`).join("");
+const loState=store.get("m17-lo",{});
+LO.forEach((x,i)=>{ const id="lo"+i; $(id).checked=!!loState[id]; $(id).addEventListener("change",()=>{ loState[id]=$(id).checked; store.set("m17-lo",loState); refreshStats(); }); });
+function refreshStats(){
+  const lo=LO.filter((x,i)=>$("lo"+i).checked).length; $("stLO").textContent=`${lo}/${LO.length}`; $("stLOb").style.width=(lo/LO.length*100)+"%";
+  const kn=Object.keys(fcKnown).length; $("stFC").textContent=`${kn}/${CARDS.length}`; $("stFCb").style.width=(kn/CARDS.length*100)+"%";
+  const best=store.get("m17-best",null); $("stQZ").textContent= best==null? "–" : best+"%"; $("stQZb").style.width=(best||0)+"%";
+}
+let heroT=0;
+const LEARN = {
+  sampvar:{ vis:[["samp",{n:100,p:0.35}]], cap:"30 samples at each of six sizes from a town where p = 0.35 (simulated). Top: the 30 sample proportions for n = 100. Bottom: their spread falls like 1 ÷ √n as the samples get bigger.",
+    keys:[["🎲","A sample proportion p̂ or sample mean x̄ is a statistic; the population value (p or μ) is a parameter. Different random samples give different statistics: this is sampling variability."],["📉","Bigger samples vary less. The spread of p̂ is √(p(1 − p) ÷ n) and the spread of x̄ is σ ÷ √n (the standard error), so 4 times the sample size halves the spread."],["🔔","(HL) The sampling distribution of x̄ or p̂ is roughly normal for large samples (n ≥ 30) and centred on the population value. That is what lets you say how far a sample result is likely to be from the truth."]],
+    f:"spread of p̂ = √(p(1 − p) ÷ n) · of x̄ = σ ÷ √n", mistake:"Thinking a bigger sample removes bias. A large sample from a biased method (e.g. an online poll) is precise but still wrong." },
+  emp:{ vis:[["emp",{d:"ht",mu:170,sd:8,k:2,x:null}]], cap:"1 000 adult heights (simulated, μ = 170 cm, σ = 8 cm). The histogram is symmetric and bell-shaped, so about 95% of the heights lie between 154 cm and 186 cm.",
+    keys:[["📊","Interpret a histogram by its shape (symmetric or skewed, one peak or two), centre and spread. The empirical rule only works for data that are roughly symmetric and bell-shaped."],["🔔","Empirical rule: about 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Leftovers split equally between the tails: 16% above μ + σ, 2.5% above μ + 2σ."],["🚩","Make decisions: a value more than 2σ from the mean is unusual (outside the middle 95%); more than 3σ is very unusual. Use z = (x − μ) ÷ σ to count standard deviations."]],
+    f:"68% · 95% · 99.7% within 1σ, 2σ, 3σ", mistake:"Saying 95% are above μ − 2σ. 95% are between μ − 2σ and μ + 2σ, so 97.5% are above μ − 2σ." },
+  moe:{ vis:[["polls",{p:0.42,n:400}]], cap:"20 simulated polls of 400 voters when the true support is 42%. Each poll reports p̂ ± 1/√400 = p̂ ± 5%. Almost every interval contains 42%.",
+    keys:[["📏","The margin of error for a population proportion is 1 ÷ √n at OL. It is the largest possible radius of the 95% confidence interval, so it is a safe (slightly generous) value."],["🎯","The 95% confidence interval is p̂ − 1/√n < p < p̂ + 1/√n. If many samples are taken, at least 95% of these intervals contain the true proportion."],["🔢","To halve the margin of error you need 4 times the sample. For a margin E, n = 1 ÷ E²: a 3% margin needs about 1 112 people, a 2% margin needs 2 500."]],
+    f:"E = 1 ÷ √n · p̂ ± 1/√n", mistake:"Calculating 1 ÷ √n with n as a percentage, or forgetting to change p̂ into a decimal. Use p̂ = 0.42, not 42, with E = 0.05." },
+  htprop:{ vis:[["ht",{s:"coin",n:400,x:221,reveal:false}]], cap:"A coin gives 221 heads in 400 tosses. p̂ = 0.5525 and 1/√400 = 0.05, so the interval is 0.5025 to 0.6025. The claimed 0.5 is outside it: reject H₀ at the 5% level.",
+    keys:[["⚖","A hypothesis test starts with a claim. The null hypothesis H₀ states it (e.g. H₀: p = 0.5); the alternative H₁ says it is wrong (H₁: p ≠ 0.5). You assume H₀ unless the data give strong evidence against it."],["🧪","Test a proportion with the margin of error: find p̂ and 1/√n, build the 95% interval. If the H₀ value is inside it, do not reject H₀; if outside, reject H₀ (at the 5% significance level)."],["🗣","Interpret the analysis: finish with a sentence that answers the original question in context. \"Do not reject H₀\" means not enough evidence, never \"H₀ is proven true\"."]],
+    f:"H₀ value inside p̂ ± 1/√n → do not reject", mistake:"Writing \"accept H₀\" or \"H₀ is true\". A test can only find evidence against H₀, or fail to find it." },
+  ci:{ vis:[["ci",{c:95}]], cap:"40 simulated samples of 50 loaves (μ = 800 g). Each bar is a 95% confidence interval x̄ ± 1.96 s ÷ √50. Most bars cross 800 g; about 1 in 20 misses (red).",
+    keys:[["📐","(HL) 95% confidence interval for a mean from a large sample: x̄ − 1.96 σ ÷ √n < μ < x̄ + 1.96 σ ÷ √n. Use the sample standard deviation for σ if σ is unknown."],["🥧","(HL) 95% confidence interval for a proportion: p̂ ± 1.96 √(p̂(1 − p̂) ÷ n). It is never wider than p̂ ± 1/√n, which is why 1/√n is called the maximum margin of error."],["🔍","Higher confidence needs a bigger z from the normal tables (90%: 1.645, 95%: 1.96, 99%: 2.576), so the interval is wider. A bigger sample makes it narrower."]],
+    f:"x̄ ± 1.96 σ/√n · p̂ ± 1.96 √(p̂(1 − p̂)/n)", mistake:"Saying \"there is a 95% chance μ is in this interval\". μ is fixed; 95% describes how often the method catches μ over many samples." },
+  ztest:{ vis:[["z",{mu0:500,xb:490,s:40,n:64,a:0.05}]], cap:"H₀: μ = 500 hours. A sample of 64 batteries has x̄ = 490 and s = 40, so z = (490 − 500) ÷ (40 ÷ 8) = −2. |z| > 1.96, and the p-value is 0.0456 < 0.05: reject H₀.",
+    keys:[["🧮","(HL) Two-tailed z-test of a mean: H₀: μ = μ₀, H₁: μ ≠ μ₀. Test statistic z = (x̄ − μ₀) ÷ (σ ÷ √n), using a large sample (n ≥ 30)."],["✂","At the 5% significance level the rejection region is |z| > 1.96 (at 1%: |z| > 2.58). If z lands in the rejection region, reject H₀; otherwise do not reject it."],["❓","The p-value is the probability, if H₀ is true, of a result at least this extreme: p = 2 × (1 − Φ(|z|)). If p < 0.05, reject H₀ at the 5% level. Smaller p means stronger evidence against H₀."]],
+    f:"z = (x̄ − μ₀) ÷ (σ ÷ √n) · p = 2(1 − Φ(|z|))", mistake:"Forgetting to double for a two-tailed test, or saying the p-value is the probability that H₀ is true. It is a probability about the data, assuming H₀." },
+};
+/* ================= INFOGRAPHICS ================= */
+const CASES = [
+  ["emp","Empirical rule","var(--blush)","Bell-shaped data: 68%, 95%, 99.7% within 1σ, 2σ, 3σ.","Decide whether a value is unusual."],
+  ["moe","Margin of error","var(--apricot)","A proportion from a sample of n: E = 1 ÷ √n.","Report p̂ ± 1/√n as a 95% interval."],
+  ["ci","Confidence interval (HL)","var(--sage)","A mean or proportion with z from the tables.","x̄ ± 1.96 σ/√n; wider for more confidence."],
+  ["htprop","Hypothesis test","var(--cream)","Is a claim believable? H₀ v H₁.","OL: is the H₀ value in the interval? HL: z and p-value."],
+];
+$("cases").innerHTML = CASES.map(([i,n,tn,d,ex])=>`<div class="panel sh-card"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="background:${tn}">${svg(i)}</div><h3>${n}</h3></div><p>${d}</p><p style="color:var(--muted)">${ex}</p></div>`).join("");
+const AROUND = [
+  ["poll","Opinion polls","Irish election polls usually ask about 1 000 voters, so they quote a margin of error of about ±3% (1 ÷ √1 000 ≈ 0.032). A party on 21% could really be anywhere from about 18% to 24%.",[["Margin of error","neutral"]],"var(--blush)"],
+  ["med","Medical trials","A new treatment is compared with a placebo. Researchers report a p-value: a small one (often below 0.05) means the difference is unlikely to be chance alone.",[["p-values","neutral"]],"var(--apricot)"],
+  ["factory","Quality control","A factory samples products every hour. If the sample mean weight drifts too many standard errors from the target, the line is stopped and checked.",[["z-test","neutral"]],"var(--sage)"],
+  ["census","Surveys v census","The census asks everyone; most official surveys ask a random sample and publish estimates with confidence intervals, because asking everyone every month is too costly.",[["Sampling","neutral"]],"var(--cream)"],
+];
+$("around").innerHTML = AROUND.map(([i,t,p,ch,tn])=>`<div class="panel"><div class="ico" style="background:${tn}">${svg(i)}</div><div><h3>${t}</h3><p>${p}</p><div class="chips">${chipsHTML(ch)}</div></div></div>`).join("");
+
+/* ================= MIND MAP ================= */
+const MM = [
+  {id:"sampvar",label:"Samples vary",col:"var(--blush)",leaves:[["Statistic","p̂, x̄ from a sample."],["Parameter","p, μ of the population."],["Spread","Shrinks like 1 ÷ √n."],["Sampling dist.","Roughly normal (HL)."]]},
+  {id:"emp",label:"Empirical rule",col:"var(--apricot)",leaves:[["68%","Within 1σ."],["95%","Within 2σ."],["99.7%","Within 3σ."],["Unusual","Beyond 2σ."]]},
+  {id:"moe",label:"Margin of error",col:"var(--sage)",leaves:[["1 ÷ √n","For a proportion."],["95% CI","p̂ ± 1/√n."],["n = 1 ÷ E²","Size for a margin."],["4× sample","Halves the margin."]]},
+  {id:"htprop",label:"Test a claim",col:"var(--cream)",leaves:[["H₀","The claim, assumed true."],["H₁","p ≠ claimed value."],["Inside CI","Do not reject H₀."],["Context","Answer the question."]]},
+  {id:"ci",label:"CIs (HL)",col:"var(--blush)",leaves:[["Mean","x̄ ± 1.96 σ/√n."],["Proportion","p̂ ± 1.96√(p̂q̂/n)."],["99%","Wider: z = 2.576."],["Meaning","95% of intervals catch μ."]]},
+  {id:"ztest",label:"z-test (HL)",col:"var(--sage)",leaves:[["z","(x̄ − μ₀) ÷ SE."],["|z| > 1.96","Reject at 5%."],["p-value","2(1 − Φ(|z|))."],["p < 0.05","Reject H₀."]]},
+];
+/* ================= FLASHCARDS ================= */
+const CARDS = [
+  ["sampvar","What is sampling variability?","Different random samples from the same population give different results, just by chance."],
+  ["sampvar","Parameter v statistic?","A parameter describes the population (p, μ); a statistic is calculated from a sample (p̂, x̄) to estimate it."],
+  ["sampvar","What happens to the spread of sample proportions as n increases?","It gets smaller, in proportion to 1 ÷ √n: 4 times the sample size halves the spread."],
+  ["sampvar","What is the standard error of the mean?","σ ÷ √n: the standard deviation of the sample means."],
+  ["sampvar","(HL) What does the central limit theorem say?","For large samples (n ≥ 30), sample means are roughly normally distributed around μ, whatever the population's shape."],
+  ["sampvar","Does a bigger sample fix bias?","No. It reduces random variation, but a biased method stays biased."],
+  ["emp","State the empirical rule.","For bell-shaped data, about 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ."],
+  ["emp","What % of bell-shaped data lie above μ + σ?","About 16%: (100 − 68) ÷ 2."],
+  ["emp","What % lie above μ + 2σ?","About 2.5%: (100 − 95) ÷ 2."],
+  ["emp","When is a value unusual?","When it is more than 2 standard deviations from the mean (outside the middle 95%)."],
+  ["emp","When does the empirical rule not apply?","When the histogram is clearly skewed or not bell-shaped."],
+  ["emp","Formula for a z-score?","z = (x − μ) ÷ σ: the number of standard deviations from the mean."],
+  ["moe","Margin of error for a proportion (OL)?","1 ÷ √n."],
+  ["moe","95% confidence interval for p (OL)?","p̂ − 1/√n < p < p̂ + 1/√n."],
+  ["moe","Margin of error for n = 900?","1 ÷ √900 = 1 ÷ 30 ≈ 0.033, about 3.3%."],
+  ["moe","Sample size for a margin of error of 2%?","n = 1 ÷ 0.02² = 2 500."],
+  ["moe","How do you halve the margin of error?","Take 4 times as many in the sample."],
+  ["htprop","What is the null hypothesis H₀?","The claim being tested, assumed true unless there is strong evidence against it, e.g. H₀: p = 0.5."],
+  ["htprop","What is the alternative hypothesis H₁ in this course?","The parameter is not equal to the claimed value, e.g. H₁: p ≠ 0.5 (two-tailed)."],
+  ["htprop","How do you test a proportion with the margin of error?","Build p̂ ± 1/√n. H₀ value inside: do not reject H₀. Outside: reject H₀ at the 5% level."],
+  ["htprop","Why never say \"H₀ is proven true\"?","Not rejecting H₀ only means there is not enough evidence against it."],
+  ["ci","(HL) 95% CI for a mean?","x̄ ± 1.96 × σ ÷ √n (large sample; use s for σ if needed)."],
+  ["ci","(HL) 95% CI for a proportion?","p̂ ± 1.96 √(p̂(1 − p̂) ÷ n)."],
+  ["ci","(HL) z values for 90%, 95% and 99% confidence?","1.645, 1.96 and 2.576."],
+  ["ci","(HL) What does a higher confidence level do to the interval?","Makes it wider."],
+  ["ci","(HL) What does \"95% confident\" mean?","If many samples were taken, about 95% of the intervals made this way would contain the true value."],
+  ["ztest","(HL) z test statistic for a mean?","z = (x̄ − μ₀) ÷ (σ ÷ √n)."],
+  ["ztest","(HL) When do you reject H₀ in a two-tailed test at 5%?","When |z| > 1.96, or equivalently when the p-value < 0.05."],
+  ["ztest","(HL) What is a p-value?","The probability, if H₀ is true, of getting a result at least as extreme as the one observed."],
+  ["ztest","(HL) p-value for z = 2?","2 × (1 − 0.9772) = 0.0456."],
+];
+$("learnList").innerHTML = TOPICS.map(t=>{ const L=LEARN[t.id];
+  const vis = L.vis.map((v,k)=>`<canvas class="mini" data-learn="${t.id}" data-k="${k}"></canvas>`).join("");
+  return `<article class="panel lcard" id="l-${t.id}">
+    <div class="vis"><div style="display:grid;gap:8px">${vis}</div><p class="cap">${L.cap}</p></div>
+    <div class="txt"><div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:${t.tint};color:#3b2b21">${svg(t.id,'width="24" height="24"')}</div><h2 style="font-size:1.5rem">${t.name}</h2></div>
+      <ul class="keys">${L.keys.map(([k,s])=>`<li><i style="background:${t.tint}">${k}</i><span>${autoLink(s)}</span></li>`).join("")}</ul>
+      <div><span class="formula">${L.f}</span></div>
+      <div class="mistake"><b>✕</b><span><b style="color:var(--bad)">Common mistake:</b> ${autoLink(L.mistake)}</span></div>
+      <div class="btns"><button class="primary" data-go="labs" data-lab="${t.id}">Open the lab</button><button data-go="flashcards" data-topic="${t.id}">Flashcards</button></div>
+    </div></article>`; }).join("");
+let mmSel = {b:0,l:-1};
+function drawMindMap(){
+  const S=$("mm"), cx=550, cy=390, R1=200; let out="";
+  const nodes=[];
+  MM.forEach((b,k)=>{
+    const a=-Math.PI/2 + k*(2*Math.PI/MM.length);
+    const bx=cx+Math.cos(a)*R1*1.3, by=cy+Math.sin(a)*R1*0.85;
+    out+=`<path class="link" d="M${cx},${cy} Q${(cx+bx)/2+Math.sin(a)*30},${(cy+by)/2-Math.cos(a)*30} ${bx},${by}" stroke="${b.col}"/>`;
+    const n=b.leaves.length, side=Math.abs(Math.cos(a))>0.3;
+    b.leaves.forEach((lf,j)=>{
+      const off=j-(n-1)/2;
+      const lx = side? bx+Math.sign(Math.cos(a))*200 : bx+off*150;
+      const ly = side? by+off*40+Math.sin(a)*34 :by+Math.sign(Math.sin(a))*(78+(j%2)*40);
+      out+=`<path class="link" d="M${bx},${by} L${lx},${ly}" stroke="${b.col}" stroke-width="2" opacity=".85"/>`;
+      nodes.push({x:lx,y:ly,t:lf[0],b:k,l:j,cls:""});
+    });
+    nodes.push({x:bx,y:by,t:b.label,b:k,l:-1,cls:"branch",col:b.col});
+  });
+  nodes.forEach(nd=>{
+    const fs = nd.cls==="branch"?17:14, wdt = Math.max(60, nd.t.length*(fs*0.56)+24), ht = nd.cls==="branch"?42:32;
+    const x=Math.max(wdt/2+4,Math.min(1100-wdt/2-4,nd.x)), y=Math.max(ht/2+4,Math.min(776-ht/2,nd.y));
+    const sel = mmSel.b===nd.b && mmSel.l===nd.l;
+    const fill = nd.cls==="branch"? nd.col : "var(--surface)";
+    const stroke = nd.cls==="branch"? nd.col : MM[nd.b].col;
+    out+=`<g class="node ${nd.cls}${sel?" sel":""}" tabindex="0" role="button" data-b="${nd.b}" data-l="${nd.l}"><rect x="${x-wdt/2}" y="${y-ht/2}" width="${wdt}" height="${ht}" rx="${ht/2}" fill="${fill}" stroke="${stroke}"/><text x="${x}" y="${y+5}" text-anchor="middle">${nd.t}</text></g>`;
+  });
+  out+=`<g class="node center"><circle cx="${cx}" cy="${cy}" r="78" fill="var(--terra)"/><text x="${cx}" y="${cy-4}" text-anchor="middle">Drawing</text><text x="${cx}" y="${cy+22}" text-anchor="middle">inferences</text></g>`;
+  S.innerHTML=out; mmDetail();
+}
+function mmDetail(){
+  const b=MM[mmSel.b], t=TOPICS.find(x=>x.id===b.id);
+  const title = mmSel.l<0? b.label : b.leaves[mmSel.l][0];
+  const body = mmSel.l<0? t.short + " Tap a smaller bubble for detail." : b.leaves[mmSel.l][1];
+  $("mmDetail").innerHTML = `<div class="ico" style="background:${b.col}">${svg(b.id)}</div><div><p class="eyebrow">${b.label}</p><h3 style="font-size:1.25rem">${title}</h3><p style="color:var(--muted)">${body}</p></div><button class="primary" data-go="labs" data-lab="${b.id}">Try the lab</button>`;
+}
+$("mm").addEventListener("click",e=>{ const g=e.target.closest(".node[data-b]"); if(!g) return; mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+$("mm").addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".node[data-b]"); if(!g) return; e.preventDefault(); mmSel={b:+g.dataset.b,l:+g.dataset.l}; drawMindMap(); });
+let fcKnown = store.get("m17-fc",{}), fcFilter="all", fcOnlyUnknown=false, fcOrder=[], fcIdx=0;
+$("fcFilter").innerHTML = `<button data-f="all">All topics</button>` + TOPICS.map(t=>`<button data-f="${t.id}">${t.name}</button>`).join("");
+$("fcFilter").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) fcSetFilter(b.dataset.f); });
+function fcSetFilter(f){ fcFilter=f; curTopic = f==="all"? null : f; fcBuild(); markTopics(); }
+function fcBuild(){
+  fcOrder = CARDS.map((c,k)=>k).filter(k=>(fcFilter==="all"||CARDS[k][0]===fcFilter) && (!fcOnlyUnknown || !fcKnown[k]));
+  fcIdx=0; document.querySelectorAll("#fcFilter button").forEach(b=>b.classList.toggle("on", b.dataset.f===fcFilter));
+  $("fcUnknown").setAttribute("aria-pressed", fcOnlyUnknown); fcRender();
+}
+function fcRender(){
+  $("fcCard").classList.remove("flip");
+  if(!fcOrder.length){ $("fcTag").textContent="Done"; $("fcQ").textContent="You know every card in this set."; $("fcA").textContent="Reset progress or pick another topic."; $("fcTag2").textContent="Done"; $("fcMeta").textContent=""; return; }
+  const k=fcOrder[fcIdx], [t,q,a]=CARDS[k];
+  setTimeout(()=>{ $("fcA").textContent=a; $("fcTag2").textContent=tname(t); }, reduce?0:200);
+  $("fcTag").textContent=tname(t); $("fcQ").textContent=q;
+  const inSet=CARDS.filter(c=>fcFilter==="all"||c[0]===fcFilter), known=inSet.filter(c=>fcKnown[CARDS.indexOf(c)]).length;
+  $("fcMeta").textContent = `Card ${fcIdx+1} of ${fcOrder.length} · you know ${known} of ${inSet.length} in this set${fcKnown[k]?" · ✓ known":""}`;
+}
+function fcFlip(){ $("fcCard").classList.toggle("flip"); }
+function fcMove(d){ if(!fcOrder.length) return; fcIdx=(fcIdx+d+fcOrder.length)%fcOrder.length; fcRender(); }
+$("fcCard").addEventListener("click",fcFlip);
+$("fcCard").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); } });
+document.addEventListener("keydown",e=>{ if(view!=="flashcards"||e.target.tagName==="SELECT") return; if(e.key==="ArrowRight") fcMove(1); if(e.key==="ArrowLeft") fcMove(-1); if(e.key===" "&&e.target===document.body){ e.preventDefault(); fcFlip(); } });
+$("fcPrev").addEventListener("click",()=>fcMove(-1)); $("fcNext").addEventListener("click",()=>fcMove(1));
+$("fcGot").addEventListener("click",()=>{ if(!fcOrder.length) return; fcKnown[fcOrder[fcIdx]]=1; store.set("m17-fc",fcKnown); if(fcOnlyUnknown){ fcOrder.splice(fcIdx,1); if(fcIdx>=fcOrder.length) fcIdx=0; fcRender(); } else fcMove(1); });
+$("fcAgain").addEventListener("click",()=>{ if(!fcOrder.length) return; delete fcKnown[fcOrder[fcIdx]]; store.set("m17-fc",fcKnown); const k=fcOrder.splice(fcIdx,1)[0]; fcOrder.splice(Math.min(fcOrder.length, fcIdx+3),0,k); fcRender(); });
+$("fcShuffle").addEventListener("click",()=>{ for(let i=fcOrder.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]]; } fcIdx=0; fcRender(); });
+$("fcUnknown").addEventListener("click",()=>{ fcOnlyUnknown=!fcOnlyUnknown; fcBuild(); });
+$("fcReset").addEventListener("click",()=>{ fcKnown={}; store.set("m17-fc",fcKnown); fcBuild(); });
+fcBuild();
+const QUIZ = [
+  ["sampvar","Two random samples of 100 students from the same school give different proportions who walk to school. This is because of:",["Bias","Sampling variability","A calculation error","The population changing"],1,"Random samples differ by chance: sampling variability."],
+  ["sampvar","As the sample size increases, the sample proportions from repeated samples:",["Spread out more","Cluster more closely around the population proportion","Always equal the population proportion","Become skewed"],1,"The spread shrinks like 1 ÷ √n, but it never reaches zero."],
+  ["sampvar","Multiplying the sample size by 4 makes the spread of the sample proportions:",["4 times smaller","Half as big","Twice as big","Unchanged"],1,"Spread ∝ 1 ÷ √n, and √4 = 2, so the spread halves."],
+  ["sampvar","Which of these is a statistic, not a parameter?",["The mean height of all Irish adults","The proportion of all voters who support a party","The mean of a sample of 50 students","The population standard deviation σ"],2,"A statistic is calculated from a sample."],
+  ["emp","Heights are normal with mean 170 cm and σ = 8 cm. About what percentage are between 154 cm and 186 cm?",["68%","95%","99.7%","50%"],1,"154 and 186 are μ − 2σ and μ + 2σ: about 95%."],
+  ["emp","Heights are normal with mean 170 cm and σ = 8 cm. About what percentage are taller than 178 cm?",["16%","32%","34%","2.5%"],0,"178 = μ + σ. 68% are within 1σ, so (100 − 68) ÷ 2 = 16% are above."],
+  ["emp","By the empirical rule, a value more than 3σ from the mean is:",["Very unusual: about 0.3% of values","Common","About 5% of values","Impossible"],0,"99.7% are within 3σ, so only about 0.3% are outside."],
+  ["emp","The empirical rule works well for data whose histogram is:",["Strongly skewed","Roughly symmetric and bell-shaped","Flat (uniform)","Two separate peaks"],1,"The rule is based on the normal (bell-shaped) distribution."],
+  ["moe","What is the margin of error for a sample of 2 500?",["2%","4%","0.04%","5%"],0,"1 ÷ √2 500 = 1 ÷ 50 = 0.02 = 2%."],
+  ["moe","A poll of 1 600 voters finds 30% support a party. The 95% confidence interval using 1/√n is:",["27.5% to 32.5%","28% to 32%","25% to 35%","29.75% to 30.25%"],0,"1 ÷ √1 600 = 1 ÷ 40 = 0.025, so 30% ± 2.5%."],
+  ["moe","To halve the margin of error, you must:",["Double the sample size","Multiply the sample size by 4","Halve the sample size","Add 50 people"],1,"E = 1 ÷ √n: n × 4 gives √n × 2, so E halves."],
+  ["htprop","A coin gives 230 heads in 400 tosses. Test H₀: p = 0.5 at the 5% level using the margin of error.",["Reject H₀: there is evidence the coin is biased","Do not reject H₀","The coin is proven fair","The test needs 1 000 tosses"],0,"p̂ = 0.575, 1 ÷ √400 = 0.05, interval 0.525 to 0.625. 0.5 is outside: reject H₀."],
+  ["htprop","The null hypothesis H₀ is:",["The claim being tested, assumed true unless there is strong evidence against it","The result you hope to prove","Always that the sample is biased","The sample result"],0,"H₀ is the starting claim; the test looks for evidence against it."],
+  ["htprop","A company claims 70% of customers are satisfied. A survey of 100 finds 64%, so the interval is 54% to 74%. The conclusion is:",["There is not enough evidence to reject the claim","The claim is false","The claim is proven true","Reject H₀ at the 5% level"],0,"70% is inside the interval, so do not reject H₀. That isn't proof that it's true."],
+  ["ci","(HL) For the same sample, which confidence interval is widest?",["90%","95%","99%","They are all the same width"],2,"More confidence needs a bigger z (2.576), so a wider interval."],
+  ["ci","(HL) x̄ = 72, σ = 10, n = 100. The 95% confidence interval for μ is:",["70.04 to 73.96","62 to 82","71.02 to 72.98","52.4 to 91.6"],0,"σ ÷ √n = 10 ÷ 10 = 1; 72 ± 1.96 × 1 = 70.04 to 73.96."],
+  ["ci","(HL) A 95% confidence interval for μ means that:",["If many samples were taken, about 95% of such intervals would contain μ","There is a 95% chance x̄ is in it","95% of the data lie in it","μ changes 95% of the time"],0,"The 95% describes the method, over many samples."],
+  ["ztest","(HL) In a two-tailed z-test at the 5% level, you reject H₀ when:",["|z| > 1.96","|z| < 1.96","z > 1.645","z = 0"],0,"The 5% is split into two tails of 2.5%, beyond ±1.96."],
+  ["ztest","(HL) A test gives a p-value of 0.03. At the 5% level you should:",["Reject H₀","Not reject H₀","Say H₁ is proven","Conclude nothing"],0,"0.03 < 0.05, so the result is significant at the 5% level: reject H₀."],
+  ["ztest","(HL) H₀: μ = 50. A sample of 100 has x̄ = 51.5 and σ = 6. Find z.",["2.5","0.25","1.5","25"],0,"σ ÷ √n = 6 ÷ 10 = 0.6; z = (51.5 − 50) ÷ 0.6 = 2.5."],
+];
+QUIZ.forEach((q,i)=>{ const r=i%4, o=q[2], n=o.length; if(!r) return; q[2]=o.map((_,j)=>o[(j+r)%n]); q[3]=(q[3]-r+n)%n; });
+/* ================= EXAM PREP ================= */
+const CMDS = [
+  ["Calculate","Work out a numerical value, with working.","Calculate the margin of error for this poll."],
+  ["Construct","Build the interval and give both limits.","Construct a 95% confidence interval for the mean."],
+  ["State","Write it down; no working needed.","State the null and alternative hypotheses."],
+  ["Test","Carry out the full test: hypotheses, calculation, decision, conclusion.","Test the claim at the 5% level of significance."],
+  ["Use the empirical rule","Use 68%, 95%, 99.7% (no tables needed).","Use the empirical rule to estimate the % of bags over 36.5 g."],
+  ["Interpret","Say what the result means in the context of the question.","Interpret the p-value in this context."],
+  ["Justify","Give a reason, with values, for your answer.","Is this result unusual? Justify your answer."],
+  ["Explain","Give a reason in words.","Explain why a larger sample gives a narrower interval."],
+];
+$("cmds").innerHTML = CMDS.map(([w,m,e])=>`<div class="cmd"><b>${w}</b><p>${m}</p><em>e.g. "${e}"</em></div>`).join("");
+
+// Calculation trainer
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const pp = x => d1(x*100)+"%";
+const PTYPES = {
+  emp:{ name:"Empirical rule", gen(){ const C2=pick([[170,8,"cm","heights"],[500,4,"ml","bottle volumes"],[65,12,"marks","exam marks"],[35,1.5,"g","bag weights"]]), [mu,sd,u,what]=C2;
+      const T=pick([["within",1,68],["within",2,95],["within",3,99.7],["above",1,16],["above",2,2.5],["below",1,16],["below",2,2.5],["mix",[-2,1],81.5],["mix",[-1,2],81.5],["mix",[0,2],47.5],["mix",[-1,0],34]]);
+      const v=k=>d1(mu+k*sd); let q, steps;
+      if(T[0]==="within"){ q=`between ${v(-T[1])} ${u} and ${v(T[1])} ${u}`; steps=[`${v(-T[1])} = μ − ${T[1]}σ and ${v(T[1])} = μ + ${T[1]}σ`,`Within ${T[1]}σ of the mean: <b>${T[2]}%</b>`]; }
+      else if(T[0]==="above"){ q=`above ${v(T[1])} ${u}`; steps=[`${v(T[1])} = μ + ${T[1]}σ`,`${[0,68,95][T[1]]}% are within ${T[1]}σ, so ${100-[0,68,95][T[1]]}% are outside`,`Half of that is in the upper tail: <b>${T[2]}%</b>`]; }
+      else if(T[0]==="below"){ q=`below ${v(-T[1])} ${u}`; steps=[`${v(-T[1])} = μ − ${T[1]}σ`,`${[0,68,95][T[1]]}% are within ${T[1]}σ, so ${100-[0,68,95][T[1]]}% are outside`,`Half of that is in the lower tail: <b>${T[2]}%</b>`]; }
+      else { const [a,b]=T[1], half=k=>[0,34,47.5][Math.abs(k)], nm=k=>k===0?"μ":`μ ${k<0?"−":"+"} ${Math.abs(k)===1?"":Math.abs(k)}σ`, parts=[]; if(a<0) parts.push(`from ${nm(a)} to μ: ${half(a)}% (half of ${[0,68,95][-a]}%)`); if(b>0) parts.push(`from μ to ${nm(b)}: ${half(b)}% (half of ${[0,68,95][b]}%)`); q=`between ${v(a)} ${u} and ${v(b)} ${u}`; steps=[`${v(a)} is ${nm(a)} and ${v(b)} is ${nm(b)}`,...parts,`Total: <b>${T[2]}%</b>`]; }
+      return { q:`The ${what} are normally distributed with mean <b>${mu} ${u}</b> and standard deviation <b>${sd} ${u}</b>. Use the empirical rule to estimate the percentage ${q}.`, ans:T[2], unit:"%", tol:0.051, steps }; } },
+  moe:{ name:"Margin of error", gen(){ const n=pick([100,400,625,900,1000,1200,1600,2000,2500]), e=1/Math.sqrt(n);
+      return { q:`A random sample of <b>${nf(n)}</b> people is surveyed. Find the margin of error 1/√n as a percentage, correct to one decimal place.`, ans:Math.round(e*1000)/10, unit:"%", tol:0.051, steps:[`E = 1 ÷ √${n} = 1 ÷ ${d3v(Math.sqrt(n))}`,`= ${f4(e)}`,`= <b>${d1(e*100)}%</b>`] }; } },
+  nsize:{ name:"Sample size", gen(){ const E=pick([1,2,2.5,3,4,5]), raw=1/((E/100)**2), n=Math.ceil(raw-1e-9);
+      return { q:`A polling company wants a margin of error of <b>${E}%</b> (using 1/√n). What is the smallest sample size it needs?`, ans:n, unit:"people", tol:0.01, steps:[`1 ÷ √n = ${E/100}, so √n = 1 ÷ ${E/100} = ${d2v(100/E)}`,`n = ${d2v(100/E)}² = ${d1(raw)}`,Number.isInteger(Math.round(raw*1e6)/1e6)?`n = <b>${n}</b>`:`Round up: n = <b>${n}</b>`] }; } },
+  ciol:{ name:"95% CI with 1/√n", gen(){ const n=pick([100,400,900,1600,2500]), x=rnd(Math.round(n*0.2),Math.round(n*0.7)), ph=x/n, e=1/Math.sqrt(n), up=pick([true,false]), lim=up?ph+e:ph-e;
+      return { q:`In a random sample of <b>${nf(n)}</b> students, <b>${nf(x)}</b> said they play a sport. Find the ${up?"upper":"lower"} limit of the 95% confidence interval for the population proportion, using the margin of error 1/√n. Give your answer as a decimal to three places.`, ans:Math.round(lim*1000)/1000, unit:"", tol:0.0011, steps:[`p̂ = ${x} ÷ ${n} = ${f4(ph)}`,`E = 1 ÷ √${n} = 1 ÷ ${Math.sqrt(n)} = ${f4(e)}`,`${up?"Upper":"Lower"} limit = ${f4(ph)} ${up?"+":"−"} ${f4(e)} = <b>${d3v(lim)}</b>`,`Interval: ${d3v(ph-e)} < p < ${d3v(ph+e)}`] }; } },
+  cim:{ name:"CI for a mean (HL)", gen(){ const C3=pick([[36,6],[49,14],[64,8],[81,9],[100,15],[144,18],[400,30]]), [n,s]=C3, xb=rnd(40,90)+pick([0,0.5]), up=pick([true,false]), se=s/Math.sqrt(n), lim=up?xb+1.96*se:xb-1.96*se;
+      return { q:`A random sample of <b>${n}</b> has mean <b>${xb}</b> and standard deviation <b>${s}</b>. Find the ${up?"upper":"lower"} limit of the 95% confidence interval for the population mean, correct to two decimal places.`, ans:r2(lim), unit:"", tol:0.0051, steps:[`Standard error = σ ÷ √n = ${s} ÷ ${Math.sqrt(n)} = ${d3v(se)}`,`1.96 × ${d3v(se)} = ${f4(1.96*se)}`,`${up?"Upper":"Lower"} limit = ${xb} ${up?"+":"−"} ${f4(1.96*se)} = <b>${r2(lim).toFixed(2)}</b>`] }; } },
+  cip:{ name:"CI for a proportion (HL)", gen(){ const n=pick([200,250,400,500,800,1000]), x=rnd(Math.round(n*0.15),Math.round(n*0.75)), ph=x/n, e=1.96*Math.sqrt(ph*(1-ph)/n), up=pick([true,false]), lim=up?ph+e:ph-e;
+      return { q:`In a random sample of <b>${nf(n)}</b> adults, <b>${nf(x)}</b> cycle to work. Find the ${up?"upper":"lower"} limit of the 95% confidence interval for the population proportion, using p̂ ± 1.96√(p̂(1 − p̂) ÷ n). Give a decimal to three places.`, ans:Math.round(lim*1000)/1000, unit:"", tol:0.0011, steps:[`p̂ = ${x} ÷ ${n} = ${f4(ph)}`,`√(p̂(1 − p̂) ÷ n) = √(${f4(ph)} × ${f4(1-ph)} ÷ ${n}) = ${f4(Math.sqrt(ph*(1-ph)/n))}`,`1.96 × that = ${f4(e)}`,`${up?"Upper":"Lower"} limit = ${f4(ph)} ${up?"+":"−"} ${f4(e)} = <b>${d3v(lim)}</b>`] }; } },
+  z:{ name:"Test statistic z (HL)", gen(){ const C4=pick([[500,40,64],[250,12,36],[80,10,100],[1000,50,100],[30,4.5,81],[12,3,144]]), [mu0,s,n]=C4, se=s/Math.sqrt(n), dz=pick([-2.6,-2.2,-1.8,-1.4,-0.9,0.8,1.3,1.7,2.1,2.4,2.9]), xb=Math.round((mu0+dz*se)*10)/10, z=(xb-mu0)/se;
+      return { q:`H₀: μ = <b>${mu0}</b>. A random sample of <b>${n}</b> has mean <b>${xb}</b> and standard deviation <b>${s}</b>. Find the test statistic z, correct to two decimal places. Is the result significant at the 5% level?`, ans:r2(z), unit:"", tol:0.0051, steps:[`Standard error = ${s} ÷ √${n} = ${s} ÷ ${Math.sqrt(n)} = ${d3v(se)}`,`z = (${xb} − ${mu0}) ÷ ${d3v(se)} = <b>${mzs(r2(z).toFixed(2))}</b>`,Math.abs(r2(z))>1.96?`|z| > 1.96: reject H₀ at the 5% level.`:`|z| ≤ 1.96: do not reject H₀ at the 5% level.`] }; } },
+  pval:{ name:"p-value (HL)", gen(){ const z=r2((pick([-1,1]))*(1+Math.random()*2)), az=Math.abs(z), t=tPhi(az), p=pTwo(z);
+      return { q:`A two-tailed z-test gives the test statistic <b>z = ${mzs(z.toFixed(2))}</b>. Use the normal tables to find the p-value, correct to four decimal places. Do you reject H₀ at the 5% level?`, ans:p, unit:"", tol:0.00011, steps:[`From the tables, Φ(${az.toFixed(2)}) = ${f4(t)}`,`One tail: 1 − ${f4(t)} = ${f4(1-t)}`,`Two tails: p = 2 × ${f4(1-t)} = <b>${f4(p)}</b>`,p<0.05?`${f4(p)} < 0.05: reject H₀.`:`${f4(p)} ≥ 0.05: do not reject H₀.`] }; } },
+};
+// Which tool? [scenario, 0 empirical rule, 1 margin of error, 2 CI with z (HL), 3 z-test (HL), why]
+const PRED = [
+  ["Heights are bell-shaped with mean 165 cm and σ 7 cm. Roughly what % are over 179 cm?",0,"179 = μ + 2σ: the empirical rule gives 2.5%."],
+  ["Is a 4.1 kg newborn unusual if birth weights have mean 3.4 kg and σ 0.35 kg?",0,"4.1 is 2σ above the mean: use the empirical rule."],
+  ["Bags of rice are normal with mean 1 000 g and σ 5 g. What % weigh between 990 g and 1 010 g?",0,"±2σ: 95% by the empirical rule."],
+  ["Battery lives are bell-shaped, μ = 20 h, σ = 2 h. Is a 13-hour battery very unusual?",0,"13 is 3.5σ below the mean: empirical rule says beyond 3σ is very unusual."],
+  ["A poll of 1 100 voters finds 23% support a party. How accurate is the poll? (OL)",1,"Margin of error 1/√1 100 ≈ 3%."],
+  ["How many people must be surveyed for a margin of error of 4%? (OL)",1,"n = 1 ÷ 0.04² = 625."],
+  ["A coin lands heads 290 times in 500 tosses. Test whether it is fair, using 1/√n. (OL)",1,"Proportion test with the margin of error: 0.58 ± 0.045 doesn't contain 0.5."],
+  ["A school says 40% of students cycle. A survey of 400 finds 35%. Test the claim with 1/√n. (OL)",1,"0.35 ± 0.05 = 0.30 to 0.40 contains 0.4: do not reject."],
+  ["Estimate the mean height of all 6th years from a sample of 100 (mean 172 cm, s = 7 cm) with 95% confidence.",2,"A 95% confidence interval for a mean: x̄ ± 1.96 σ/√n."],
+  ["Give a 99% interval estimate for the mean weekly spend from a sample of 64 shoppers.",2,"A confidence interval with z = 2.576."],
+  ["A sample of 500 finds 31% own an electric car. Give a 95% interval using √(p̂(1 − p̂)/n).",2,"A confidence interval for a proportion with 1.96."],
+  ["Find an interval that is 95% likely (as a method) to contain the true mean journey time.",2,"Confidence interval for a mean."],
+  ["A firm claims its bulbs last 1 200 hours on average. A sample of 50 has mean 1 170 and s = 90. Test the claim at 5%.",3,"Two-tailed z-test of a mean: z = (1 170 − 1 200) ÷ (90/√50) ≈ −2.36."],
+  ["A test statistic is z = 2.31. How strong is the evidence against H₀?",3,"Find the p-value: 2 × (1 − 0.9896) = 0.0208."],
+  ["Is the mean IQ of a school's students different from 100? A sample of 81 has mean 104 and s = 15.",3,"z-test of a mean: z = 4 ÷ (15/9) = 2.4."],
+  ["Does a machine still fill bottles with mean 330 ml? 36 bottles have mean 331.2 ml, s = 3 ml.",3,"z-test: z = 1.2 ÷ 0.5 = 2.4, p = 0.0164."],
+];
+// Long questions
+const LONGQ = [
+  { title:"School survey (OL style)", intro:"In a random sample of 900 students from schools across Ireland, 468 said they would like a four-day school week.",
+    parts:[["a","Find the sample proportion p̂.",5,"p̂ = 468 ÷ 900 = 0.52 (5)."],
+      ["b","Calculate the margin of error, correct to three decimal places.",5,"1 ÷ √900 = 1 ÷ 30 (3) = 0.033 (2)."],
+      ["c","Construct a 95% confidence interval for the proportion of all students who would like a four-day week.",10,"0.52 − 0.033 < p < 0.52 + 0.033 (6): 0.487 < p < 0.553, i.e. 48.7% to 55.3% (4)."],
+      ["d","A newspaper claims that half of all students want a four-day week. Test this claim at the 5% level of significance. State your hypotheses and conclusion clearly.",10,"H₀: p = 0.5; H₁: p ≠ 0.5 (3). 0.5 lies inside the interval 0.487 to 0.553 (3), so do not reject H₀ (2). There is not enough evidence to say the newspaper's claim is wrong (2)."],
+      ["e","How many students would need to be surveyed for a margin of error of 2%?",5,"1 ÷ √n = 0.02 → √n = 50 (3) → n = 2 500 (2)."]] },
+  { title:"Bags of crisps", intro:"The weights of bags of crisps are normally distributed with mean 35 g and standard deviation 1.5 g.",
+    parts:[["a","Use the empirical rule to estimate the percentage of bags that weigh between 32 g and 38 g.",5,"32 and 38 are μ ± 2σ (3): about 95% (2)."],
+      ["b","Estimate the percentage of bags that weigh more than 36.5 g.",5,"36.5 = μ + σ (2). (100 − 68) ÷ 2 = 16% (3)."],
+      ["c","Estimate the percentage of bags that weigh between 33.5 g and 38 g.",5,"33.5 = μ − σ, 38 = μ + 2σ (2). 34% + 47.5% = 81.5% (3)."],
+      ["d","An inspector finds a bag weighing 30.5 g. Is this unusual? Justify your answer.",5,"30.5 = 35 − 3 × 1.5, i.e. 3σ below the mean (3). Only about 0.15% of bags are this light, so it is very unusual (2)."],
+      ["e","(HL) Use the normal tables to find the probability that a bag weighs less than 33 g.",10,"z = (33 − 35) ÷ 1.5 = −1.33 (4). P(Z < −1.33) = 1 − Φ(1.33) (2) = 1 − 0.9082 = 0.0918 (4)."]] },
+  { title:"Battery life (HL style)", intro:"A manufacturer claims its batteries last 500 hours on average. A consumer group tests a random sample of 64 batteries and finds a mean life of 490 hours with a standard deviation of 40 hours.",
+    parts:[["a","State the null hypothesis and the alternative hypothesis.",5,"H₀: μ = 500 (3); H₁: μ ≠ 500 (2)."],
+      ["b","Find the standard error of the mean.",5,"40 ÷ √64 = 40 ÷ 8 = 5 (5)."],
+      ["c","Calculate the test statistic and test the claim at the 5% level of significance.",10,"z = (490 − 500) ÷ 5 = −2 (5). |−2| > 1.96, so z is in the rejection region (3): reject H₀; there is evidence the mean life is not 500 hours (2)."],
+      ["d","Find the p-value of the test and explain what it means.",10,"p = 2 × (1 − Φ(2)) = 2 × (1 − 0.9772) (5) = 0.0456 (2). If the mean really were 500 hours, a sample mean this far from 500 would happen only about 4.6% of the time (3)."],
+      ["e","Construct a 95% confidence interval for the mean battery life.",5,"490 ± 1.96 × 5 = 490 ± 9.8 (3): 480.2 < μ < 499.8 (2)."],
+      ["f","Construct a 99% confidence interval and use it to decide whether to reject the claim at the 1% level.",10,"490 ± 2.576 × 5 = 490 ± 12.88 (4): 477.12 < μ < 502.88 (2). It is wider, and it contains 500 (2), so do not reject H₀ at the 1% level (2)."]] },
+];
+$("longqs").innerHTML = LONGQ.map((L,i)=>`<article class="lq"><header><p class="eyebrow">Question ${i+1} · ${L.parts.reduce((a,p)=>a+p[2],0)} marks</p><h3>${L.title}</h3><p>${L.intro}</p></header>
+  <div class="parts">${L.parts.map(([l,q,m,ms])=>`<div class="part"><div class="q"><b>(${l})</b><span>${q}</span><span class="marks">${m} marks</span></div><details><summary>Show marking guide</summary><div class="ms">${ms}</div></details></div>`).join("")}</div></article>`).join("");
+const RAG = ["Explain sampling variability and why bigger samples vary less","Tell a parameter (p, μ) from a statistic (p̂, x̄)","Describe a histogram's shape before using the empirical rule","Use 68%, 95%, 99.7% for areas within and beyond μ ± kσ","Decide whether a value is unusual","Calculate the margin of error 1/√n","Find the sample size for a given margin of error","Construct a 95% confidence interval for a proportion (OL)","Write H₀ and H₁ for a claim","Test a proportion with the margin of error and conclude in context","(HL) Construct a 95% CI for a mean and for a proportion","(HL) Explain why higher confidence gives a wider interval","(HL) Calculate z for a test of a mean","(HL) Find and interpret a p-value"];
+const SKILLS = [["Decimals, not percentages","Use p̂ = 0.42 with E = 0.05; convert back at the end.","Margin of error lab"],["Write the hypotheses","State H₀ and H₁ in symbols before any calculation.","Test a claim lab"],["Draw the bell","Sketch the curve and mark μ ± σ, 2σ before using the empirical rule.","Empirical rule lab"],["Show the table value","Write Φ(z) from the tables, then the p-value.","z-test lab"],["Decide, then conclude","Say \"reject H₀\" or \"do not reject H₀\", then answer in context.","Test a claim lab"],["Never \"prove\" H₀","Write \"not enough evidence to reject\".","Test a claim lab"],["Check the sample","Is it random and large enough (n ≥ 30)? Say so.","Sampling lab"],["σ ÷ √n, not σ","Divide by √n for the standard error of a mean.","Confidence interval lab"]];
+let qz = { set:[], idx:0, ans:[], topic:"all" };
+function qzStart(topic="all"){
+  qz.topic=topic; curTopic = topic==="all"? null : topic;
+  qz.set = QUIZ.map((q,k)=>k).filter(k=>topic==="all"||QUIZ[k][0]===topic);
+  for(let i=qz.set.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qz.set[i],qz.set[j]]=[qz.set[j],qz.set[i]]; }
+  qz.idx=0; qz.ans=[]; qzRender(); markTopics();
+}
+function qzRender(){
+  const el=$("qz"), n=qz.set.length;
+  const sel = `<select id="qzTopic" aria-label="Quiz topic"><option value="all">All topics (${QUIZ.length})</option>${TOPICS.map(t=>`<option value="${t.id}" ${qz.topic===t.id?"selected":""}>${t.name}</option>`).join("")}</select>`;
+  const dots = qz.set.map((k,i)=>`<i class="${i<qz.ans.length?(qz.ans[i]?"ok":"no"):i===qz.idx?"cur":""}"></i>`).join("");
+  if(qz.idx>=n){
+    const r=qz.ans.filter(Boolean).length, pct=Math.round(r/n*100);
+    if(qz.topic==="all"){ const best=store.get("m17-best",null); if(best==null||pct>best) store.set("m17-best",pct); }
+    const circ=2*Math.PI*62;
+    el.innerHTML = `<div class="qz-top"><h2>Quiz</h2>${sel}</div><div class="panel final">
+      <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--grid)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="${pct>=70?"var(--good)":pct>=40?"var(--apricot)":"var(--bad)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ*pct/100} ${circ}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:700 30px ${C.fd};fill:var(--ink)">${pct}%</text></svg>
+      <h3 style="font-size:1.5rem">${r} out of ${n} correct</h3><p style="color:var(--muted)">${pct>=80?"Excellent work. You're ready for exam questions.":pct>=50?"Good start. Review the ones you missed, then try again.":"Have another look at the Learn cards and labs, then try again."}</p>
+      <div class="btns"><button class="primary" id="qzAgain">Try again</button><button data-go="flashcards">Practise with flashcards</button></div>
+      <div class="review">${qz.set.map((k,i)=>qz.ans[i]?"":`<div><b>${QUIZ[k][1]}</b><br><span style="color:var(--good)">✓ ${QUIZ[k][2][QUIZ[k][3]]}</span> · ${QUIZ[k][4]}</div>`).join("")}</div></div>`;
+    $("qzAgain").addEventListener("click",()=>qzStart(qz.topic));
+  } else {
+    const k=qz.set[qz.idx], [t,q,opts]=QUIZ[k];
+    el.innerHTML = `<div class="qz-top"><div><p class="eyebrow">Question ${qz.idx+1} of ${n}</p><h2>Quiz</h2></div>${sel}</div><div class="dots">${dots}</div>
+      <div class="panel qcard"><span class="pill t" style="justify-self:start">${tname(t)}</span><h3>${q}</h3><div class="opts">${opts.map((o,j)=>`<button data-o="${j}"><span>${"ABCD"[j]}</span>${o}</button>`).join("")}</div><div id="qzWhy"></div></div>`;
+    el.querySelector(".opts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||qz.ans.length>qz.idx) return; const j=+b.dataset.o, right=QUIZ[k][3];
+      qz.ans.push(j===right);
+      el.querySelectorAll(".opts button").forEach((x,i)=>{ if(i===right) x.classList.add("right"); else if(i===j) x.classList.add("wrong"); x.disabled=true; });
+      $("qzWhy").innerHTML = `<div class="why"><b style="color:${j===right?"var(--good)":"var(--bad)"}">${j===right?"Correct!":"Not quite."}</b> ${QUIZ[k][4]}</div><div class="btns" style="margin-top:12px"><button class="primary" id="qzNext">${qz.idx+1<n?"Next question →":"See my score"}</button><button data-go="labs" data-lab="${t}">Open the lab</button></div>`;
+      el.querySelectorAll(".dots i")[qz.idx].className = j===right?"ok":"no";
+      $("qzNext").addEventListener("click",()=>{ qz.idx++; qzRender(); }); $("qzNext").focus(); });
+  }
+  $("qzTopic").addEventListener("change",e=>qzStart(e.target.value));
+}
+qzStart("all");
+/* ================= GLOSSARY ================= */
+let glTopic="all", glLetter=null;
+const glFirst = g => { const c=g.t[0].normalize("NFD")[0]; return /[A-Za-z]/.test(c) ? c.toUpperCase() : "#"; };
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t));
+$("glTopics").innerHTML = `<button data-t="all">All</button>` + TOPICS.map(t=>`<button data-t="${t.id}">${t.name}</button>`).join("");
+$("glTopics").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; glTopic=b.dataset.t; glLetter=null; glRender(); });
+$("glLetters").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; glLetter = glLetter===b.dataset.l? null : b.dataset.l; glRender(); });
+$("glSearch").addEventListener("input",()=>{ glLetter=null; glRender(); });
+function glRender(){
+  const q=$("glSearch").value.trim().toLowerCase();
+  const base=GLOSS.filter(g=>(glTopic==="all"||g.topic===glTopic) && (!q || (g.t+" "+g.aka+" "+g.d+" "+(g.f||"")).toLowerCase().includes(q)));
+  const have=new Set(base.map(glFirst));
+  $("glLetters").innerHTML = ["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>`<button data-l="${l}" ${have.has(l)?"":"disabled"} class="${glLetter===l?"on":""}">${l}</button>`).join("");
+  document.querySelectorAll("#glTopics button").forEach(b=>b.classList.toggle("on",b.dataset.t===glTopic));
+  const list=base.filter(g=>!glLetter||glFirst(g)===glLetter);
+  $("glCount").textContent = `${list.length} term${list.length===1?"":"s"}`;
+  $("glList").innerHTML = list.length? list.map(g=>`<article class="panel gl-item" id="${g.id}"><header><h3>${g.t}</h3>${g.aka?`<span class="aka">${g.aka}</span>`:""}</header><p>${g.d}</p>${g.f?`<div><span class="formula">${g.f}</span></div>`:""}<div class="foot"><span class="pill t">${tname(g.topic)}</span><button data-go="labs" data-lab="${g.topic}">Open the lab</button></div></article>`).join("")
+    : `<div class="panel pad empty">No terms match "${$("glSearch").value.replace(/</g,"&lt;")}". Try a shorter word or pick "All".</div>`;
+}
+glRender();
+function glJump(term){
+  const g=glossBy(term); if(!g) return;
+  $("glSearch").value=""; glTopic="all"; glLetter=null; glRender();
+  history.replaceState(null,"","#glossary"); show("glossary");
+  const el=$(g.id); if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); }
+}
+const glPop=document.createElement("div"); glPop.id="glPop"; glPop.hidden=true; glPop.setAttribute("role","dialog"); document.body.appendChild(glPop);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".gl");
+  if(t){ e.preventDefault(); const g=glossBy(t.dataset.g); if(!g) return;
+    glPop.innerHTML=`<b>${g.t}${g.aka?` <span style="font:500 .8rem ${C.fm};opacity:.75">(${g.aka})</span>`:""}</b><span>${g.d}</span>${g.f?`<span class="mono">${g.f}</span>`:""}<button data-gj="${g.t}">Open in glossary</button>`;
+    glPop.hidden=false; const r=t.getBoundingClientRect(), pw=glPop.offsetWidth;
+    glPop.style.left=Math.max(16,Math.min(innerWidth-pw-16,r.left))+scrollX+"px"; glPop.style.top=r.bottom+scrollY+8+"px"; return; }
+  const j=e.target.closest("[data-gj]"); if(j){ glPop.hidden=true; glJump(j.dataset.gj); return; }
+  if(!e.target.closest("#glPop")) glPop.hidden=true;
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") glPop.hidden=true; });
+let pType="emp", pCur=null, pRight=0, pTried=0, pDone=false;
+$("prType").innerHTML = Object.entries(PTYPES).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join("");
+$("prType").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; pType=b.dataset.k; pNew(); });
+function pNew(){ pCur=PTYPES[pType].gen(); pDone=false; $("pq").innerHTML=pCur.q; $("paUnit").textContent=pCur.unit; $("paIn").value=""; $("paFb").innerHTML="";
+  document.querySelectorAll("#prType button").forEach(b=>b.classList.toggle("on",b.dataset.k===pType)); }
+function pSteps(){ return `<div class="steps">${pCur.steps.map(s=>`<span>${s}</span>`).join("")}</div>`; }
+function parseAns(raw){ const s=raw.replace(/[€\s]/g,"").replace(/,/g,"."); let m;
+  if((m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))) return +m[2]? +m[1]/+m[2] : NaN;
+  if((m=s.match(/^(-?\d*\.?\d+)%$/))) return +m[1];
+  return /^-?\d*\.?\d+$/.test(s)? +s : NaN; }
+$("paCheck").addEventListener("click",()=>{
+  const x=parseAns($("paIn").value);
+  if(!Number.isFinite(x)){ $("paFb").innerHTML=`<div class="fb no">Type a fraction like 5/12 or a decimal like 0.42.</div>`; return; }
+  const ok=Math.abs(x-pCur.ans) <= (pCur.tol||0.0051);
+  if(!pDone){ pTried++; if(ok) pRight++; pDone=true; }
+  $("paFb").innerHTML = ok? `<div class="fb ok"><b style="color:var(--good)">Correct!</b>${pSteps()}</div>`
+    : `<div class="fb no"><b style="color:var(--bad)">Not quite.</b> Use decimals (0.42, not 42%) in formulas, divide σ by √n, use the right z (1.96 for 95%), and round only at the end. Try again or show the solution.</div>`;
+  $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`;
+});
+$("paIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("paCheck").click(); });
+$("paShow").addEventListener("click",()=>{ if(!pDone){ pTried++; pDone=true; $("paScore").textContent=`This session: ${pRight} correct out of ${pTried}.`; } $("paFb").innerHTML=`<div class="fb"><b>Worked solution</b>${pSteps()}</div>`; });
+$("paNext").addEventListener("click",pNew);
+pNew();
+
+let pd = { k:-1, shown:false, sel:null, streak:0 };
+let predC=null;
+function pdNew(){ let k; do{ k=Math.floor(Math.random()*PRED.length); }while(k===pd.k); pd={...pd,k,shown:false,sel:null};
+  document.querySelectorAll("#predOpts button").forEach(b=>b.classList.remove("sel")); $("predFb").innerHTML="";
+  $("predQ").innerHTML=`<b>${PRED[k][0]}</b> Which tool fits best?`; if(predC) predC.redraw(); }
+$("predOpts").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||pd.shown) return; pd.sel=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
+$("predCheck").addEventListener("click",()=>{
+  if(pd.sel==null){ $("predFb").innerHTML=`<div class="fb no">Pick an answer first.</div>`; return; }
+  const [,ans,why]=PRED[pd.k], ok=pd.sel===ans; pd.streak = ok? pd.streak+1 : 0; pd.shown=true; predC.redraw();
+  $("predFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b style="color:var(--${ok?"good":"bad"})">${ok?"Correct!":"Not quite."}</b> ${why}${ok?` Streak: ${pd.streak} 🔥`:""}</div>`;
+});
+$("predNext").addEventListener("click",pdNew);
+const ragState=store.get("m17-rag",{});
+function ragRender(){ $("rag").innerHTML = RAG.map((s,i)=>`<div class="ragrow"><span>${s}</span><div class="btns">${["r","a","g"].map(c=>`<button data-i="${i}" data-c="${c}" class="${ragState[i]===c?c:""}" aria-label="${{r:"Not yet",a:"Nearly",g:"Confident"}[c]}" aria-pressed="${ragState[i]===c}"></button>`).join("")}</div></div>`).join(""); }
+$("rag").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=b.dataset.i; ragState[i] = ragState[i]===b.dataset.c? undefined : b.dataset.c; store.set("m17-rag",ragState); ragRender(); });
+ragRender();
+const skState=store.get("m17-skills",{});
+$("skills").innerHTML = SKILLS.map(([t,d,w],i)=>`<label><input type="checkbox" data-i="${i}" ${skState[i]?"checked":""}><span><b>${t}</b><small>${d} Practise in: ${w}.</small></span></label>`).join("");
+$("skills").addEventListener("change",e=>{ skState[e.target.dataset.i]=e.target.checked; store.set("m17-skills",skState); });
+/* ================= LAB STATE + WIRING ================= */
+let svC=null, emC=null, moC=null, htC=null, ciC=null, ztC=null;
+// 1. Sampling variability
+const sv={p:0.35,n:50,samples:{}};
+(()=>{ const R=rng(8); sv.samples[50]=Array.from({length:20},()=>binom(50,0.35,R)/50); })();
+$("svN").innerHTML=SV_N.map(n=>`<button data-n="${n}" aria-pressed="${n===sv.n}">${n}</button>`).join("");
+$("svN").addEventListener("click",e=>{ const b=e.target.closest("button[data-n]"); if(!b) return; sv.n=+b.dataset.n; pressGroup([...$("svN").children],b); svUpd(); });
+const svTake=k=>{ const a=sv.samples[sv.n]||(sv.samples[sv.n]=[]); for(let i=0;i<k;i++) a.push(binom(sv.n,sv.p,Math.random)/sv.n); svUpd(); };
+$("sv1").addEventListener("click",()=>svTake(1)); $("sv20").addEventListener("click",()=>svTake(20)); $("sv100").addEventListener("click",()=>svTake(100));
+$("svClear").addEventListener("click",()=>{ sv.samples={}; svUpd(); });
+$("svP").addEventListener("input",e=>{ sv.p=+e.target.value; sv.samples={}; svUpd(); });
+function svUpd(){ const cur=sv.samples[sv.n]||[], pts=svSpread(sv.samples), k=svFit(pts), th=Math.sqrt(sv.p*(1-sv.p)), moe=1/Math.sqrt(sv.n), inside=cur.filter(v=>Math.abs(v-sv.p)<=moe+1e-9).length;
+  $("svPo").textContent=sv.p.toFixed(2);
+  setReadout($("svOut"),[["Samples at n = "+sv.n,String(cur.length)],["Mean of p̂",cur.length?d3v(mean(cur)):"–"],["Spread of p̂ (σ)",cur.length>1?d3v(sdev(cur)):"–"],["Theory √(p(1 − p) ÷ n)",d3v(th/Math.sqrt(sv.n))],["Fitted k · theory √(p(1 − p))",k?`${d3v(k)} · ${d3v(th)}`:`– · ${d3v(th)}`],["Inside p ± 1/√n",cur.length?`${inside} of ${cur.length}`:"–"]]);
+  $("svWork").innerHTML=`Each sample proportion p̂ = (number who use the bus) ÷ ${sv.n}. ${cur.length?`Your ${cur.length} sample${cur.length===1?"":"s"} at n = ${sv.n} range from ${d2v(Math.min(...cur))} to ${d2v(Math.max(...cur))}, around the true p = ${sv.p}. `:""}${pts.length>=2?`You have spread data for ${pts.length} sample sizes. Fitting σ = k ÷ √n by least squares gives k = ${d3v(k)}; theory says k = √(${sv.p} × ${d2v(1-sv.p)}) = ${d3v(th)}. `:"Collect at least 5 samples at two or more sizes to fit σ = k ÷ √n. "}The band p ± 1/√n = ${sv.p} ± ${d3v(moe)} holds at least 95% of the sample proportions.`;
+  if(svC) svC.redraw(); }
+// 2. Empirical rule
+const em={d:"ht",mu:170,sd:8,k:2,x:190};
+$("emD").addEventListener("click",e=>{ const b=e.target.closest("button[data-d]"); if(!b) return; em.d=b.dataset.d; pressGroup([...$("emD").children],b);
+  const ht=em.d==="ht"; $("emMu").disabled=!ht; $("emSd").disabled=!ht; $("emX").min=ht?130:0; $("emX").max=ht?210:90; em.x=ht?190:60; $("emX").value=em.x; emUpd(); });
+$("emK").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; em.k=+b.dataset.k; pressGroup([...$("emK").children],b); emUpd(); });
+[["emMu","mu"],["emSd","sd"],["emX","x"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{ em[k]=+e.target.value; emUpd(); }));
+function emUpd(){ const r=emStats(em), u=em.d==="ht"?"cm":"min", z=(em.x-r.m)/r.s, az=Math.abs(z);
+  $("emMuo").textContent=em.mu+" cm"; $("emSdo").textContent=em.sd+" cm"; $("emXo").textContent=em.x+" "+u;
+  setReadout($("emOut"),[["Mean · σ",`${d1(r.m)} · ${d1(r.s)} ${u}`],["Within 1σ (rule 68%)",pc(r.w[1])],["Within 2σ (rule 95%)",pc(r.w[2])],["Within 3σ (rule 99.7%)",pc(r.w[3])],[`z for ${em.x} ${u}`,mzs(d2v(z))],["Verdict",az>3?"very unusual":az>2?"unusual":"not unusual"]]);
+  $("emWork").innerHTML=`${em.d==="ht"?"The histogram is symmetric and bell-shaped, so the empirical rule fits well.":"The histogram is positively skewed (a long tail of slow journeys), so the percentages don't match 68%, 95% and 99.7%: don't use the empirical rule here."} μ ± ${em.k}σ = ${d1(r.m-em.k*r.s)} to ${d1(r.m+em.k*r.s)} ${u}. For x = ${em.x} ${u}: z = (${em.x} − ${d1(r.m)}) ÷ ${d1(r.s)} = ${mzs(d2v(z))}. ${az>3?"More than 3σ from the mean: very unusual (fewer than 0.3% of values are this far out).":az>2?"More than 2σ from the mean: unusual (outside the middle 95%).":"Within 2σ of the mean: not unusual."}`;
+  if(emC) emC.redraw(); }
+// 3. Margin of error polls
+const mo={p:0.42,n:400,polls:[]};
+$("moN").innerHTML=MO_N.map(n=>`<button data-n="${n}" aria-pressed="${n===mo.n}">${n}</button>`).join("");
+$("moN").addEventListener("click",e=>{ const b=e.target.closest("button[data-n]"); if(!b) return; mo.n=+b.dataset.n; mo.polls=[]; pressGroup([...$("moN").children],b); moUpd(); });
+const moRun=k=>{ for(let i=0;i<k;i++) mo.polls.push(binom(mo.n,mo.p,Math.random)/mo.n); moUpd(); };
+$("mo1").addEventListener("click",()=>moRun(1)); $("mo20").addEventListener("click",()=>moRun(20));
+$("moClear").addEventListener("click",()=>{ mo.polls=[]; moUpd(); });
+$("moP").addEventListener("input",e=>{ mo.p=+e.target.value; mo.polls=[]; moUpd(); });
+function moUpd(){ const e=1/Math.sqrt(mo.n), N=mo.polls.length, hit=mo.polls.filter(q=>Math.abs(q-mo.p)<=e+1e-9).length, last=N?mo.polls[N-1]:null;
+  $("moPo").textContent=Math.round(mo.p*100)+"%";
+  setReadout($("moOut"),[["Margin of error 1/√n",`${f4(e)} = ${pc(e)}`],["Latest poll p̂",last==null?"–":pc(last)],["Latest 95% interval",last==null?"–":`${pc(last-e)} to ${pc(last+e)}`],["Intervals that catch p",N?`${hit} of ${N} (${Math.round(hit/N*100)}%)`:"–"],["Sample for E = 2%","2 500"]]);
+  $("moWork").innerHTML=`E = 1 ÷ √${mo.n} = 1 ÷ ${d1(Math.sqrt(mo.n))} = ${f4(e)}. ${last!=null?`The latest poll found p̂ = ${f4(last)}, so the 95% confidence interval is ${f4(last)} − ${f4(e)} &lt; p &lt; ${f4(last)} + ${f4(e)}, i.e. ${pc(last-e)} to ${pc(last+e)}. ${Math.abs(last-mo.p)<=e?"It contains the true value.":"It misses the true value: this happens to fewer than 1 poll in 20."} `:""}1/√n is the biggest possible radius of a 95% interval, so in practice slightly more than 95% of these intervals catch p.`;
+  if(moC) moC.redraw(); }
+// 4. Hypothesis test on a proportion
+const ht={s:"coin",n:400,x:null,reveal:false,log:[]};
+$("htS").innerHTML=HT_S.map(s=>`<button data-k="${s.k}" aria-pressed="${s.k===ht.s}">${s.name}</button>`).join("");
+$("htN").innerHTML=HT_N.map(n=>`<button data-n="${n}" aria-pressed="${n===ht.n}">${n}</button>`).join("");
+$("htS").addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; ht.s=b.dataset.k; ht.x=null; ht.log=[]; pressGroup([...$("htS").children],b); htUpd(); });
+$("htN").addEventListener("click",e=>{ const b=e.target.closest("button[data-n]"); if(!b) return; ht.n=+b.dataset.n; ht.x=null; ht.log=[]; pressGroup([...$("htN").children],b); htUpd(); });
+const htRun=k=>{ const S=HT_S.find(s=>s.k===ht.s); for(let i=0;i<k;i++){ ht.x=binom(ht.n,S.truth,Math.random); ht.log.push(htTest(S,ht.n,ht.x).rej); } htUpd(); };
+$("htGo").addEventListener("click",()=>htRun(1)); $("htGo20").addEventListener("click",()=>htRun(20));
+$("htR").addEventListener("click",e=>{ ht.reveal=!ht.reveal; e.currentTarget.setAttribute("aria-pressed",ht.reveal); htUpd(); });
+function htUpd(){ const S=HT_S.find(s=>s.k===ht.s), rj=ht.log.filter(Boolean).length, N=ht.log.length, H0true=Math.abs(S.truth-S.p0)<1e-9;
+  if(ht.x==null){ setReadout($("htOut"),[["H₀",`p = ${S.p0s}`],["H₁",`p ≠ ${S.p0s.split(" ")[0]}`],["Margin of error",d3v(1/Math.sqrt(ht.n))],["Samples tested","0"]]);
+    $("htWork").innerHTML=`${S.ctx} H₀: ${S.h0}. H₁: p ≠ ${S.p0s.split(" ")[0]}. Collect a sample of ${ht.n}.${ht.reveal?` (Truth: p = ${d2v(S.truth)}, so H₀ is ${H0true?"true":"false"}.)`:""}`; }
+  else { const t=htTest(S,ht.n,ht.x);
+    setReadout($("htOut"),[["Sample",`${ht.x} ${S.what} out of ${ht.n}`],["p̂",d3v(t.ph)],["95% interval",`${d3v(t.lo)} to ${d3v(t.hi)}`],["Decision",t.rej?"reject H₀":"do not reject H₀"],["Rejected so far",`${rj} of ${N}`]]);
+    $("htWork").innerHTML=`H₀: ${S.h0}. H₁: p ≠ ${S.p0s.split(" ")[0]}. p̂ = ${ht.x} ÷ ${ht.n} = ${d3v(t.ph)}; margin of error = 1 ÷ √${ht.n} = ${d3v(t.moe)}. Interval: ${d3v(t.lo)} &lt; p &lt; ${d3v(t.hi)}. ${S.p0s} is ${t.rej?"outside":"inside"} the interval, so we ${t.rej?"reject":"do not reject"} H₀ at the 5% level: <b>${t.rej?S.yes:S.no}</b>.${ht.reveal?` Truth: p = ${d2v(S.truth)}, so H₀ is ${H0true?"true":"false"} and this decision is ${t.rej!==H0true?"right":"wrong"}.`:""}`; }
+  if(htC) htC.redraw(); }
+// 5. Confidence intervals
+const ci={n:50,c:95,samples:[]};
+$("ciN").addEventListener("click",e=>{ const b=e.target.closest("button[data-n]"); if(!b) return; ci.n=+b.dataset.n; ci.samples=[]; pressGroup([...$("ciN").children],b); ciUpd(); });
+$("ciL").addEventListener("click",e=>{ const b=e.target.closest("button[data-c]"); if(!b) return; ci.c=+b.dataset.c; pressGroup([...$("ciL").children],b); ciUpd(); });
+const ciTake=k=>{ for(let i=0;i<k;i++) ci.samples.push(ciSample(ci.n,Math.random)); ciUpd(); };
+$("ci1").addEventListener("click",()=>ciTake(1)); $("ci20").addEventListener("click",()=>ciTake(20));
+$("ciClear").addEventListener("click",()=>{ ci.samples=[]; ciUpd(); });
+function ciUpd(){ const S=ci.samples, N=S.length, z=CI_Z[ci.c], hit=S.filter(q=>{ const [a,b]=ciInt(q,ci.c); return a<=CI_MU&&CI_MU<=b; }).length, q=N?S[N-1]:null;
+  if(q){ const se=q.s/Math.sqrt(q.n), [a,b]=ciInt(q,ci.c);
+    setReadout($("ciOut"),[["Latest x̄ · s",`${d2v(q.m)} · ${d2v(q.s)} g`],["Standard error s ÷ √n",d3v(se)],[`${ci.c}% interval`,`${d2v(a)} to ${d2v(b)} g`],["Width",d2v(b-a)+" g"],["Intervals that catch μ",`${hit} of ${N} (${Math.round(hit/N*100)}%)`]]);
+    $("ciWork").innerHTML=`Standard error = ${d2v(q.s)} ÷ √${q.n} = ${d3v(se)}. ${ci.c}% interval: ${d2v(q.m)} ± ${z} × ${d3v(se)} = ${d2v(q.m)} ± ${d2v(z*se)}, so ${d2v(a)} &lt; μ &lt; ${d2v(b)}. The true mean is ${CI_MU} g: this interval ${a<=CI_MU&&CI_MU<=b?"catches it":"misses it"}. Over many samples about ${ci.c}% of ${ci.c}% intervals catch μ.`; }
+  else { setReadout($("ciOut"),[["z for "+ci.c+"%",String(z)],["Samples","0"]]); $("ciWork").innerHTML=`Each sample of ${ci.n} loaves gives x̄ ± ${z} × s ÷ √${ci.n}. Take a sample.`; }
+  if(ciC) ciC.redraw(); }
+// 6. z-test
+const zt={mu0:500,xb:490,s:40,n:64,a:0.05};
+$("ztX").addEventListener("input",e=>{ zt.xb=+e.target.value; ztUpd(); });
+$("ztS").addEventListener("input",e=>{ zt.s=+e.target.value; ztUpd(); });
+$("ztN").addEventListener("click",e=>{ const b=e.target.closest("button[data-n]"); if(!b) return; zt.n=+b.dataset.n; pressGroup([...$("ztN").children],b); ztUpd(); });
+$("ztA").addEventListener("click",e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; zt.a=+b.dataset.a; pressGroup([...$("ztA").children],b); ztUpd(); });
+function ztUpd(){ const r=ztStats(zt), zc=zt.a===0.05?"1.96":"2.58";
+  $("ztXo").textContent=zt.xb+" h"; $("ztSo").textContent=zt.s+" h";
+  setReadout($("ztOut"),[["H₀ · H₁","μ = 500 · μ ≠ 500"],["Standard error",d3v(r.se)+" h"],["Test statistic z",mzs(r.z.toFixed(2))],["Critical values","±"+zc],["p-value",f4(r.p)],["Decision",r.rej?"reject H₀":"do not reject H₀"]]);
+  $("ztWork").innerHTML=`Standard error = ${zt.s} ÷ √${zt.n} = ${zt.s} ÷ ${Math.sqrt(zt.n)} = ${d3v(r.se)}. z = (${zt.xb} − 500) ÷ ${d3v(r.se)} = ${mzs(r.z.toFixed(2))}. ${Math.abs(r.z)>r.zc?`|z| &gt; ${zc}: z is in the rejection region.`:`|z| ≤ ${zc}: z is not in the rejection region.`} p-value = 2 × (1 − Φ(${Math.abs(r.z).toFixed(2)})) = 2 × (1 − ${f4(tPhi(Math.abs(r.z)))}) = ${f4(r.p)}${r.p<zt.a?` &lt; ${zt.a}`:` ≥ ${zt.a}`}. <b>${r.rej?`Reject H₀ at the ${zt.a*100}% level: there is evidence that the mean battery life is not 500 hours.`:`Do not reject H₀ at the ${zt.a*100}% level: there is not enough evidence against the claim of 500 hours.`}</b>`;
+  if(ztC) ztC.redraw(); }
+
+/* ================= CREATE CANVASES ================= */
+const hero = makeCanvas($("heroCanvas"), 0.75, 240, s => drawEmp(s.ctx,s.w,s.h,{d:"ht",mu:170,sd:8,k:reduce?2:1+Math.floor(heroT/2.5)%3,x:null,compact:s.w<380}), 440);
+svC = makeCanvas($("svC"), 0.75, 420, s => drawSamp(s.ctx,s.w,s.h,sv), 620);
+emC = makeCanvas($("emC"), 0.55, 280, s => drawEmp(s.ctx,s.w,s.h,em), 440);
+moC = makeCanvas($("moC"), 0.6, 300, s => drawPolls(s.ctx,s.w,s.h,mo), 460);
+htC = makeCanvas($("htC"), 0.4, 220, s => drawHT(s.ctx,s.w,s.h,ht), 320);
+ciC = makeCanvas($("ciC"), 0.55, 280, s => drawCI(s.ctx,s.w,s.h,ci), 440);
+ztC = makeCanvas($("ztC"), 0.5, 260, s => drawZ(s.ctx,s.w,s.h,zt), 420);
+predC = makeCanvas($("predC"), 0.42, 160, s => { bg(s.ctx,s.w,s.h,C["surface-2"]); const labs=[["68·95","Empirical"],["1/√n","Margin"],["x̄ ± zσ/√n","CI (HL)"],["z, p","z-test (HL)"]], cw=(s.w-32)/4;
+  labs.forEach(([sym,l],i)=>{ const x=16+i*cw, hit=pd.shown&&PRED[pd.k][1]===i; rr(s.ctx,x+3,16,cw-6,s.h-32,14); s.ctx.fillStyle=hit?C.terra:C.surface; s.ctx.fill(); s.ctx.strokeStyle=C.line; s.ctx.stroke();
+    text(s.ctx,sym,x+cw/2,s.h/2-2,hit?C["on-accent"]||"#fff":C.ink,F(s.w<420?10:16,800),"center"); text(s.ctx,l,x+cw/2,s.h/2+22,hit?C["on-accent"]||"#fff":C.muted,F(s.w<420?8:12),"center"); }); }, 240);
+pdNew();
+const MINI = {
+  samp:(s,o)=>drawSamp(s.ctx,s.w,s.h,{samples:SV_DEMO,...o,compact:true}),
+  emp:(s,o)=>drawEmp(s.ctx,s.w,s.h,{...o,compact:true}),
+  polls:(s,o)=>drawPolls(s.ctx,s.w,s.h,{polls:MO_DEMO,...o,compact:true}),
+  ht:(s,o)=>drawHT(s.ctx,s.w,s.h,{...o,compact:true}),
+  ci:(s,o)=>drawCI(s.ctx,s.w,s.h,{samples:CI_DEMO,...o,compact:true}),
+  z:(s,o)=>drawZ(s.ctx,s.w,s.h,{...o,compact:true}),
+};
+document.querySelectorAll("canvas[data-learn]").forEach(el=>{ const [kind,o]=LEARN[el.dataset.learn].vis[+el.dataset.k]; makeCanvas(el, 0.62, 200, s=>MINI[kind](s,o), 380); });
+const INFO = { emp:["emp",{d:"ht",mu:170,sd:8,k:2,x:null}], polls:["polls",{p:0.42,n:400}], z:["z",{mu0:500,xb:490,s:40,n:64,a:0.05}] };
+document.querySelectorAll("canvas[data-mini]").forEach(el=>{ const [k,o]=INFO[el.dataset.mini]; makeCanvas(el,0.7,190,s=>MINI[k](s,{...o,bgc:C["surface-2"]})); });
+svUpd(); emUpd(); moUpd(); htUpd(); ciUpd(); ztUpd();
+/* ================= LOOP / THEME / START ================= */
+if(!reduce){ (function loop(t){ heroT=t/1000; if(view==="overview" && hero.el.offsetParent) hero.redraw(); requestAnimationFrame(loop); })(0); }
+const rerender=()=>{ readColors(); sims.forEach(s=>{ if(s.el.offsetParent) s.redraw(); else s.w=0; }); if(view==="mindmap") drawMindMap(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",rerender);
+new MutationObserver(rerender).observe(root,{attributes:true,attributeFilter:["data-theme","data-font"]});
+if(document.fonts) document.fonts.ready.then(rerender);
+const startHash = (location.hash||"").slice(1);
+show(VIEWS.includes(startHash)? startHash : "overview", {keepScroll:true});
+})();
+</script>
