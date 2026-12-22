@@ -11,7 +11,7 @@ One page per topic, built in this order. Numbering is this course's (the spec ha
 | 2.4 | Shortest paths and dynamic programming (Dijkstra, Bellman) | `s2-4-shortest-paths.html` | Done (2026-11-29) |
 | 2.5 | Comparing algorithms (greedy vs dynamic programming) | `s2-5-comparing-algorithms.html` | Done (2026-12-03) |
 | 2.6 | Project scheduling (critical path, floats) | `s2-6-project-scheduling.html` | Done (2026-12-12) |
-| 3.1 | Motion in a straight line (kinematics, calculus) | | To do |
+| 3.1 | Motion in a straight line (kinematics, calculus) | `s3-1-straight-line-motion.html` | Done (2026-12-22) |
 | 3.2 | Vectors and projectiles | `s3-2-vectors-projectiles.html` | Done (2026-11-18, built ahead of order at the user's request) |
 | 3.3 | Forces and Newton's laws | | To do |
 | 3.4 | Momentum and collisions | | To do |
@@ -43,6 +43,10 @@ length, shortest via Dijkstra) · Islands & bridges (close edges; components and
 redraw; directed toggle). 4 learning outcomes, 26 flashcards, 16 quiz questions, 46 glossary terms, 5 trainer types,
 random "what kind of network?" drill, 3 long questions. Built from the 1.1 page with a splice script (shared code
 copied from 1.1; only data, labs and text are new).
+
+## 3.1 contents
+
+Six labs (particle motion, motion graphs, suvat, calculus s→v→a, area under v–t with Riemann sums, deriving the suvat formulae), 28 flashcards, 18 quiz questions, 9 trainer types (v = u + at, s = ut + ½at², v² = u² + 2as, stopping distance, vertical throw, area under v–t, differentiate s(t), chain rule, integrate v(t)), "what's happening?" v–t drill, 3 long questions.
 
 ## 3.2 contents
 
@@ -90,3 +94,4 @@ Labs: Build the network (garden shed with two dummies, school concert with none;
 | 2026-12-10 | Nothing (weekly run 22:44 skipped: weekly reset is 6 days 10 hours away (2026-12-17 09:00), not under 24 hours) | 0% (5-hour window 2%) |
 | 2026-12-12 | 2.6 Project scheduling (5-hour scheduled run 04:32-05:00, 1 page; Applied Maths was oldest in the rotation, last Done 2026-12-03). Spec p17 read with pdf.js in the built-in browser. preview_start "studysite" declined (unattended), so checks ran in headless Edge: every view and lab at 1280 px and in a 375 px iframe (scrollWidth 1265/1280 and 360/375), no console errors, no zero-size canvases; canvas montage reviewed. Trainer solutions, drill, quiz and long-question marking guides checked by hand. Fixed during checks: phone overflow from wide trainer tables (panel min-width), crowded event boxes, a "day" label over the last tick. Next in the rotation: English (last Done 2026-12-04 15:06), then Spanish. | 7% → 10% (5-hour window 3% → 22%) |
 | 2026-12-18 | Nothing (weekly run 17:17, scheduled for 2026-12-16 21:00, skipped: weekly reset is 5 days 15 hours away (2026-12-24 09:00), not under 24 hours) | 2% (5-hour window 7%) |
+| 2026-12-22 | 3.1 Motion in a straight line (5-hour scheduled run 07:20-07:45, 1 page; Applied Maths tied oldest with English, last Done 2026-12-12, and English has no list-free page left while the 2028 lists are unconfirmed). The page, its sidebar links and the site refresh had been written by an earlier session on 2026-12-21 14:20 but never checked or committed; this run took the row over (more than 3 hours old). Script passes node --check. preview_start "studysite" declined (unattended), so checks ran in headless Edge via CDP on the local file: every view and lab at 375 and 1280 px, every lab button, slider and select exercised, no console errors, no zero-size canvases, scrollWidth 375/375 and 1265/1280. All 18 quiz answers, the 9 trainer generators and worked steps, and the 3 long-question marking guides checked by hand. | 27% → 27% (5-hour window 2% → 4%) |
