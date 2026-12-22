@@ -10,7 +10,7 @@ One page per syllabus unit (General Activity/Theme), built in syllabus order.
 | I.4 | Coping with travel and transport | `s1-4-travel.html` | Done (2026-11-29) |
 | I.5 | Buying goods and services | `s1-5-shopping.html` | Done (2026-12-04) |
 | I.6 | Dealing with emergencies | `s1-6-emergencies.html` | Done (2026-12-15) |
-| I.7 | Facilitating, encouraging or impeding a course of action | | To do |
+| I.7 | Facilitating, encouraging or impeding a course of action | `s1-7-course-of-action.html` | Done (2026-12-22) |
 | I.8 | Expressing feelings and attitudes | | To do |
 | I.9 | Managing a conversation | | To do |
 | I.10 | Engaging in discussion | | To do |
@@ -25,6 +25,10 @@ One page per syllabus unit (General Activity/Theme), built in syllabus order.
 | III.5 | Issues that transcend cultural divisions | | To do |
 
 Later: a hub `index.html` linking all built pages; then update every page's sidebar.
+
+## I.7 contents
+
+Labs: curfew survey (collect & fit: age against the time teenagers may stay out, heard in Spanish, line of best fit) · suggestions and subjunctive gap-fill (12) · advice cards (12, meaning + grammar + register) · imperative machine (9 verbs incl. meterse, sentarse, hacer) · signs town map (12 signs, no + infinitive / prohibido / se ruega) · encourage or hold back? (12 phrases with degrees). 7 targets and skills, 28 flashcards, 18 quiz questions, 57 glossary terms, 4 trainer types (commands, subjunctive, requests & advice, signs), "what is the speaker doing?" drill, 3 long questions. Prefix `es17-`.
 
 ## I.1 contents
 
@@ -102,3 +106,4 @@ Labs: ¿Adónde vas? (the I.5 town map turned into an invented town with 12 plac
 | 2026-12-10 | Nothing (weekly run 22:44 skipped: weekly reset is 6 days 10 hours away (2026-12-17 09:00), not under 24 hours) | 0% (5-hour window 2%) |
 | 2026-12-15 | I.6 Dealing with emergencies (5-hour scheduled run 17:32, started at 17:40; Spanish had the oldest Done entry). Syllabus I.6 (p13) read with pdf.js in the built-in browser; OCR tidied (tire → fire, Lárqate → Lárgate, ven.qa → venga; the syllabus Díle is written dile today). Built from the I.5 page (same engine and element ids, new data, drawings, labs and ambulance-call survey). preview_start "studysite" declined (unattended) and the browser pane shows local files only as static snapshots, so checks ran in headless Edge via CDP on the local file: every view and lab at 1280 and 375 px, no console errors, no zero-size canvases, scrollWidth 375/375; all lab answers clicked through, trainer answers printed and checked, a light-mode montage of every lab canvas and incident card reviewed; quiz answers and Spanish checked by hand. Only one page this run: a second would have taken the 5-hour window past half. | 18% → 22% (5-hour window 0% → 28%) |
 | 2026-12-18 | Nothing (weekly run 17:17, scheduled for 2026-12-16 21:00, skipped: weekly reset is 5 days 15 hours away (2026-12-24 09:00), not under 24 hours) | 2% (5-hour window 7%) |
+| 2026-12-22 | I.7 Facilitating, encouraging or impeding a course of action (5-hour scheduled run 07:50-08:25, 2nd page of the run; Spanish was next in the rotation, last Done 2026-12-15). Syllabus I.7 (p13) read with pdf.js in the built-in browser; OCR tidied (suqiero → sugiero, ha.qas → hagas, a.qua → agua; the syllabus házlo is written hazlo today). Built from the I.6 page (same engine and element ids; new data, drawings and labs, spliced by script). preview_start "studysite" declined (unattended), so checks ran in headless Edge via CDP on the local file: every view and lab at 375 and 1280 px with every lab button, slider and select exercised, no console errors, no zero-size canvases, scrollWidth 375/375 and 1265/1280; a montage of every canvas reviewed (fixed a leftover PARTE label on the advice card). Quiz answers, trainer answers, the time-in-words helper (20:30 to 00:30) and all Spanish checked by hand. | 27% → 28% (5-hour window 5% → 11%) |
